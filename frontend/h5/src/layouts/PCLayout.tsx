@@ -125,9 +125,9 @@ const PCLayout = () => {
                      </Dropdown>
                      <div style={{ display: 'flex', flex: 1, height: 40, alignItems: 'center', paddingLeft: 20, gap: 32, fontSize: 16, fontWeight: 500 }}>
                          <Link to="/" style={{ color: '#ff4400' }}>首页</Link>
-                         <Link to="/tmall" style={{ color: '#333' }}>天猫</Link>
-                         <Link to="/juhuasuan" style={{ color: '#333' }}>聚划算</Link>
-                         <Link to="/chaoshi" style={{ color: '#333' }}>天猫超市</Link>
+                         <Link to="/category" style={{ color: '#333' }}>分类</Link>
+                         <Link to="/cart" style={{ color: '#333' }}>购物车</Link>
+                         <Link to="/me" style={{ color: '#333' }}>我的</Link>
                      </div>
                  </div>
             </div>
