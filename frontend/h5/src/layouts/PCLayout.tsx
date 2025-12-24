@@ -6,14 +6,28 @@ import {
 import { Outlet, useNavigate, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getHomeIndex } from '../api/home';
+import { getSiteInfo } from '../api/site';
 
 const { Content, Footer } = Layout;
 const { Search } = Input;
+
+interface SiteInfo {
+    siteName: string;
+    logo: string;
+    siteDesc: string;
+    copyright: string;
+}
 
 const PCLayout = () => {
     const navigate = useNavigate();
     const token = localStorage.getItem('token');
     const [categories, setCategories] = useState<any[]>([]);
+    const [siteInfo, setSiteInfo] = useState<SiteInfo>({
+        siteName: '商城',
+        logo: '',
+        siteDesc: '',
+        copyright: 'Copyright © 2024 All Rights Reserved.'
+    });
 
     useEffect(() => {
         // Fetch categories for the nav dropdown
@@ -21,6 +35,14 @@ const PCLayout = () => {
             const data = res.result || res.data || res;
             if (data && data.categories) {
                 setCategories(data.categories);
+            }
+        }).catch(err => console.error(err));
+
+        // Fetch site info
+        getSiteInfo().then((res: any) => {
+            const data = res.result || res.data || res;
+            if (data) {
+                setSiteInfo(data);
             }
         }).catch(err => console.error(err));
     }, []);
@@ -71,9 +93,9 @@ const PCLayout = () => {
             {/* Header: Logo & Search */}
             <div style={{ background: '#fff', padding: '24px 0' }}>
                 <div style={{ width: 1200, margin: '0 auto', display: 'flex', alignItems: 'center' }}>
-                    {/* Logo (Text for now) */}
+                    {/* Logo */}
                     <div style={{ width: 240, fontSize: 32, fontWeight: 'bold', color: '#ff4400', cursor: 'pointer' }} onClick={() => navigate('/')}>
-                        易佳商城
+                        {siteInfo.logo ? <img src={siteInfo.logo} alt={siteInfo.siteName} style={{ height: 40 }} /> : siteInfo.siteName}
                     </div>
                     
                     {/* Search */}
@@ -144,7 +166,7 @@ const PCLayout = () => {
                     <Link to="/merchant" style={{ margin: '0 10px', color: '#666' }}>商家入驻</Link>
                 </div>
                 <div>
-                     Copyright © 2024 Yijia Mall 易佳商城 All Rights Reserved.
+                     {siteInfo.copyright}
                 </div>
             </Footer>
         </Layout>

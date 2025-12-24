@@ -1011,3 +1011,13 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `menu_name`, `menu_type`, `path`, `co
 DELETE FROM `sys_role_menu` WHERE `role_id` = 1;
 INSERT INTO `sys_role_menu` (`role_id`, `menu_id`)
 SELECT 1, id FROM `sys_menu`;
+
+-- ========== 网站基础配置数据 ==========
+INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_type`, `remark`) VALUES
+('网站名称', 'site.name', '商城', 1, '网站显示名称'),
+('网站Logo', 'site.logo', '', 1, '网站Logo图片URL'),
+('网站描述', 'site.description', '欢迎光临', 1, '网站副标题或描述'),
+('版权信息', 'site.copyright', 'Copyright © 2024 All Rights Reserved.', 1, '网站底部版权信息'),
+('ICP备案号', 'site.icp', '', 1, '网站ICP备案号'),
+('客服电话', 'site.service.phone', '', 1, '客服联系电话'),
+('客服邮箱', 'site.service.email', '', 1, '客服联系邮箱');
