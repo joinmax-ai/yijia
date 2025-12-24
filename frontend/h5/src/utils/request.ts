@@ -1,11 +1,13 @@
 import axios from 'axios';
 import { Toast } from 'antd-mobile';
 
-interface ApiResponse<T = any> {
+interface ApiResponse<T = unknown> {
   code: number;
-  msg: string;
-  data: T;
+  msg?: string;
+  message?: string;
+  data?: T;
   result?: T;
+  success?: boolean;
 }
 
 const request = axios.create({
@@ -30,21 +32,40 @@ request.interceptors.response.use(
   (response) => {
     const res = response.data as ApiResponse;
     
-    // API custom code handling
-    if (res.code !== 200) {
-       // Silent fail for specific codes if needed, otherwise Toast
-       Toast.show({ content: res.msg || 'Req Error', icon: 'fail' });
+    // API支持两种格式：
+    // 1. {code: 200, msg, data} 
+    // 2. {success: true/false, message, result, code}
+    const isSuccess = res.success !== undefined ? res.success : res.code === 200;
+    const message = res.message || res.msg || '请求错误';
+    const code = res.code;
+    
+    if (!isSuccess) {
+       // 根据code显示不同颜色
+       let icon: 'fail' | 'success' | 'loading' = 'fail';
        
-       if (res.code === 401) {
+       if (code === 401) {
+           // 未登录 - 红色失败
            localStorage.removeItem('token');
-           // Redirect to login if not already there
            if (!window.location.pathname.includes('/login')) {
                window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
            }
+       } else if (code === 403) {
+           // 无权限 - 红色失败
+           icon = 'fail';
+       } else if (code === 400) {
+           // 参数错误 - 红色失败
+           icon = 'fail';
+       } else if (code >= 500) {
+           // 服务器错误 - 红色失败
+           icon = 'fail';
        }
-       return Promise.reject(new Error(res.msg || 'Error'));
+       
+    Toast.show({ content: message, icon });
+       return Promise.reject(new Error(message));
     }
-    return res.data !== undefined ? res.data : res.result;
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (res.result !== undefined ? res.result : (res.data !== undefined ? res.data : res)) as any;
   },
   (error) => {
     // improve error messaging
