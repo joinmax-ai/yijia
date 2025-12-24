@@ -47,6 +47,11 @@ public class SaTokenConfig implements WebMvcConfigurer {
                             "/h5/auth/**",
                             "/h5/category/**",
                             "/h5/site/**", // 网站配置公开API
+                            "/h5/search/**", // 搜索API
+                            // 小程序公开接口
+                            "/mp/product/**",
+                            "/mp/search/**",
+                            "/mp/auth/**",
                             "/error")
                     .check(r -> StpUtil.checkLogin());
         })).addPathPatterns("/**");
