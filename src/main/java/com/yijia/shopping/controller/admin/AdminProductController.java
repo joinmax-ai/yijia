@@ -1,0 +1,117 @@
+package com.yijia.shopping.controller.admin;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.h5.dto.ProductDTO;
+import com.yijia.shopping.service.admin.AdminProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 后台商品管理控制器
+ */
+@RestController
+@RequestMapping("/admin/product")
+@RequiredArgsConstructor
+@Tag(name = "后台-商品管理", description = "商品管理相关接口")
+public class AdminProductController {
+
+    private final AdminProductService productService;
+
+    @GetMapping("/list")
+    @Operation(summary = "商品列表")
+    @SaCheckPermission("product:list")
+    @Log(title = "商品列表", type = LogType.QUERY)
+    public Result<Map<String, Object>> list(ProductDTO.QueryRequest query) {
+        Page<Product> page = productService.queryProducts(query);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("records", page.getRecords());
+        result.put("total", page.getTotal());
+        result.put("current", page.getCurrent());
+        result.put("size", page.getSize());
+        return Result.success(result);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "商品详情")
+    @SaCheckPermission("product:list")
+    @Log(title = "商品详情", type = LogType.QUERY)
+    public Result<Product> detail(@PathVariable Long id) {
+        Product product = productService.getProductById(id);
+        return Result.success(product);
+    }
+
+    @PostMapping
+    @Operation(summary = "新增商品")
+    @SaCheckPermission("product:add")
+    @Log(title = "新增商品", type = LogType.CREATE)
+    public Result<Product> create(@RequestBody ProductDTO.SaveRequest request) {
+        Product product = productService.createProduct(request);
+        return Result.success(product);
+    }
+
+    @PutMapping
+    @Operation(summary = "修改商品")
+    @SaCheckPermission("product:edit")
+    @Log(title = "修改商品", type = LogType.UPDATE)
+    public Result<Product> update(@RequestBody ProductDTO.SaveRequest request) {
+        Product product = productService.updateProduct(request);
+        return Result.success(product);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "删除商品")
+    @SaCheckPermission("product:delete")
+    @Log(title = "删除商品", type = LogType.DELETE)
+    public Result<Void> delete(@PathVariable Long id) {
+        productService.deleteProduct(id);
+        return Result.success(null);
+    }
+
+    @DeleteMapping("/batch")
+    @Operation(summary = "批量删除商品")
+    @SaCheckPermission("product:delete")
+    @Log(title = "批量删除商品", type = LogType.DELETE)
+    public Result<Void> batchDelete(@RequestBody List<Long> ids) {
+        productService.deleteProducts(ids);
+        return Result.success(null);
+    }
+
+    @PutMapping("/{id}/status")
+    @Operation(summary = "更新商品状态")
+    @SaCheckPermission("product:edit")
+    @Log(title = "更新商品状态", type = LogType.UPDATE)
+    public Result<Void> updateStatus(@PathVariable Long id, @RequestBody ProductDTO.StatusRequest request) {
+        productService.updateStatus(id, request.getStatus());
+        return Result.success(null);
+    }
+
+    @PutMapping("/batch/status")
+    @Operation(summary = "批量更新状态")
+    @SaCheckPermission("product:edit")
+    @Log(title = "批量更新状态", type = LogType.UPDATE)
+    public Result<Void> batchUpdateStatus(@RequestParam List<Long> ids, @RequestBody ProductDTO.StatusRequest request) {
+        productService.batchUpdateStatus(ids, request.getStatus());
+        return Result.success(null);
+    }
+
+    @PutMapping("/stock")
+    @Operation(summary = "更新库存")
+    @SaCheckPermission("product:edit")
+    @Log(title = "更新库存", type = LogType.UPDATE)
+    public Result<Void> updateStock(@RequestBody ProductDTO.StockUpdateRequest request) {
+        productService.updateStock(request.getSku(), request.getStock());
+        return Result.success(null);
+    }
+}

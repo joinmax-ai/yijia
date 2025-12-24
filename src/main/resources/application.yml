@@ -1,0 +1,438 @@
+server:
+  port: 8080
+  # 设置数据压缩
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: text/html,text/xml,text/plain,application/json,application/xml,text/css,text/javascript
+  # Tomcat配置
+  tomcat:
+    # 最大线程数
+    max-threads: 500
+    # 最小空闲线程数
+    min-spare-threads: 30
+    # 连接超时时间
+    connection-timeout: 5000
+    # 最大连接数
+    max-connections: 8192
+    # 接收队列长度
+    accept-count: 100
+
+spring:
+  application:
+    name: emall
+  # 激活的环境配置（通过Maven profile设置）
+  profiles:
+    active: @activatedProperties@
+
+  # 数据源配置
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/shopping?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true&allowMultiQueries=true
+    username: root
+    password: 123456
+    druid:
+      # 初始化连接池大小
+      initial-size: 10
+      # 最小空闲连接数
+      min-idle: 10
+      # 最大活跃连接数
+      max-active: 100
+      # 获取连接等待超时时间
+      max-wait: 60000
+      # 检测间隔
+      time-between-eviction-runs-millis: 60000
+      # 最小生存时间
+      min-evictable-idle-time-millis: 300000
+      # 最大生存时间
+      max-evictable-idle-time-millis: 900000
+      # 验证查询
+      validation-query: SELECT 1
+      # 空闲时验证
+      test-while-idle: true
+      # 借出时验证
+      test-on-borrow: false
+      # 归还时验证
+      test-on-return: false
+      # 开启PSCache
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      # 过滤器
+      filters: stat,wall,slf4j
+      # 合并多个DruidDataSource的监控数据
+      use-global-data-source-stat: true
+      # 配置连接属性
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      # Druid 监控配置
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: admin123
+        reset-enable: false
+        allow: ""
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+      # 慢SQL记录
+      filter:
+        stat:
+          enabled: true
+          slow-sql-millis: 3000
+          log-slow-sql: true
+        wall:
+          enabled: true
+          config:
+            multi-statement-allow: true
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 5000ms
+      # SSL配置
+      ssl:
+        enabled: false
+      # Lettuce连接池配置
+      lettuce:
+        pool:
+          # 最大连接数
+          max-active: 500
+          # 最大阻塞等待时间
+          max-wait: 60000ms
+          # 最大空闲连接
+          max-idle: 100
+          # 最小空闲连接
+          min-idle: 20
+        # 关闭超时时间
+        shutdown-timeout: 100ms
+
+  # MongoDB 配置
+  data.mongodb:
+    uri: mongodb://localhost:27017/shopping
+    auto-index-creation: true
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      # 单个文件大小限制 30MB
+      max-file-size: 31457280
+      # 整个请求大小限制 50MB
+      max-request-size: 52428800
+      # 临时文件目录
+      location: /tmp
+      # 文件写入磁盘阈值
+      file-size-threshold: 0
+
+  # Jackson配置
+  jackson:
+    # 日期格式
+    date-format: yyyy-MM-dd HH:mm:ss
+    # 时区
+    time-zone: Asia/Shanghai
+    # 序列化配置
+    serialization:
+      # 格式化输出
+      indent-output: false
+      # 忽略空值
+      write-dates-as-timestamps: false
+    # 反序列化配置
+    deserialization:
+      # 忽略未知属性
+      fail-on-unknown-properties: false
+
+  # 异步任务配置
+  task:
+    execution:
+      pool:
+        core-size: 10
+        max-size: 50
+        queue-capacity: 1000
+        keep-alive: 60s
+      thread-name-prefix: async-task-
+    scheduling:
+      pool:
+        size: 5
+      thread-name-prefix: scheduled-task-
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapper-locations: classpath:/mapper/**/*.xml
+  type-aliases-package: com.yijia.shopping.entity
+  # 启动时检查配置
+  check-config-location: false
+  configuration:
+    # 驼峰命名
+    map-underscore-to-camel-case: true
+    # SQL日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 自动映射策略
+    auto-mapping-behavior: partial
+    # 自动映射未知列
+    auto-mapping-unknown-column-behavior: none
+    # 缓存
+    cache-enabled: true
+    # 延迟加载
+    lazy-loading-enabled: true
+  global-config:
+    # 关闭Banner
+    banner: false
+    db-config:
+      # 主键策略
+      id-type: auto
+      # 逻辑删除值
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      # 插入策略
+      insert-strategy: not_null
+      # 更新策略
+      update-strategy: not_null
+      # 查询策略
+      where-strategy: not_null
+
+# Sa-Token 配置
+sa-token:
+  # token名称
+  token-name: Authorization
+  # token前缀
+  token-prefix: "Bearer"
+  # token有效期（秒），默认30天
+  timeout: 2592000
+  # token临时有效期（秒），-1代表永不过期
+  active-timeout: -1
+  # 是否允许同一账号多地登录
+  is-concurrent: true
+  # 多人登录同一账号时是否共用一个token
+  is-share: true
+  # token风格
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: false
+  # 是否从header读取token
+  is-read-header: true
+  # 是否从cookie读取token
+  is-read-cookie: false
+  # 自动续签
+  auto-renew: true
+
+# 缓存配置
+cache:
+  # 是否开启二级缓存
+  enable-second-cache: true
+  # 是否开启存储压缩
+  use-compression: false
+  # 是否分布式
+  is-distributed: true
+  # 全局缓存失效时间（秒）
+  expire: 3600
+  # 线程池配置
+  executor:
+    core-size: 20
+    max-size: 64
+    alive-time: 30
+    queue-capacity: 1000
+  # Caffeine本地缓存配置
+  caffeine:
+    # 读取后过期时间（秒）
+    expire-after-access: 300
+    # 写入后过期时间（秒）
+    expire-after-write: 600
+    # 写入后刷新时间（秒）
+    refresh-after-write: 300
+    # 初始化缓存大小
+    initial-capacity: 100
+    # 最大缓存容量
+    maximum-size: 10000
+  # Redis缓存配置
+  redis:
+    # 缓存前缀
+    key-prefix: "emall:"
+    # 默认过期时间（秒）
+    default-expire: 3600
+    # 商品缓存过期时间
+    product-expire: 1800
+    # 分类缓存过期时间
+    category-expire: 7200
+    # 首页缓存过期时间
+    home-expire: 600
+
+# 线程池配置
+thread-pool:
+  enabled: true
+  # 核心线程池大小
+  core-pool-size: 50
+  # 最大可创建的线程数
+  max-pool-size: 200
+  # 队列最大长度
+  queue-capacity: 5000
+  # 线程空闲存活时间（秒）
+  keep-alive-seconds: 300
+  # 拒绝策略: CALLER_RUNS_POLICY, DISCARD_OLDEST_POLICY, DISCARD_POLICY, ABORT_POLICY
+  rejected-execution-handler: CALLER_RUNS_POLICY
+
+# 验证码配置
+captcha:
+  # 是否开启验证码
+  enabled: true
+  # 验证码类型 math/char
+  type: char
+  # 干扰类型 line/circle/shear
+  category: circle
+  # 数字验证码位数
+  number-length: 1
+  # 字符验证码长度
+  char-length: 4
+  # 过期时间（秒）
+  expire: 300
+
+# 加解密算法配置
+encryptor:
+  # 是否开启加密
+  enable: true
+  # 默认加密算法 AES/RSA/SM2/SM4
+  algorithm: AES
+  # 编码方式 BASE64/HEX
+  encode: HEX
+  # AES密钥
+  password: de8cc2f5a1ef4e9e927709d48f17f514
+
+# 文件存储配置
+file:
+  # 默认存储类型: local/oss
+  default-type: local
+  # 本地存储
+  local:
+    enable: true
+    # 访问域名
+    domain: http://localhost:8080
+    # URL前缀
+    prefix: /upload
+    # 存储路径
+    path: ./upload
+  # OSS存储
+  oss:
+    enable: false
+    # 端点
+    endpoint: https://oss-cn-hangzhou.aliyuncs.com
+    # AccessKey ID
+    access-key-id: your_access_key_id
+    # AccessKey Secret
+    access-key-secret: your_access_key_secret
+    # Bucket名称
+    bucket-name: your_bucket_name
+    # 访问域名
+    domain: https://your_bucket_name.oss-cn-hangzhou.aliyuncs.com
+    # 前缀
+    prefix: emall
+
+# 电子卖场配置（调用政府接口）
+mall:
+  api:
+    base-url: https://emall.example.gov.cn
+    username: your_username
+    password: your_password
+    secret: your_secret
+
+# 电商平台配置（供政府调用）
+ecommerce:
+  api:
+    app-key: your_app_key
+    app-secret: your_app_secret
+    token-expire-hours: 12
+
+# Swagger配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  # 分组配置
+  group-configs:
+    - group: "政府对接接口"
+      paths-to-match: /api/**
+    - group: "H5前台接口"
+      paths-to-match: /h5/**
+    - group: "后台管理接口"
+      paths-to-match: /admin/**
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.yijia: DEBUG
+    org.springframework: WARN
+    com.baomidou: WARN
+  file:
+    name: logs/emall.log
+    path: logs
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 30
+      total-size-cap: 5GB
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+
+# 健康检查配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# 物流查询配置
+logistics:
+  kuaidi100:
+    # 快递100 API Key
+    key: ""
+    # 快递100 客户编号
+    customer: ""
+    # API地址
+    url: https://poll.kuaidi100.com/poll/query.do
+
+# 短信服务配置
+sms:
+  aliyun:
+    access-key-id: ""
+    access-key-secret: ""
+    sign-name: "YourSignName"
+    template-code: "SMS_123456789"
+
+# 微信支付配置
+wechat:
+  pay:
+    app-id: ""
+    mch-id: ""
+    api-key: ""
+    notify-url: "https://your-domain.com/pay/notify/wechat"
+  mini:
+    app-id: ""
+    app-secret: ""
+
+# 支付宝配置
+alipay:
+  app-id: ""
+  private-key: ""
+  public-key: ""
+  notify-url: "https://your-domain.com/pay/notify/alipay"
+  return-url: "https://your-domain.com/pay/return"
+
+# 微信开放平台配置（扫码登录）
+wechat.open:
+  app-id: ""
+  app-secret: ""
+  redirect-uri: "https://your-domain.com/wechat/callback"

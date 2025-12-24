@@ -1,0 +1,33 @@
+package com.yijia.shopping.entity.admin;
+
+import com.baomidou.mybatisplus.annotation.*;
+import com.yijia.shopping.common.entity.BaseEntity;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * 品目信息（商品分类）
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("t_category")
+public class Category extends BaseEntity {
+
+    @TableId(type = IdType.AUTO)
+    private Long id;
+
+    /** 品目代码 */
+    private String code;
+
+    /** 品目名称 */
+    private String name;
+
+    /** 父级代码 */
+    private String parentCode;
+
+    /** 层级 */
+    private Integer level;
+
+    /** 是否有子*/
+    private Boolean hasChild;
+}

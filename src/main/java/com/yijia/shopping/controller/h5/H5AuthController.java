@@ -1,0 +1,132 @@
+package com.yijia.shopping.controller.h5;
+
+import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.annotation.NoRepeatSubmit;
+import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.common.service.UserCacheService;
+import com.yijia.shopping.common.util.PasswordUtils;
+import com.yijia.shopping.entity.common.dto.LoginRequest;
+import com.yijia.shopping.entity.h5.Member;
+import com.yijia.shopping.entity.h5.dto.RegisterRequest;
+import com.yijia.shopping.service.h5.MemberService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * H5会员认证控制器
+ */
+@RestController
+@RequestMapping("/h5/auth")
+@RequiredArgsConstructor
+@Tag(name = "H5认证", description = "H5会员登录/注册/登出")
+public class H5AuthController {
+
+    private final MemberService memberService;
+    private final UserCacheService userCacheService;
+
+    @PostMapping("/login")
+    @Operation(summary = "会员登录")
+    public Result<Map<String, Object>> login(@RequestBody LoginRequest request) {
+        Member member = memberService.getByUsername(request.getUsername());
+        if (member == null) {
+            return Result.fail("用户名或密码错误");
+        }
+
+        // 使用BCrypt验证密码
+        if (!PasswordUtils.matches(request.getPassword(), member.getPassword())) {
+            return Result.fail("用户名或密码错误");
+        }
+
+        if (member.getStatus() != null && member.getStatus() == 0) {
+            return Result.fail("账号已禁用");
+        }
+
+        StpUtil.login(member.getId());
+
+        // 缓存会员信息
+        userCacheService.cacheMember(member);
+
+        // 不返回密码
+        member.setPassword(null);
+
+        Map<String, Object> tokenInfo = new HashMap<>();
+        tokenInfo.put("tokenName", StpUtil.getTokenName());
+        tokenInfo.put("tokenValue", StpUtil.getTokenValue());
+        tokenInfo.put("userInfo", member);
+
+        return Result.success(tokenInfo);
+    }
+
+    @PostMapping("/register")
+    @Operation(summary = "会员注册")
+    @NoRepeatSubmit(lockTime = 5)
+    public Result<Map<String, Object>> register(@RequestBody RegisterRequest request) {
+        // 检查用户名是否已存在
+        Member existing = memberService.getByUsername(request.getUsername());
+        if (existing != null) {
+            return Result.fail("用户名已存在");
+        }
+
+        // TODO: 验证短信验证码
+        // if (!smsService.verifyCode(request.getPhone(), request.getCode())) {
+        // throw new BusinessException(ErrorCode.PARAM_ERROR, "验证码错误");
+        // }
+
+        // 创建新会员
+        Member member = new Member();
+        member.setUsername(request.getUsername());
+        member.setPassword(PasswordUtils.encode(request.getPassword())); // BCrypt加密
+        member.setNickname(request.getNickname());
+        member.setPhone(request.getPhone());
+        member.setEmail(request.getEmail());
+        member.setStatus(1);
+        member.setCreateTime(LocalDateTime.now());
+        member.setUpdateTime(LocalDateTime.now());
+
+        memberService.save(member);
+
+        // 注册成功后自动登录
+        StpUtil.login(member.getId());
+
+        member.setPassword(null);
+
+        Map<String, Object> tokenInfo = new HashMap<>();
+        tokenInfo.put("tokenName", StpUtil.getTokenName());
+        tokenInfo.put("tokenValue", StpUtil.getTokenValue());
+        tokenInfo.put("userInfo", member);
+
+        return Result.success(tokenInfo);
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "会员登出")
+    public Result<Void> logout() {
+        if (StpUtil.isLogin()) {
+            long memberId = StpUtil.getLoginIdAsLong();
+            userCacheService.clearMemberCache(memberId);
+        }
+        StpUtil.logout();
+        return Result.success(null);
+    }
+
+    @GetMapping("/info")
+    @Operation(summary = "获取当前会员信息")
+    public Result<Member> getInfo() {
+        if (!StpUtil.isLogin()) {
+            return Result.fail("未登录");
+        }
+
+        Long memberId = StpUtil.getLoginIdAsLong();
+        Member member = memberService.getById(memberId);
+        if (member != null) {
+            member.setPassword(null);
+        }
+        return Result.success(member);
+    }
+}

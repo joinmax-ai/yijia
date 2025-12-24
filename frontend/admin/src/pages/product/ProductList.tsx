@@ -1,0 +1,348 @@
+import { useState, useEffect } from 'react';
+import { Table, Button, Space, Modal, Form, Input, InputNumber, Select, Switch, message, Card, Image, Row, Col } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import type { ColumnsType } from 'antd/es/table';
+import { productApi, categoryApi, brandApi } from '../../services/api';
+import ImageUpload from '../../components/ImageUpload';
+import RichTextEditor from '../../components/RichTextEditor';
+import { motion } from 'framer-motion';
+
+interface Product {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName?: string;
+  brandId: number;
+  brandName?: string;
+  mainImage: string;
+  price: number;
+  stock: number;
+  sales: number;
+  status: number;
+  createTime: string;
+}
+
+const ProductList = () => {
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [current, setCurrent] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalLoading, setModalLoading] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [brands, setBrands] = useState<any[]>([]);
+  const [form] = Form.useForm();
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const res: any = await productApi.list({ pageNo: current, pageSize });
+      if (res.success) {
+        setData(res.result.records || []);
+        setTotal(res.result.total || 0);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    setLoading(false);
+  };
+
+  // 将树形分类数据扁平化
+  const flattenCategories = (nodes: any[], prefix = ''): any[] => {
+    let result: any[] = [];
+    for (const node of nodes) {
+      const label = prefix ? `${prefix} / ${node.name}` : node.name;
+      result.push({ code: node.code, name: node.name, label });
+      if (node.children && node.children.length > 0) {
+        result = result.concat(flattenCategories(node.children, label));
+      }
+    }
+    return result;
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const res: any = await categoryApi.tree();
+      if (res.success) {
+        const flatList = flattenCategories(res.result || []);
+        setCategories(flatList);
+      }
+    } catch { /* ignore */ }
+  };
+
+  const fetchBrands = async () => {
+    try {
+      const res: any = await brandApi.all();
+      if (res.success) {
+        setBrands(res.result || []);
+      }
+    } catch { /* ignore */ }
+  };
+
+  useEffect(() => {
+    fetchData();
+    fetchCategories();
+    fetchBrands();
+  }, [current, pageSize]);
+
+  const handleAdd = () => {
+    setEditingId(null);
+    form.resetFields();
+    setModalVisible(true);
+  };
+
+  const handleEdit = (record: Product) => {
+    setEditingId(record.id);
+    form.setFieldsValue(record);
+    setModalVisible(true);
+  };
+
+  const handleDelete = async (id: number) => {
+    Modal.confirm({
+      title: '确认删除该商品？',
+      onOk: async () => {
+        const res: any = await productApi.delete(id);
+        if (res.success) {
+          message.success('删除成功');
+          fetchData();
+        } else {
+            message.error(res.desc || '删除失败');
+        }
+      },
+    });
+  };
+
+  const handleStatusChange = async (id: number, checked: boolean) => {
+    await productApi.updateStatus(id, checked ? 1 : 0);
+    message.success(checked ? '已上架' : '已下架');
+    fetchData();
+  };
+
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      setModalLoading(true);
+      let res: any;
+      if (editingId) {
+        res = await productApi.update(editingId, values);
+      } else {
+        res = await productApi.create(values);
+      }
+      if (res.success) {
+        message.success(editingId ? '修改成功' : '添加成功');
+        setModalVisible(false);
+        fetchData();
+      } else {
+         message.error(res.desc || (editingId ? '修改失败' : '添加失败'));
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const columns: ColumnsType<Product> = [
+    {
+      title: 'ID',
+      dataIndex: 'id',
+      width: 80,
+    },
+    {
+      title: '商品图片',
+      dataIndex: 'mainImage',
+      width: 100,
+      render: (url) => <Image src={url} width={60} height={60} style={{ objectFit: 'cover' }} />,
+    },
+    {
+      title: '商品名称',
+      dataIndex: 'name',
+      ellipsis: true,
+    },
+    {
+      title: '分类',
+      dataIndex: 'categoryName',
+      width: 120,
+    },
+    {
+      title: '品牌',
+      dataIndex: 'brandName',
+      width: 100,
+    },
+    {
+      title: '价格',
+      dataIndex: 'price',
+      width: 100,
+      render: (v) => `¥${v?.toFixed(2)}`,
+    },
+    {
+      title: '库存',
+      dataIndex: 'stock',
+      width: 80,
+    },
+    {
+      title: '销量',
+      dataIndex: 'sales',
+      width: 80,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      width: 100,
+      render: (status, record) => (
+        <Switch
+          checked={status === 1}
+          checkedChildren="上架"
+          unCheckedChildren="下架"
+          onChange={(checked) => handleStatusChange(record.id, checked)}
+        />
+      ),
+    },
+    {
+      title: '操作',
+      width: 150,
+      render: (_, record) => (
+        <Space>
+          <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+            编辑
+          </Button>
+          <Button type="link" danger icon={<DeleteOutlined />} onClick={() => handleDelete(record.id)}>
+            删除
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card 
+        title="商品管理"
+        extra={<Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增商品</Button>}
+      >
+        <Table
+          columns={columns}
+          dataSource={data}
+          rowKey="id"
+          loading={loading}
+          pagination={{
+            current,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            showTotal: (t) => `共 ${t} 条`,
+            onChange: (page, size) => {
+              setCurrent(page);
+              setPageSize(size);
+            },
+          }}
+        />
+
+        <Modal
+          title={editingId ? '编辑商品' : '新增商品'}
+          open={modalVisible}
+          onOk={handleSubmit}
+          onCancel={() => setModalVisible(false)}
+          confirmLoading={modalLoading}
+          width={800}
+          maskClosable={false}
+        >
+          <Form form={form} layout="vertical">
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item name="name" label="商品名称" rules={[{ required: true, message: '请输入商品名称' }]}>
+                  <Input placeholder="请输入商品名称" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="categoryCode" label="分类" rules={[{ required: true, message: '请选择分类' }]}>
+                  <Select placeholder="请选择分类" showSearch optionFilterProp="children">
+                    {categories.map((c) => (
+                      <Select.Option key={c.code} value={c.code}>{c.label || c.name}</Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="brandId" label="品牌">
+                  <Select placeholder="请选择品牌" allowClear>
+                    {brands.map((b) => (
+                      <Select.Option key={b.id} value={b.id}>{b.name}</Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="price" label="价格" rules={[{ required: true, message: '请输入价格' }]}>
+                  <InputNumber min={0} precision={2} style={{ width: '100%' }} placeholder="请输入价格" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="stock" label="库存">
+                  <InputNumber min={0} style={{ width: '100%' }} placeholder="请输入库存" />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item name="mainImage" label="主图">
+                  <ImageUpload />
+                </Form.Item>
+              </Col>
+            </Row>
+            
+            <div style={{ marginBottom: 24, padding: 16, background: 'rgba(15, 23, 42, 0.6)', borderRadius: 12, border: '1px solid rgba(148, 163, 184, 0.15)' }}>
+              <h4 style={{ marginTop: 0, color: '#f1f5f9' }}>SKU 规格配置</h4>
+              <Form.List name="skus">
+                {(fields, { add, remove }) => (
+                  <>
+                    {fields.map(({ key, name, ...restField }) => (
+                      <Space key={key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'specs']}
+                          rules={[{ required: true, message: '请输入规格' }]}
+                        >
+                          <Input placeholder="规格 (如: 红色, XL)" />
+                        </Form.Item>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'price']}
+                          rules={[{ required: true, message: '请输入价格' }]}
+                        >
+                          <InputNumber placeholder="价格" />
+                        </Form.Item>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'stock']}
+                          rules={[{ required: true, message: '请输入库存' }]}
+                        >
+                          <InputNumber placeholder="库存" />
+                        </Form.Item>
+                        <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(name)} />
+                      </Space>
+                    ))}
+                    <Form.Item>
+                      <Button type="dashed" onClick={() => add()} block icon={<PlusOutlined />}>
+                        添加 SKU
+                      </Button>
+                    </Form.Item>
+                  </>
+                )}
+              </Form.List>
+            </div>
+            <Form.Item name="description" label="商品描述">
+               <RichTextEditor />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Card>
+    </motion.div>
+  );
+};
+
+export default ProductList;

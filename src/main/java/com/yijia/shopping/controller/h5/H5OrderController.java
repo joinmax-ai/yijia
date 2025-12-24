@@ -1,0 +1,126 @@
+package com.yijia.shopping.controller.h5;
+
+import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yijia.shopping.common.annotation.NoRepeatSubmit;
+import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.common.service.LogisticsService;
+import com.yijia.shopping.dao.h5.OrderDao;
+import com.yijia.shopping.entity.h5.Order;
+import com.yijia.shopping.entity.h5.dto.OrderDTO;
+import com.yijia.shopping.service.h5.H5OrderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * H5订单控制器
+ */
+@RestController
+@RequestMapping("/h5/order")
+@RequiredArgsConstructor
+@Tag(name = "H5-订单", description = "H5订单相关接口")
+public class H5OrderController {
+
+    private final H5OrderService h5OrderService;
+    private final LogisticsService logisticsService;
+    private final OrderDao orderDao;
+
+    @PostMapping("/confirm")
+    @Operation(summary = "确认订单号")
+    public Result<Map<String, Object>> confirm(@RequestBody OrderDTO.ConfirmRequest request) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+        Map<String, Object> data = h5OrderService.confirmOrder(memberId, request.getCartIds());
+        return Result.success(data);
+    }
+
+    @PostMapping("/submit")
+    @Operation(summary = "提交订单")
+    @NoRepeatSubmit(lockTime = 5, keyPrefix = "order_submit")
+    public Result<Map<String, Object>> submit(@RequestBody OrderDTO.SubmitRequest request) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+        Map<String, Object> data = h5OrderService.submitOrder(memberId, request);
+        return Result.success(data);
+    }
+
+    @GetMapping("/list")
+    @Operation(summary = "订单列表")
+    public Result<Map<String, Object>> list(
+            @RequestParam(required = false) Integer status,
+            @RequestParam(defaultValue = "1") Integer pageNo,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+
+        Page<Order> page = h5OrderService.getOrderList(memberId, status, pageNo, pageSize);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("total", page.getTotal());
+        result.put("pageNo", page.getCurrent());
+        result.put("pageSize", page.getSize());
+        result.put("list", page.getRecords());
+        return Result.success(result);
+    }
+
+    @GetMapping("/{orderId}")
+    @Operation(summary = "订单详情")
+    public Result<Map<String, Object>> detail(@PathVariable String orderId) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+        Map<String, Object> data = h5OrderService.getOrderDetail(memberId, orderId);
+        return Result.success(data);
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    @Operation(summary = "取消订单")
+    public Result<Void> cancel(@PathVariable String orderId,
+            @RequestBody(required = false) OrderDTO.CancelRequest request) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+        String reason = request != null ? request.getReason() : null;
+        h5OrderService.cancelOrder(memberId, orderId, reason);
+        return Result.success(null);
+    }
+
+    @PostMapping("/{orderId}/receive")
+    @Operation(summary = "确认收货")
+    public Result<Void> receive(@PathVariable String orderId) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+        h5OrderService.confirmReceive(memberId, orderId);
+        return Result.success(null);
+    }
+
+    @GetMapping("/{orderId}/logistics")
+    @Operation(summary = "查看物流")
+    public Result<Map<String, Object>> logistics(@PathVariable String orderId) {
+        StpUtil.checkLogin();
+
+        // 查询订单获取物流信息
+        Order order = orderDao.selectById(orderId);
+        if (order == null || order.getLogisticsTrackingNo() == null) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("company", "");
+            result.put("trackingNo", "");
+            result.put("traces", java.util.Collections.emptyList());
+            return Result.success(result);
+        }
+
+        // 调用物流查询服务
+        LogisticsService.LogisticsResult logisticsResult = logisticsService.query(
+                order.getLogisticsCompany(), order.getLogisticsTrackingNo());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("company", order.getLogisticsCompany());
+        result.put("trackingNo", order.getLogisticsTrackingNo());
+        result.put("status", logisticsResult.getStatus());
+        result.put("traces", logisticsResult.getTraces());
+        return Result.success(result);
+    }
+}

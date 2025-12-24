@@ -1,0 +1,29 @@
+import request from '../utils/request';
+
+export const confirmOrder = (data: { cartIds: number[] }) => {
+  return request.post('/h5/order/confirm', data);
+};
+
+export const submitOrder = (data: any) => {
+  return request.post('/h5/order/submit', data);
+};
+
+export const getOrderList = (params?: any) => {
+  return request.get('/h5/order/list', { params });
+};
+
+export const getOrderDetail = (orderId: string) => {
+  return request.get(`/h5/order/${orderId}`);
+};
+
+export const cancelOrder = (orderId: string, data: { reason: string }) => {
+  return request.post(`/h5/order/${orderId}/cancel`, data);
+};
+
+export const receiveOrder = (orderId: string) => {
+    return request.post(`/h5/order/${orderId}/receive`);
+};
+
+export const getLogistics = (orderId: string) => {
+    return request.get(`/h5/order/${orderId}/logistics`);
+};

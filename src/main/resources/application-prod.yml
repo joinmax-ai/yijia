@@ -1,0 +1,57 @@
+# 生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  # 数据源配置 - 生产环境
+  datasource:
+    url: jdbc:mysql://production-db-host:3306/shopping?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true&allowMultiQueries=true
+    username: ${DB_USERNAME:shopping_user}
+    password: ${DB_PASSWORD:your_production_password}
+    druid:
+      initial-size: 10
+      min-idle: 10
+      max-active: 100
+      # 生产环境关闭监控页面
+      stat-view-servlet:
+        enabled: false
+      web-stat-filter:
+        enabled: false
+
+  # Redis配置 - 生产环境
+  data:
+    redis:
+      host: ${REDIS_HOST:redis-host}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:your_redis_password}
+      database: 0
+    mongodb:
+      host: ${MONGO_HOST:mongo-host}
+      port: ${MONGO_PORT:27017}
+      database: shopping
+
+# 日志级别 - 生产环境减少日志
+logging:
+  level:
+    root: WARN
+    com.yijia.shopping: INFO
+  file:
+    name: /var/log/shopping/app.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+
+# 生产环境特定配置
+app:
+  env: prod
+  debug: false
+
+# 生产环境Tomcat调优
+server:
+  tomcat:
+    max-threads: 800
+    min-spare-threads: 100
+    max-connections: 10000
+    accept-count: 500
