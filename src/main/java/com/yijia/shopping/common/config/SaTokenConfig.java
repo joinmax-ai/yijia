@@ -45,7 +45,8 @@ public class SaTokenConfig implements WebMvcConfigurer {
                             "/h5/home/**",
                             "/h5/product/**",
                             "/h5/auth/**",
-                            "/h5/category/**", // Just in case
+                            "/h5/category/**",
+                            "/h5/site/**", // 网站配置公开API
                             "/error")
                     .check(r -> StpUtil.checkLogin());
         })).addPathPatterns("/**");
