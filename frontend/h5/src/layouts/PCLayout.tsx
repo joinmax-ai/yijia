@@ -7,6 +7,7 @@ import { Outlet, useNavigate, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getHomeIndex } from '../api/home';
 import { getSiteInfo } from '../api/site';
+import { getHotKeywords } from '../api/hotsearch';
 
 const { Content, Footer } = Layout;
 const { Search } = Input;
@@ -28,6 +29,8 @@ const PCLayout = () => {
         siteDesc: '',
         copyright: 'Copyright © 2024 All Rights Reserved.'
     });
+    const [hotKeywords, setHotKeywords] = useState<string[]>([]);
+    const [productCount, setProductCount] = useState<number>(0);
 
     useEffect(() => {
         // Fetch categories for the nav dropdown
@@ -39,10 +42,21 @@ const PCLayout = () => {
         }).catch(err => console.error(err));
 
         // Fetch site info
-        getSiteInfo().then((res: any) => {
-            const data = res.result || res.data || res;
+        getSiteInfo().then((res: unknown) => {
+            const data = (res as { result?: SiteInfo; data?: SiteInfo }).result || (res as { data?: SiteInfo }).data || res;
             if (data) {
-                setSiteInfo(data);
+                setSiteInfo(data as SiteInfo);
+            }
+        }).catch(err => console.error(err));
+
+        // Fetch hot keywords and product count
+        getHotKeywords(6).then((res: unknown) => {
+            const data = res as { keywords?: string[]; productCount?: number };
+            if (data.keywords) {
+                setHotKeywords(data.keywords);
+            }
+            if (data.productCount) {
+                setProductCount(data.productCount);
             }
         }).catch(err => console.error(err));
     }, []);
@@ -101,19 +115,33 @@ const PCLayout = () => {
                     {/* Search */}
                     <div style={{ flex: 1, paddingLeft: 60, paddingRight: 100 }}>
                         <Search
-                            placeholder="搜索商品，共100万款好物"
+                            placeholder={`搜索商品，共${productCount > 10000 ? Math.floor(productCount/10000) + '万' : productCount}款好物`}
                             enterButton="搜索"
                             size="large"
                             onSearch={handleSearch}
                             style={{ 
                                 '--ant-primary-color': '#ff4400',
                                 '--ant-primary-color-hover': '#ff6600',
-                            } as any}
+                            } as React.CSSProperties}
                         />
                          <div style={{ marginTop: 8, fontSize: 12, color: '#999', display: 'flex', gap: 12 }}>
-                            <span>新款连衣裙</span>
-                            <span>四件套</span>
-                            <span>潮流T恤</span>
+                            {hotKeywords.length > 0 ? (
+                                hotKeywords.slice(0, 6).map((kw, idx) => (
+                                    <span 
+                                        key={idx} 
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() => navigate(`/search?q=${encodeURIComponent(kw)}`)}
+                                    >
+                                        {kw}
+                                    </span>
+                                ))
+                            ) : (
+                                <>
+                                    <span>新款连衣裙</span>
+                                    <span>四件套</span>
+                                    <span>潮流T恤</span>
+                                </>
+                            )}
                          </div>
                     </div>
 

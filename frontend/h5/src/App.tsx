@@ -13,6 +13,7 @@ import OrderConfirm from './pages/OrderConfirm';
 import Pay from './pages/Pay';
 import Register from './pages/Register';
 import OrderList from './pages/OrderList';
+import Search from './pages/Search';
 import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
@@ -50,6 +51,7 @@ function App() {
           <Route path="/order/confirm" element={<OrderConfirm />} />
           <Route path="/pay" element={<Pay />} />
           <Route path="/order/list" element={<OrderList />} />
+          <Route path="/search" element={<Search />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

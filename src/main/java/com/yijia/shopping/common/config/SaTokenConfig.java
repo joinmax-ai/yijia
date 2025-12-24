@@ -48,6 +48,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
                             "/h5/category/**",
                             "/h5/site/**", // 网站配置公开API
                             "/h5/search/**", // 搜索API
+                            "/h5/hotsearch/**", // 热搜API
                             // 小程序公开接口
                             "/mp/product/**",
                             "/mp/search/**",
