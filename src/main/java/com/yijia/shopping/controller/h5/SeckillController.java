@@ -11,6 +11,10 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.yijia.shopping.common.annotation.NoRepeatSubmit;
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +44,8 @@ public class SeckillController {
 
     @PostMapping("/order")
     @Operation(summary = "秒杀下单")
+    @NoRepeatSubmit(lockTime = 3, keyPrefix = "seckill_order")
+    @Log(title = "秒杀下单", type = LogType.CREATE)
     public Result<Map<String, Object>> order(@RequestBody SeckillRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
