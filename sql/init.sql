@@ -297,7 +297,9 @@ CREATE TABLE IF NOT EXISTS `t_order` (
     KEY `idx_mall_order_id` (`mall_order_id`),
     KEY `idx_member_id` (`member_id`),
     KEY `idx_status` (`status`),
-    KEY `idx_order_time` (`order_time`)
+    KEY `idx_order_time` (`order_time`),
+    KEY `idx_member_status` (`member_id`, `status`),
+    KEY `idx_create_time` (`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单表';
 
 -- 订单明细表
@@ -348,7 +350,8 @@ CREATE TABLE IF NOT EXISTS `t_product` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_sku` (`sku`),
     KEY `idx_category_code` (`category_code`),
-    KEY `idx_status` (`status`)
+    KEY `idx_status` (`status`),
+    KEY `idx_brand_status` (`brand_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='商品表';
 
 -- 商品SKU表
@@ -596,7 +599,8 @@ CREATE TABLE `t_coupon` (
     `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
     KEY `idx_status` (`status`),
-    KEY `idx_time` (`start_time`, `end_time`)
+    KEY `idx_time` (`start_time`, `end_time`),
+    KEY `idx_status_endtime` (`status`, `end_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='优惠券表';
 
 -- ----------------------------
@@ -1027,19 +1031,4 @@ INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_t
 -- 表名：hot_keywords（热搜词统计）
 -- 使用Redis缓存热搜词，提高查询性能
 
--- ========== 补充索引（性能优化） ==========
--- 商品按品牌+状态联合查询优化
-CREATE INDEX IF NOT EXISTS idx_brand_status ON t_product(brand_id, status);
-
--- 订单按会员+状态联合查询优化（查询用户特定状态订单）
-CREATE INDEX IF NOT EXISTS idx_member_status ON t_order(member_id, status);
-
--- 订单按创建时间查询优化（统计报表、时间范围查询）
-CREATE INDEX IF NOT EXISTS idx_create_time ON t_order(create_time);
-
--- 会员表手机号索引（登录/注册查重）
-CREATE INDEX IF NOT EXISTS idx_phone ON t_member(phone);
-
--- 优惠券按状态+时间查询（有效优惠券查询）
-CREATE INDEX IF NOT EXISTS idx_status_endtime ON t_coupon(status, end_time);
-
+-- ========== 补充索引已移至各表CREATE TABLE定义中 ==========
