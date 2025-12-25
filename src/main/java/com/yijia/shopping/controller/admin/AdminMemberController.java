@@ -34,7 +34,6 @@ public class AdminMemberController {
     @GetMapping("/list")
     @Operation(summary = "会员列表")
     @SaCheckPermission("member:list")
-    @Log(title = "会员列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
@@ -68,7 +67,6 @@ public class AdminMemberController {
     @GetMapping("/{id}")
     @Operation(summary = "会员详情")
     @SaCheckPermission("member:list")
-    @Log(title = "会员详情", type = LogType.QUERY)
     public Result<Member> detail(@PathVariable Long id) {
         Member member = memberDao.selectById(id);
         if (member != null) {
@@ -129,7 +127,6 @@ public class AdminMemberController {
     @GetMapping("/stats")
     @Operation(summary = "会员统计")
     @SaCheckPermission("member:list")
-    @Log(title = "会员统计", type = LogType.QUERY)
     public Result<Map<String, Object>> stats() {
         Map<String, Object> stats = new HashMap<>();
 

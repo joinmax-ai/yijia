@@ -31,7 +31,6 @@ public class AdminPromotionController {
 
     @GetMapping("/list")
     @Operation(summary = "活动列表")
-    @Log(title = "促销活动列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String type,
@@ -65,7 +64,6 @@ public class AdminPromotionController {
 
     @GetMapping("/{id}")
     @Operation(summary = "活动详情")
-    @Log(title = "促销活动详情", type = LogType.QUERY)
     public Result<Promotion> detail(@PathVariable Long id) {
         return Result.success(promotionDao.selectById(id));
     }

@@ -1,52 +1,67 @@
 /* =========================================
-   Dark Tech Admin Design System
-   深色科技风格管理后台设计系统
+   Light Business Admin Design System
+   浅色商务风格管理后台设计系统
    ========================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* Background Gradient */
-  --body-bg-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  /* Background - Light */
+  --body-bg: #f5f7fa;
+  --body-bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
   
-  /* Primary Colors - Purple to Blue Gradient */
-  --primary-gradient: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
-  --primary-color: #7c3aed;
-  --primary-hover: #8b5cf6;
+  /* Primary Colors - Bright Blue */
+  --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-light: #dbeafe;
+  
+  /* Accent Color - Orange (淘宝橙) */
+  --accent-color: #f97316;
+  --accent-hover: #ea580c;
+  --accent-light: #ffedd5;
   
   /* Status Colors */
   --success-color: #10b981;
+  --success-light: #d1fae5;
   --warning-color: #f59e0b;
+  --warning-light: #fef3c7;
   --danger-color: #ef4444;
+  --danger-light: #fee2e2;
   --info-color: #06b6d4;
+  --info-light: #cffafe;
   
-  /* Surface Colors */
-  --surface-bg: rgba(30, 41, 59, 0.8);
-  --surface-border: rgba(148, 163, 184, 0.15);
-  --surface-hover: rgba(51, 65, 85, 0.9);
+  /* Surface Colors - Light */
+  --surface-bg: #ffffff;
+  --surface-border: #e2e8f0;
+  --surface-hover: #f8fafc;
   
-  /* Sidebar */
-  --sidebar-bg: rgba(15, 23, 42, 0.98);
-  --sidebar-border: rgba(148, 163, 184, 0.1);
+  /* Sidebar - Dark Blue */
+  --sidebar-bg: #1e293b;
+  --sidebar-border: #334155;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #ffffff;
   
-  /* Header */
-  --header-bg: rgba(30, 41, 59, 0.95);
+  /* Header - White */
+  --header-bg: #ffffff;
+  --header-border: #e2e8f0;
   
   /* Text Colors */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
   
-  /* Glass Effect */
-  --glass-blur: 20px;
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   
   /* Border Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
 
 /* =========================================
@@ -60,8 +75,7 @@
 body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background: var(--body-bg-gradient);
-  background-attachment: fixed;
+  background: var(--body-bg);
   color: var(--text-primary);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -70,42 +84,38 @@ body {
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.5);
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #7c3aed 0%, #2563eb 100%);
-  border-radius: 4px;
+  background: #cbd5e1;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #8b5cf6 0%, #3b82f6 100%);
+  background: #94a3b8;
 }
 
 /* =========================================
-   Glass Components
+   Card Components
    ========================================= */
 
-/* Glass Card */
 .glass-card, .ant-card {
   background: var(--surface-bg) !important;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--surface-border) !important;
   border-radius: var(--radius-lg) !important;
   box-shadow: var(--card-shadow);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
 }
 
 .glass-card:hover, .ant-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(124, 58, 237, 0.15);
-  border-color: rgba(124, 58, 237, 0.3) !important;
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-light) !important;
 }
 
 .ant-card-head {
@@ -130,6 +140,7 @@ body {
 .stat-card {
   position: relative;
   overflow: hidden;
+  background: var(--surface-bg) !important;
 }
 
 .stat-card::before {
@@ -137,9 +148,9 @@ body {
   position: absolute;
   top: 0;
   right: 0;
-  width: 120px;
-  height: 120px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, transparent 70%);
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, transparent 70%);
   border-radius: 50%;
   transform: translate(30%, -30%);
 }
@@ -157,10 +168,7 @@ body {
 .stat-card .ant-statistic-content-value {
   font-size: 28px;
   font-weight: 700;
-  background: var(--primary-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--primary-color);
 }
 
 .stat-card .anticon {
@@ -173,41 +181,40 @@ body {
    ========================================= */
 
 .ant-table-wrapper .ant-table {
-  background: transparent !important;
+  background: var(--surface-bg) !important;
   color: var(--text-primary);
 }
 
 .ant-table {
-  background: transparent !important;
+  background: var(--surface-bg) !important;
 }
 
 .ant-table-thead > tr > th {
-  background: rgba(15, 23, 42, 0.6) !important;
+  background: #f8fafc !important;
   border-bottom: 1px solid var(--surface-border) !important;
   color: var(--text-primary) !important;
   font-weight: 600;
   padding: 14px 16px;
-  transition: background 0.3s;
 }
 
 .ant-table-thead > tr > th:hover {
-  background: rgba(15, 23, 42, 0.8) !important;
+  background: #f1f5f9 !important;
 }
 
 .ant-table-tbody > tr > td {
   border-bottom: 1px solid var(--surface-border) !important;
   color: var(--text-secondary);
   padding: 14px 16px;
-  transition: all 0.3s;
+  transition: all 0.2s;
 }
 
 .ant-table-tbody > tr:hover > td {
-  background: rgba(124, 58, 237, 0.08) !important;
+  background: var(--primary-light) !important;
   color: var(--text-primary);
 }
 
 .ant-table-tbody > tr.ant-table-row-selected > td {
-  background: rgba(124, 58, 237, 0.15) !important;
+  background: var(--primary-light) !important;
 }
 
 /* Empty State */
@@ -238,8 +245,8 @@ body {
 }
 
 .ant-pagination-item-active {
-  background: var(--primary-gradient) !important;
-  border-color: transparent !important;
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
 }
 
 .ant-pagination-item-active a {
@@ -275,21 +282,16 @@ body {
    ========================================= */
 
 .ant-btn-primary {
-  background: var(--primary-gradient) !important;
+  background: var(--primary-color) !important;
   border: none !important;
-  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  box-shadow: var(--shadow-sm);
   font-weight: 500;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
 }
 
 .ant-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 25px rgba(124, 58, 237, 0.4);
-  filter: brightness(110%);
-}
-
-.ant-btn-primary:active {
-  transform: translateY(0);
+  background: var(--primary-hover) !important;
+  box-shadow: var(--shadow-md);
 }
 
 .ant-btn-default {
@@ -309,7 +311,7 @@ body {
 }
 
 .ant-btn-text:hover {
-  background: rgba(124, 58, 237, 0.1) !important;
+  background: var(--primary-light) !important;
   color: var(--primary-color) !important;
 }
 
@@ -323,6 +325,11 @@ body {
 
 .ant-btn-dangerous {
   color: var(--danger-color) !important;
+  border-color: var(--danger-color) !important;
+}
+
+.ant-btn-dangerous:hover {
+  background: var(--danger-light) !important;
 }
 
 /* =========================================
@@ -334,11 +341,11 @@ body {
 .ant-select-selector,
 .ant-picker,
 .ant-input-number {
-  background: rgba(15, 23, 42, 0.6) !important;
+  background: var(--surface-bg) !important;
   border: 1px solid var(--surface-border) !important;
   border-radius: var(--radius-sm) !important;
   color: var(--text-primary) !important;
-  transition: all 0.3s;
+  transition: all 0.2s;
 }
 
 .ant-input::placeholder,
@@ -358,9 +365,8 @@ body {
 .ant-input-affix-wrapper-focused,
 .ant-select-focused .ant-select-selector,
 .ant-picker-focused {
-  background: rgba(15, 23, 42, 0.8) !important;
   border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+  box-shadow: 0 0 0 2px var(--primary-light) !important;
 }
 
 .ant-input-prefix,
@@ -380,10 +386,9 @@ body {
 /* Select Dropdown */
 .ant-select-dropdown {
   background: var(--surface-bg) !important;
-  backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-md) !important;
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 .ant-select-item {
@@ -391,12 +396,13 @@ body {
 }
 
 .ant-select-item-option-active {
-  background: rgba(124, 58, 237, 0.15) !important;
+  background: var(--primary-light) !important;
 }
 
 .ant-select-item-option-selected {
-  background: rgba(124, 58, 237, 0.25) !important;
-  color: var(--text-primary) !important;
+  background: var(--primary-light) !important;
+  color: var(--primary-color) !important;
+  font-weight: 500;
 }
 
 .ant-select-arrow {
@@ -408,12 +414,9 @@ body {
    ========================================= */
 
 .ant-modal-content {
-  background: rgba(30, 41, 59, 0.95) !important;
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
+  background: var(--surface-bg) !important;
   border-radius: var(--radius-xl) !important;
-  border: 1px solid var(--surface-border);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-lg);
 }
 
 .ant-modal-header {
@@ -449,7 +452,7 @@ body {
 
 /* Drawer */
 .ant-drawer-content {
-  background: rgba(30, 41, 59, 0.98) !important;
+  background: var(--surface-bg) !important;
 }
 
 .ant-drawer-header {
@@ -477,32 +480,32 @@ body {
 }
 
 .ant-tag-success, .ant-tag-green {
-  background: rgba(16, 185, 129, 0.15) !important;
+  background: var(--success-light) !important;
   color: var(--success-color) !important;
 }
 
 .ant-tag-warning, .ant-tag-orange {
-  background: rgba(245, 158, 11, 0.15) !important;
+  background: var(--warning-light) !important;
   color: var(--warning-color) !important;
 }
 
 .ant-tag-error, .ant-tag-red {
-  background: rgba(239, 68, 68, 0.15) !important;
+  background: var(--danger-light) !important;
   color: var(--danger-color) !important;
 }
 
 .ant-tag-processing, .ant-tag-blue {
-  background: rgba(37, 99, 235, 0.15) !important;
-  color: #3b82f6 !important;
+  background: var(--primary-light) !important;
+  color: var(--primary-color) !important;
 }
 
 .ant-tag-default {
-  background: rgba(100, 116, 139, 0.15) !important;
+  background: #f1f5f9 !important;
   color: var(--text-muted) !important;
 }
 
 .ant-tag-cyan {
-  background: rgba(6, 182, 212, 0.15) !important;
+  background: var(--info-light) !important;
   color: var(--info-color) !important;
 }
 
@@ -521,20 +524,20 @@ body {
 
 .ant-menu-dark {
   background: transparent !important;
-  color: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
 }
 
-/* Menu item text - CRITICAL for visibility */
+/* Menu item text */
 .ant-menu-dark .ant-menu-item,
 .ant-menu-dark .ant-menu-submenu-title {
-  color: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
   margin: 4px 8px;
   border-radius: var(--radius-sm);
-  transition: all 0.3s;
+  transition: all 0.2s;
 }
 
 .ant-menu-dark .ant-menu-title-content {
-  color: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
 }
 
 .ant-menu-dark .ant-menu-item .ant-menu-title-content,
@@ -545,39 +548,39 @@ body {
 /* Menu icons */
 .ant-menu-dark .ant-menu-item .anticon,
 .ant-menu-dark .ant-menu-submenu-title .anticon {
-  color: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
 }
 
 /* Submenu arrow */
 .ant-menu-dark .ant-menu-submenu-arrow,
 .ant-menu-dark .ant-menu-submenu-arrow::before,
 .ant-menu-dark .ant-menu-submenu-arrow::after {
-  color: var(--text-secondary) !important;
-  background: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
+  background: var(--sidebar-text) !important;
 }
 
 /* Hover state */
 .ant-menu-dark .ant-menu-item:hover,
 .ant-menu-dark .ant-menu-submenu-title:hover {
-  background: rgba(124, 58, 237, 0.15) !important;
-  color: var(--text-primary) !important;
+  background: rgba(59, 130, 246, 0.15) !important;
+  color: var(--sidebar-text-active) !important;
 }
 
 .ant-menu-dark .ant-menu-item:hover .ant-menu-title-content,
 .ant-menu-dark .ant-menu-submenu-title:hover .ant-menu-title-content {
-  color: var(--text-primary) !important;
+  color: var(--sidebar-text-active) !important;
 }
 
 .ant-menu-dark .ant-menu-item:hover .anticon,
 .ant-menu-dark .ant-menu-submenu-title:hover .anticon {
-  color: var(--text-primary) !important;
+  color: var(--sidebar-text-active) !important;
 }
 
 /* Selected state */
 .ant-menu-dark .ant-menu-item-selected {
-  background: var(--primary-gradient) !important;
+  background: var(--primary-color) !important;
   color: white !important;
-  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
 }
 
 .ant-menu-dark .ant-menu-item-selected .ant-menu-title-content {
@@ -598,7 +601,7 @@ body {
 
 /* Submenu open state */
 .ant-menu-dark .ant-menu-submenu-open > .ant-menu-submenu-title {
-  color: var(--text-primary) !important;
+  color: var(--sidebar-text-active) !important;
 }
 
 /* Submenu popup/inline */
@@ -607,11 +610,11 @@ body {
 }
 
 .ant-menu-dark .ant-menu-sub .ant-menu-item {
-  color: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
 }
 
 .ant-menu-dark .ant-menu-sub .ant-menu-item .ant-menu-title-content {
-  color: var(--text-secondary) !important;
+  color: var(--sidebar-text) !important;
 }
 
 .ant-menu-dark.ant-menu-inline .ant-menu-sub.ant-menu-inline {
@@ -624,19 +627,18 @@ body {
 
 .ant-layout-header {
   background: var(--header-bg) !important;
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  border-bottom: 1px solid var(--surface-border) !important;
+  border-bottom: 1px solid var(--header-border) !important;
+  box-shadow: var(--shadow-sm);
 }
 
 .header-icon-btn {
   color: var(--text-secondary) !important;
-  transition: all 0.3s;
+  transition: all 0.2s;
 }
 
 .header-icon-btn:hover {
   color: var(--primary-color) !important;
-  background: rgba(124, 58, 237, 0.1) !important;
+  background: var(--primary-light) !important;
 }
 
 /* =========================================
@@ -657,11 +659,11 @@ body {
    ========================================= */
 
 .ant-switch {
-  background: rgba(100, 116, 139, 0.4);
+  background: #cbd5e1;
 }
 
 .ant-switch-checked {
-  background: var(--primary-gradient) !important;
+  background: var(--primary-color) !important;
 }
 
 /* =========================================
@@ -682,7 +684,7 @@ body {
    ========================================= */
 
 .ant-avatar {
-  background: var(--primary-gradient);
+  background: var(--primary-color);
 }
 
 /* =========================================
@@ -691,10 +693,9 @@ body {
 
 .ant-dropdown-menu {
   background: var(--surface-bg) !important;
-  backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-md) !important;
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 .ant-dropdown-menu-item {
@@ -702,8 +703,8 @@ body {
 }
 
 .ant-dropdown-menu-item:hover {
-  background: rgba(124, 58, 237, 0.15) !important;
-  color: var(--text-primary) !important;
+  background: var(--primary-light) !important;
+  color: var(--primary-color) !important;
 }
 
 /* =========================================
@@ -712,11 +713,10 @@ body {
 
 .ant-message-notice-content {
   background: var(--surface-bg) !important;
-  backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-md) !important;
   color: var(--text-primary);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 /* =========================================
@@ -724,7 +724,7 @@ body {
    ========================================= */
 
 .ant-descriptions-bordered .ant-descriptions-item-label {
-  background: rgba(15, 23, 42, 0.6) !important;
+  background: #f8fafc !important;
   color: var(--text-secondary) !important;
   border-color: var(--surface-border) !important;
 }
@@ -740,11 +740,11 @@ body {
    ========================================= */
 
 .ant-upload.ant-upload-select-picture-card {
-  background: rgba(15, 23, 42, 0.6) !important;
+  background: #f8fafc !important;
   border: 2px dashed var(--surface-border) !important;
   border-radius: var(--radius-md) !important;
   color: var(--text-muted);
-  transition: all 0.3s;
+  transition: all 0.2s;
 }
 
 .ant-upload.ant-upload-select-picture-card:hover {
@@ -765,22 +765,22 @@ body {
 }
 
 .badge-success {
-  background: rgba(16, 185, 129, 0.15);
+  background: var(--success-light);
   color: var(--success-color);
 }
 
 .badge-danger {
-  background: rgba(239, 68, 68, 0.15);
+  background: var(--danger-light);
   color: var(--danger-color);
 }
 
 .badge-warning {
-  background: rgba(245, 158, 11, 0.15);
+  background: var(--warning-light);
   color: var(--warning-color);
 }
 
 .badge-info {
-  background: rgba(6, 182, 212, 0.15);
+  background: var(--info-light);
   color: var(--info-color);
 }
 
@@ -801,120 +801,170 @@ body {
    ========================================= */
 
 .ant-tooltip-inner {
-  background: rgba(30, 41, 59, 0.95) !important;
+  background: var(--sidebar-bg) !important;
+  color: white !important;
   border-radius: var(--radius-sm);
 }
 
 /* =========================================
-   Spin
+   Tabs
    ========================================= */
 
-.ant-spin-dot-item {
+.ant-tabs-tab {
+  color: var(--text-secondary) !important;
+}
+
+.ant-tabs-tab:hover {
+  color: var(--primary-color) !important;
+}
+
+.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--primary-color) !important;
+}
+
+.ant-tabs-ink-bar {
   background: var(--primary-color) !important;
 }
 
 /* =========================================
-   Image Preview
+   Progress
    ========================================= */
 
-.ant-image-preview-mask {
-  background: rgba(0, 0, 0, 0.7) !important;
+.ant-progress-bg {
+  background: var(--primary-color) !important;
 }
 
 /* =========================================
-   Animations
+   Timeline
    ========================================= */
 
-@keyframes glow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(124, 58, 237, 0.5);
-  }
+.ant-timeline-item-content {
+  color: var(--text-secondary);
 }
 
-.glow-effect {
-  animation: glow 2s ease-in-out infinite;
+.ant-timeline-item-head {
+  background: var(--surface-bg);
+  border-color: var(--primary-color) !important;
 }
 
 /* =========================================
-   Statistic Component
+   Steps
    ========================================= */
 
-.ant-statistic-title {
-  color: var(--text-secondary) !important;
+.ant-steps-item-finish .ant-steps-item-icon {
+  background: var(--primary-light) !important;
+  border-color: var(--primary-color) !important;
 }
 
-.ant-statistic-content {
-  color: var(--text-primary) !important;
-}
-
-.ant-statistic-content-prefix {
+.ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon {
   color: var(--primary-color) !important;
 }
 
-/* =========================================
-   Scrollbar
-   ========================================= */
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+.ant-steps-item-process .ant-steps-item-icon {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
 }
 
 /* =========================================
-   Segmented Control (for chart time selectors)
-   ========================================= */
-
-.ant-segmented {
-  background: rgba(15, 23, 42, 0.6) !important;
-  border-radius: var(--radius-sm) !important;
-  padding: 2px !important;
-}
-
-.ant-segmented-item {
-  color: var(--text-secondary) !important;
-  transition: all 0.3s !important;
-}
-
-.ant-segmented-item:hover {
-  color: var(--text-primary) !important;
-}
-
-.ant-segmented-item-selected {
-  background: var(--primary-gradient) !important;
-  color: white !important;
-  border-radius: var(--radius-sm) !important;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3) !important;
-}
-
-.ant-segmented-thumb {
-  background: var(--primary-gradient) !important;
-  border-radius: var(--radius-sm) !important;
-}
-
-/* =========================================
-   Layout Content Area - Ensure transparent
+   Main Content Area
    ========================================= */
 
 .ant-layout-content {
-  background: transparent !important;
+  background: var(--body-bg) !important;
+  padding: 24px;
+  min-height: calc(100vh - 64px);
 }
 
-.ant-layout {
-  background: transparent !important;
+/* Page Container */
+.page-container {
+  background: var(--surface-bg);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+}
+
+/* =========================================
+   Login Page
+   ========================================= */
+
+.login-container {
+  background: var(--body-bg-gradient);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-card {
+  background: var(--surface-bg) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-lg);
+  padding: 40px;
+  width: 400px;
+}
+
+.login-title {
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* =========================================
+   Dashboard Specific
+   ========================================= */
+
+.dashboard-card {
+  background: var(--surface-bg) !important;
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--surface-border) !important;
+  box-shadow: var(--card-shadow);
+}
+
+.dashboard-stat {
+  background: linear-gradient(135deg, var(--primary-light) 0%, #ffffff 100%) !important;
+}
+
+/* Chart Cards */
+.chart-card {
+  background: var(--surface-bg) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 20px;
+}
+
+/* =========================================
+   Accent Color Utilities (Orange)
+   ========================================= */
+
+.text-accent {
+  color: var(--accent-color) !important;
+}
+
+.bg-accent {
+  background: var(--accent-color) !important;
+}
+
+.btn-accent {
+  background: var(--accent-color) !important;
+  color: white !important;
+  border: none !important;
+}
+
+.btn-accent:hover {
+  background: var(--accent-hover) !important;
+}
+
+/* =========================================
+   Responsive Adjustments
+   ========================================= */
+
+@media (max-width: 768px) {
+  .ant-layout-content {
+    padding: 16px;
+  }
+  
+  .page-container {
+    padding: 16px;
+  }
 }

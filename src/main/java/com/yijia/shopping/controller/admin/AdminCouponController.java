@@ -39,7 +39,6 @@ public class AdminCouponController {
 
     @GetMapping("/list")
     @Operation(summary = "优惠券列表")
-    @Log(title = "优惠券列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
@@ -73,7 +72,6 @@ public class AdminCouponController {
 
     @GetMapping("/{id}")
     @Operation(summary = "优惠券详情")
-    @Log(title = "优惠券详情", type = LogType.QUERY)
     public Result<Coupon> detail(@PathVariable Long id) {
         Coupon coupon = couponDao.selectById(id);
         if (coupon == null) {

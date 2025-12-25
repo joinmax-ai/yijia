@@ -36,7 +36,6 @@ public class AdminBrandController {
     @GetMapping("/list")
     @Operation(summary = "品牌列表")
     @SaCheckPermission("product:brand:list")
-    @Log(title = "品牌列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
@@ -67,7 +66,6 @@ public class AdminBrandController {
     @GetMapping("/all")
     @Operation(summary = "全部品牌（下拉选择用）")
     @SaCheckPermission("product:brand:list")
-    @Log(title = "查询全部品牌", type = LogType.QUERY)
     public Result<List<Brand>> all() {
         List<Brand> brands = brandDao.selectList(
                 new LambdaQueryWrapper<Brand>()
@@ -79,7 +77,6 @@ public class AdminBrandController {
     @GetMapping("/{id}")
     @Operation(summary = "品牌详情")
     @SaCheckPermission("product:brand:list")
-    @Log(title = "品牌详情", type = LogType.QUERY)
     public Result<Brand> detail(@PathVariable Long id) {
         Brand brand = brandDao.selectById(id);
         if (brand == null) {

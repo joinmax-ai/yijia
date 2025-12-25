@@ -37,7 +37,6 @@ public class AdminStatsController {
 
         @GetMapping("/dashboard")
         @Operation(summary = "仪表盘数据")
-        @Log(title = "仪表盘数据", type = LogType.QUERY)
         public Result<Map<String, Object>> dashboard() {
                 Map<String, Object> stats = new HashMap<>();
 
@@ -108,7 +107,6 @@ public class AdminStatsController {
 
         @GetMapping("/sales/trend")
         @Operation(summary = "销售趋势（近30天）")
-        @Log(title = "销售趋势", type = LogType.QUERY)
         public Result<List<Map<String, Object>>> salesTrend(
                         @RequestParam(defaultValue = "7") Integer days) {
                 List<Map<String, Object>> trend = new ArrayList<>();
@@ -146,7 +144,6 @@ public class AdminStatsController {
 
         @GetMapping("/order/status")
         @Operation(summary = "订单状态分布")
-        @Log(title = "订单状态分布", type = LogType.QUERY)
         public Result<Map<String, Long>> orderStatusDistribution() {
                 Map<String, Long> distribution = new HashMap<>();
 
@@ -166,7 +163,6 @@ public class AdminStatsController {
 
         @GetMapping("/product/top")
         @Operation(summary = "热销商品TOP10")
-        @Log(title = "热销商品", type = LogType.QUERY)
         public Result<List<Map<String, Object>>> topProducts() {
                 // 简化实现：按更新时间排序
                 List<Product> products = productDao.selectList(
@@ -191,7 +187,6 @@ public class AdminStatsController {
 
         @GetMapping("/member/trend")
         @Operation(summary = "会员增长趋势（近30天）")
-        @Log(title = "会员增长趋势", type = LogType.QUERY)
         public Result<List<Map<String, Object>>> memberTrend(
                         @RequestParam(defaultValue = "7") Integer days) {
                 List<Map<String, Object>> trend = new ArrayList<>();

@@ -30,7 +30,6 @@ public class FavoriteController {
 
     @GetMapping("/list")
     @Operation(summary = "获取收藏列表")
-    @Log(title = "商品收藏", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {

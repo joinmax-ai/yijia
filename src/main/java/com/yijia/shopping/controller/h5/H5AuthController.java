@@ -14,6 +14,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +35,7 @@ public class H5AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "会员登录")
+    @Log(title = "会员登录", type = LogType.LOGIN)
     public Result<Map<String, Object>> login(@RequestBody LoginRequest request) {
         Member member = memberService.getByUsername(request.getUsername());
         if (member == null) {
@@ -66,6 +70,7 @@ public class H5AuthController {
     @PostMapping("/register")
     @Operation(summary = "会员注册")
     @NoRepeatSubmit(lockTime = 5)
+    @Log(title = "会员注册", type = LogType.CREATE)
     public Result<Map<String, Object>> register(@RequestBody RegisterRequest request) {
         // 检查用户名是否已存在
         Member existing = memberService.getByUsername(request.getUsername());
@@ -106,6 +111,7 @@ public class H5AuthController {
 
     @PostMapping("/logout")
     @Operation(summary = "会员登出")
+    @Log(title = "会员登出", type = LogType.LOGOUT)
     public Result<Void> logout() {
         if (StpUtil.isLogin()) {
             long memberId = StpUtil.getLoginIdAsLong();

@@ -35,7 +35,6 @@ public class AdminCategoryController {
     @GetMapping("/list")
     @Operation(summary = "品目列表")
     @SaCheckPermission("product:category:list")
-    @Log(title = "品目列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String parentCode,
@@ -70,7 +69,6 @@ public class AdminCategoryController {
 
     @GetMapping("/tree")
     @Operation(summary = "品目树形结构")
-    @Log(title = "品目树形结构", type = LogType.QUERY)
     public Result<List<CategoryTreeNode>> tree() {
         List<Category> all = categoryDao.selectList(
                 new LambdaQueryWrapper<Category>().orderByAsc(Category::getCode));
@@ -82,7 +80,6 @@ public class AdminCategoryController {
 
     @GetMapping("/{code}")
     @Operation(summary = "品目详情")
-    @Log(title = "品目详情", type = LogType.QUERY)
     public Result<Category> detail(@PathVariable String code) {
         Category category = categoryDao.selectOne(
                 new LambdaQueryWrapper<Category>().eq(Category::getCode, code));

@@ -37,7 +37,6 @@ public class AdminFinanceController {
 
     @GetMapping("/list")
     @Operation(summary = "财务流水列表")
-    @Log(title = "财务流水列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) Integer type,
             @RequestParam(required = false) Integer status,
@@ -60,7 +59,6 @@ public class AdminFinanceController {
 
     @GetMapping("/{id}")
     @Operation(summary = "流水详情")
-    @Log(title = "流水详情", type = LogType.QUERY)
     public Result<FinanceRecord> detail(@PathVariable Long id) {
         return Result.success(financeService.getRecordById(id));
     }
@@ -103,14 +101,12 @@ public class AdminFinanceController {
 
     @GetMapping("/stats")
     @Operation(summary = "财务统计")
-    @Log(title = "财务统计", type = LogType.QUERY)
     public Result<Map<String, Object>> stats() {
         return Result.success(financeService.getFinanceStats());
     }
 
     @GetMapping("/balance")
     @Operation(summary = "当前余额")
-    @Log(title = "查询余额", type = LogType.QUERY)
     public Result<BigDecimal> balance() {
         return Result.success(financeService.getCurrentBalance());
     }

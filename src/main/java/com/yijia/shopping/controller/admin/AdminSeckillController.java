@@ -39,7 +39,6 @@ public class AdminSeckillController {
 
     @GetMapping("/activity/list")
     @Operation(summary = "活动列表")
-    @Log(title = "秒杀活动列表", type = LogType.QUERY)
     public Result<Map<String, Object>> activityList(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
@@ -69,7 +68,6 @@ public class AdminSeckillController {
 
     @GetMapping("/activity/{id}")
     @Operation(summary = "活动详情")
-    @Log(title = "秒杀活动详情", type = LogType.QUERY)
     public Result<SeckillActivity> activityDetail(@PathVariable Long id) {
         return Result.success(activityDao.selectById(id));
     }
@@ -135,7 +133,6 @@ public class AdminSeckillController {
 
     @GetMapping("/product/list/{activityId}")
     @Operation(summary = "活动商品列表")
-    @Log(title = "秒杀商品列表", type = LogType.QUERY)
     public Result<List<SeckillProduct>> productList(@PathVariable Long activityId) {
         List<SeckillProduct> list = productDao.selectList(
                 new LambdaQueryWrapper<SeckillProduct>()

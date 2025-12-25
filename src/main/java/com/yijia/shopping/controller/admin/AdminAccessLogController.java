@@ -36,7 +36,6 @@ public class AdminAccessLogController {
 
     @GetMapping("/list")
     @Operation(summary = "日志列表")
-    @Log(title = "日志列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String logType,
@@ -106,7 +105,6 @@ public class AdminAccessLogController {
 
     @GetMapping("/{id}")
     @Operation(summary = "日志详情")
-    @Log(title = "日志详情", type = LogType.QUERY)
     public Result<SysAccessLog> detail(@PathVariable String id) {
         SysAccessLog log = mongoUtils.findById(id, SysAccessLog.class);
         return Result.success(log);
@@ -142,7 +140,6 @@ public class AdminAccessLogController {
 
     @GetMapping("/stats")
     @Operation(summary = "日志统计")
-    @Log(title = "日志统计", type = LogType.QUERY)
     public Result<Map<String, Object>> stats() {
         Map<String, Object> stats = new HashMap<>();
 

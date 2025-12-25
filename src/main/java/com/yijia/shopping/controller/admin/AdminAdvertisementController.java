@@ -36,7 +36,6 @@ public class AdminAdvertisementController {
 
     @GetMapping("/list")
     @Operation(summary = "广告列表")
-    @Log(title = "广告列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String position,
             @RequestParam(required = false) Integer status,
@@ -66,7 +65,6 @@ public class AdminAdvertisementController {
 
     @GetMapping("/{id}")
     @Operation(summary = "广告详情")
-    @Log(title = "广告详情", type = LogType.QUERY)
     public Result<Advertisement> detail(@PathVariable Long id) {
         Advertisement ad = advertisementDao.selectById(id);
         if (ad == null) {

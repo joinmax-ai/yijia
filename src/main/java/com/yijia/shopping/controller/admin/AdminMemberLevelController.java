@@ -31,7 +31,6 @@ public class AdminMemberLevelController {
 
     @GetMapping("/list")
     @Operation(summary = "等级列表")
-    @Log(title = "会员等级列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") Integer pageNo,
@@ -57,7 +56,6 @@ public class AdminMemberLevelController {
 
     @GetMapping("/{id}")
     @Operation(summary = "等级详情")
-    @Log(title = "会员等级详情", type = LogType.QUERY)
     public Result<MemberLevel> detail(@PathVariable Long id) {
         return Result.success(memberLevelDao.selectById(id));
     }

@@ -23,7 +23,6 @@ public class SysConfigController {
     @GetMapping("/list")
     @Operation(summary = "配置列表")
     @SaCheckPermission("system:config:list")
-    @Log(title = "查询配置列表", type = LogType.QUERY)
     public Result<Page<SysConfig>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysConfigService.page(new Page<>(pageNo, pageSize)));
@@ -31,7 +30,6 @@ public class SysConfigController {
 
     @GetMapping("/key/{configKey}")
     @Operation(summary = "根据键名获取配置值")
-    @Log(title = "根据键名查询配置", type = LogType.QUERY)
     public Result<String> getByKey(@PathVariable String configKey) {
         return Result.success(sysConfigService.getConfigValue(configKey));
     }
@@ -47,7 +45,6 @@ public class SysConfigController {
 
     @GetMapping("/{id}")
     @Operation(summary = "配置详情")
-    @Log(title = "查询配置详情", type = LogType.QUERY)
     public Result<SysConfig> getById(@PathVariable Long id) {
         return Result.success(sysConfigService.getById(id));
     }

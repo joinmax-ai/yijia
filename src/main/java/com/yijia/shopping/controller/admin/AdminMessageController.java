@@ -34,7 +34,6 @@ public class AdminMessageController {
 
     @GetMapping("/list")
     @Operation(summary = "消息列表")
-    @Log(title = "消息列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String type,

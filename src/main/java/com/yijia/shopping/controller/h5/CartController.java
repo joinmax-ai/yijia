@@ -11,6 +11,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
 import java.util.Map;
 
 /**
@@ -36,6 +39,7 @@ public class CartController {
     @PostMapping("/add")
     @Operation(summary = "添加购物")
     @NoRepeatSubmit(lockTime = 2)
+    @Log(title = "添加购物车", type = LogType.CREATE)
     public Result<CartItem> add(@RequestBody CartDTO.AddRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -45,6 +49,7 @@ public class CartController {
 
     @PutMapping("/update")
     @Operation(summary = "更新数量")
+    @Log(title = "更新购物车", type = LogType.UPDATE)
     public Result<CartItem> update(@RequestBody CartDTO.UpdateRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -54,6 +59,7 @@ public class CartController {
 
     @DeleteMapping("/remove")
     @Operation(summary = "删除商品")
+    @Log(title = "删除购物车", type = LogType.DELETE)
     public Result<Void> remove(@RequestBody CartDTO.RemoveRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();

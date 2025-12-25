@@ -24,7 +24,6 @@ public class SysMenuController {
     @GetMapping("/tree")
     @Operation(summary = "菜单树形结构")
     @SaCheckPermission("system:menu:list")
-    @Log(title = "查询菜单树", type = LogType.QUERY)
     public Result<List<SysMenu>> getTree() {
         return Result.success(sysMenuService.getMenuTree());
     }
@@ -32,7 +31,6 @@ public class SysMenuController {
     @GetMapping("/list")
     @Operation(summary = "菜单列表")
     @SaCheckPermission("system:menu:list")
-    @Log(title = "查询菜单列表", type = LogType.QUERY)
     public Result<List<SysMenu>> list() {
         return Result.success(sysMenuService.listAllMenus());
     }
@@ -40,7 +38,6 @@ public class SysMenuController {
     @GetMapping("/{id}")
     @Operation(summary = "菜单详情")
     @SaCheckPermission("system:menu:list")
-    @Log(title = "查询菜单详情", type = LogType.QUERY)
     public Result<SysMenu> getById(@PathVariable Long id) {
         return Result.success(sysMenuService.getById(id));
     }

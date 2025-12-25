@@ -25,7 +25,6 @@ public class SysRoleController {
     @GetMapping("/list")
     @Operation(summary = "角色列表表")
     @SaCheckPermission("system:role:list")
-    @Log(title = "角色列表表", type = LogType.QUERY)
     public Result<Page<SysRole>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysRoleService.page(new Page<>(pageNo, pageSize)));
@@ -34,7 +33,6 @@ public class SysRoleController {
     @GetMapping("/all")
     @Operation(summary = "获取所有角色")
     @SaCheckPermission("system:role:list")
-    @Log(title = "获取所有角色", type = LogType.QUERY)
     public Result<List<SysRole>> listAll() {
         return Result.success(sysRoleService.list());
     }
@@ -42,7 +40,6 @@ public class SysRoleController {
     @GetMapping("/{id}")
     @Operation(summary = "角色详情")
     @SaCheckPermission("system:role:list")
-    @Log(title = "角色详情", type = LogType.QUERY)
     public Result<SysRole> getById(@PathVariable Long id) {
         return Result.success(sysRoleService.getById(id));
     }
@@ -83,7 +80,6 @@ public class SysRoleController {
     @GetMapping("/{roleId}/menus")
     @Operation(summary = "获取角色菜单")
     @SaCheckPermission("system:role:list")
-    @Log(title = "获取角色菜单", type = LogType.QUERY)
     public Result<List<Long>> getMenuIds(@PathVariable Long roleId) {
         return Result.success(sysRoleService.getMenuIds(roleId));
     }

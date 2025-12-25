@@ -14,6 +14,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,6 +45,7 @@ public class H5OrderController {
     @PostMapping("/submit")
     @Operation(summary = "提交订单")
     @NoRepeatSubmit(lockTime = 5, keyPrefix = "order_submit")
+    @Log(title = "提交订单", type = LogType.CREATE)
     public Result<Map<String, Object>> submit(@RequestBody OrderDTO.SubmitRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -79,6 +83,7 @@ public class H5OrderController {
 
     @PostMapping("/{orderId}/cancel")
     @Operation(summary = "取消订单")
+    @Log(title = "取消订单", type = LogType.UPDATE)
     public Result<Void> cancel(@PathVariable String orderId,
             @RequestBody(required = false) OrderDTO.CancelRequest request) {
         StpUtil.checkLogin();
@@ -90,6 +95,7 @@ public class H5OrderController {
 
     @PostMapping("/{orderId}/receive")
     @Operation(summary = "确认收货")
+    @Log(title = "确认收货", type = LogType.UPDATE)
     public Result<Void> receive(@PathVariable String orderId) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();

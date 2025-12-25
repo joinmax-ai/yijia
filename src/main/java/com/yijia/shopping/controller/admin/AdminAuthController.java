@@ -1,9 +1,11 @@
 package com.yijia.shopping.controller.admin;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.client.ApiClient;
 import com.yijia.shopping.common.enums.ErrorCode;
+import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.UserCacheService;
 import com.yijia.shopping.common.util.PasswordUtils;
@@ -38,6 +40,7 @@ public class AdminAuthController {
 
     @PostMapping("/login")
     @Operation(summary = "后台登录")
+    @Log(title = "后台登录", type = LogType.LOGIN)
     public Result<Map<String, Object>> login(@RequestBody LoginRequest request) {
         SysUser user = sysUserService.getByUsername(request.getUsername());
         if (user == null) {
@@ -106,6 +109,7 @@ public class AdminAuthController {
 
     @PostMapping("/register")
     @Operation(summary = "后台用户注册")
+    @Log(title = "后台用户注册", type = LogType.CREATE)
     @NoRepeatSubmit(lockTime = 5)
     public Result<Map<String, Object>> register(@RequestBody RegisterRequest request) {
         // 检查用户名是否已存在

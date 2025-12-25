@@ -23,7 +23,6 @@ public class SysNoticeController {
     @GetMapping("/list")
     @Operation(summary = "公告列表")
     @SaCheckPermission("system:notice:list")
-    @Log(title = "公告列表", type = LogType.QUERY)
     public Result<Page<SysNotice>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) Integer noticeType) {
@@ -32,7 +31,6 @@ public class SysNoticeController {
 
     @GetMapping("/{id}")
     @Operation(summary = "公告详情")
-    @Log(title = "公告详情", type = LogType.QUERY)
     public Result<SysNotice> getById(@PathVariable Long id) {
         return Result.success(sysNoticeService.getById(id));
     }

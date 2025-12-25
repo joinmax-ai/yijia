@@ -37,7 +37,6 @@ public class AdminHelpController {
 
     @GetMapping("/category/list")
     @Operation(summary = "分类列表")
-    @Log(title = "帮助分类列表", type = LogType.QUERY)
     public Result<List<HelpCategory>> categoryList() {
         List<HelpCategory> list = categoryDao.selectList(
                 new LambdaQueryWrapper<HelpCategory>().orderByAsc(HelpCategory::getSort));
@@ -81,7 +80,6 @@ public class AdminHelpController {
 
     @GetMapping("/article/list")
     @Operation(summary = "文章列表")
-    @Log(title = "帮助文章列表", type = LogType.QUERY)
     public Result<Map<String, Object>> articleList(
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String keyword,
@@ -115,7 +113,6 @@ public class AdminHelpController {
 
     @GetMapping("/article/{id}")
     @Operation(summary = "文章详情")
-    @Log(title = "帮助文章详情", type = LogType.QUERY)
     public Result<HelpArticle> articleDetail(@PathVariable Long id) {
         return Result.success(articleDao.selectById(id));
     }

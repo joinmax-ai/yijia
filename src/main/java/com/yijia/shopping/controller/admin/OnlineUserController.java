@@ -30,7 +30,6 @@ public class OnlineUserController {
     @GetMapping("/admin/list")
     @Operation(summary = "在线后台用户列表")
     @SaCheckPermission("monitor:online:list")
-    @Log(title = "在线用户列表", type = LogType.QUERY)
     public Result<Map<String, Object>> listAdminUsers() {
         List<SysUser> users = userCacheService.getOnlineAdminUsers();
         List<Long> userIds = userCacheService.getOnlineAdminUserIds();
@@ -58,7 +57,6 @@ public class OnlineUserController {
     @GetMapping("/member/list")
     @Operation(summary = "在线H5会员列表")
     @SaCheckPermission("monitor:online:list")
-    @Log(title = "在线会员列表", type = LogType.QUERY)
     public Result<Map<String, Object>> listMembers() {
         List<Member> members = userCacheService.getOnlineMembers();
         List<Long> memberIds = userCacheService.getOnlineMemberIds();
@@ -82,7 +80,6 @@ public class OnlineUserController {
     @GetMapping("/stats")
     @Operation(summary = "在线用户统计")
     @SaCheckPermission("monitor:online:list")
-    @Log(title = "在线用户统计", type = LogType.QUERY)
     public Result<Map<String, Object>> stats() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("adminCount", userCacheService.getOnlineAdminUserIds().size());

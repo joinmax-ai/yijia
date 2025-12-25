@@ -35,7 +35,6 @@ public class AdminOrderController {
 
     @GetMapping("/list")
     @Operation(summary = "订单列表")
-    @Log(title = "订单列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(AdminOrderDTO.QueryRequest query) {
         Page<Order> page = orderService.queryOrders(query);
 
@@ -49,7 +48,6 @@ public class AdminOrderController {
 
     @GetMapping("/{orderId}")
     @Operation(summary = "订单详情")
-    @Log(title = "订单详情", type = LogType.QUERY)
     public Result<Map<String, Object>> detail(@PathVariable String orderId) {
         Map<String, Object> data = orderService.getOrderDetail(orderId);
         return Result.success(data);
@@ -91,7 +89,6 @@ public class AdminOrderController {
 
     @GetMapping("/stats")
     @Operation(summary = "订单统计")
-    @Log(title = "订单统计", type = LogType.QUERY)
     public Result<Map<String, Object>> stats() {
         Map<String, Object> stats = orderService.getOrderStats();
         return Result.success(stats);

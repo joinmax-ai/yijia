@@ -31,7 +31,6 @@ public class AdminProductController {
     @GetMapping("/list")
     @Operation(summary = "商品列表")
     @SaCheckPermission("product:list")
-    @Log(title = "商品列表", type = LogType.QUERY)
     public Result<Map<String, Object>> list(ProductDTO.QueryRequest query) {
         Page<Product> page = productService.queryProducts(query);
 
@@ -46,7 +45,6 @@ public class AdminProductController {
     @GetMapping("/{id}")
     @Operation(summary = "商品详情")
     @SaCheckPermission("product:list")
-    @Log(title = "商品详情", type = LogType.QUERY)
     public Result<Product> detail(@PathVariable Long id) {
         Product product = productService.getProductById(id);
         return Result.success(product);

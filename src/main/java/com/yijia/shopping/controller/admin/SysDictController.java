@@ -26,7 +26,6 @@ public class SysDictController {
     @GetMapping("/type/list")
     @Operation(summary = "字典类型列表")
     @SaCheckPermission("system:dict:list")
-    @Log(title = "字典类型列表", type = LogType.QUERY)
     public Result<Page<SysDictType>> listType(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysDictService.page(new Page<>(pageNo, pageSize)));
@@ -55,7 +54,6 @@ public class SysDictController {
 
     @GetMapping("/data/{dictType}")
     @Operation(summary = "获取字典数据")
-    @Log(title = "获取字典数据", type = LogType.QUERY)
     public Result<List<SysDictData>> getDataByType(@PathVariable String dictType) {
         return Result.success(sysDictService.getDictDataByType(dictType));
     }

@@ -25,7 +25,6 @@ public class SysUserController {
     @GetMapping("/list")
     @Operation(summary = "用户列表")
     @SaCheckPermission("system:user:list")
-    @Log(title = "用户列表", type = LogType.QUERY)
     public Result<Page<SysUser>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysUserService.page(new Page<>(pageNo, pageSize)));
@@ -34,7 +33,6 @@ public class SysUserController {
     @GetMapping("/{id}")
     @Operation(summary = "用户详情")
     @SaCheckPermission("system:user:list")
-    @Log(title = "用户详情", type = LogType.QUERY)
     public Result<SysUser> getById(@PathVariable Long id) {
         return Result.success(sysUserService.getById(id));
     }
@@ -75,7 +73,6 @@ public class SysUserController {
     @GetMapping("/{userId}/roles")
     @Operation(summary = "获取用户角色")
     @SaCheckPermission("system:user:list")
-    @Log(title = "获取用户角色", type = LogType.QUERY)
     public Result<List<Long>> getRoleIds(@PathVariable Long userId) {
         return Result.success(sysUserService.getRoleIds(userId));
     }

@@ -9,6 +9,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
 import java.util.List;
 
 /**
@@ -42,6 +45,7 @@ public class AddressController {
 
     @PostMapping
     @Operation(summary = "新增地址")
+    @Log(title = "新增收货地址", type = LogType.CREATE)
     public Result<MemberAddress> add(@RequestBody MemberAddress address) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -51,6 +55,7 @@ public class AddressController {
 
     @PutMapping
     @Operation(summary = "修改地址")
+    @Log(title = "修改收货地址", type = LogType.UPDATE)
     public Result<MemberAddress> update(@RequestBody MemberAddress address) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -60,6 +65,7 @@ public class AddressController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除地址")
+    @Log(title = "删除收货地址", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -69,6 +75,7 @@ public class AddressController {
 
     @PutMapping("/{id}/default")
     @Operation(summary = "设为默认地址")
+    @Log(title = "设置默认地址", type = LogType.UPDATE)
     public Result<Void> setDefault(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();

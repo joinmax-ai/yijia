@@ -1,12 +1,29 @@
 :root {
-  --primary-color: #2f54eb;
-  --secondary-color: #597ef7;
+  /* 淘宝橙主题色 */
+  --primary-color: #ff5000;
+  --primary-hover: #e64500;
+  --primary-light: #fff7e6;
+  --secondary-color: #ff7a45;
+  
+  /* 文字颜色 */
   --text-color: #333333;
   --text-secondary: #666666;
-  --background-color: #f0f2f5;
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.4);
+  --text-muted: #999999;
+  
+  /* 背景色 */
+  --background-color: #f5f5f5;
+  
+  /* 玻璃效果 */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.5);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  
+  /* 状态色 */
+  --success-color: #52c41a;
+  --warning-color: #faad14;
+  --error-color: #ff4d4f;
+  
+  /* 圆角 */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;

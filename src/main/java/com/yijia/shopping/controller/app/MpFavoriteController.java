@@ -29,7 +29,6 @@ public class MpFavoriteController {
 
     @GetMapping("/list")
     @Operation(summary = "我的收藏列表")
-    @Log(title = "查询收藏列表", type = LogType.QUERY)
     public Result<Page<MemberFavorite>> list(
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {

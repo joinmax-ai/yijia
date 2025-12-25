@@ -13,6 +13,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,6 +45,7 @@ public class MemberController {
 
     @PutMapping("/info")
     @Operation(summary = "修改信息")
+    @Log(title = "修改会员信息", type = LogType.UPDATE)
     public Result<Member> updateInfo(@RequestBody MemberDTO.UpdateInfoRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
@@ -68,6 +72,7 @@ public class MemberController {
 
     @PutMapping("/password")
     @Operation(summary = "修改密码")
+    @Log(title = "修改密码", type = LogType.UPDATE)
     public Result<Void> updatePassword(@RequestBody MemberDTO.UpdatePasswordRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
