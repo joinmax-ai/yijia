@@ -1022,28 +1022,7 @@ INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_t
 ('客服电话', 'site.service.phone', '', 1, '客服联系电话'),
 ('客服邮箱', 'site.service.email', '', 1, '客服联系邮箱');
 
--- ========== 搜索记录表（用于热搜统计） ==========
-CREATE TABLE IF NOT EXISTS `t_search_history` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `keyword` VARCHAR(100) NOT NULL COMMENT '搜索关键词',
-    `member_id` BIGINT DEFAULT NULL COMMENT '会员ID（游客为空）',
-    `ip_address` VARCHAR(50) DEFAULT NULL COMMENT 'IP地址',
-    `result_count` INT DEFAULT 0 COMMENT '搜索结果数量',
-    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '搜索时间',
-    PRIMARY KEY (`id`),
-    KEY `idx_keyword` (`keyword`),
-    KEY `idx_create_time` (`create_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='搜索记录表';
-
--- 热搜词统计视图（按搜索次数排名）
-CREATE OR REPLACE VIEW `v_hot_search` AS
-SELECT 
-    keyword,
-    COUNT(*) as search_count,
-    MAX(create_time) as last_search_time
-FROM `t_search_history`
-WHERE create_time >= DATE_SUB(NOW(), INTERVAL 7 DAY)  -- 最近7天
-GROUP BY keyword
-ORDER BY search_count DESC
-LIMIT 20;
-
+-- ========== 注意：搜索记录存储在MongoDB中 ==========
+-- 表名：search_history（搜索记录）
+-- 表名：hot_keywords（热搜词统计）
+-- 使用Redis缓存热搜词，提高查询性能

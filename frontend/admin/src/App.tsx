@@ -3,6 +3,7 @@ import Login from './pages/Login';
 import BasicLayout from './layouts/BasicLayout';
 import Dashboard from './pages/Dashboard';
 import ConfigList from './pages/system/ConfigList';
+import SiteSettings from './pages/system/SiteSettings';
 import UserList from './pages/system/UserList';
 import RoleList from './pages/system/RoleList';
 import MenuList from './pages/system/MenuList';
@@ -70,6 +71,7 @@ function App() {
            <Route path="marketing/ad" element={<AdList />} />
            
            {/* 系统管理 */}
+           <Route path="system/site" element={<SiteSettings />} />
            <Route path="system/config" element={<ConfigList />} />
            <Route path="system/user" element={<UserList />} />
            <Route path="system/role" element={<RoleList />} />

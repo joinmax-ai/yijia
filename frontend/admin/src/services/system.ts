@@ -105,6 +105,18 @@ export const deleteConfig = async (id: number) => {
     return response as any;
 };
 
+// 根据配置Key获取配置值
+export const getConfigByKey = async (configKey: string) => {
+    const response = await request.get(`${CONFIG_API}/key/${configKey}`);
+    return response as any;
+};
+
+// 根据配置Key更新配置值
+export const updateConfigByKey = async (configKey: string, configValue: string) => {
+    const response = await request.put(`${CONFIG_API}/key/${configKey}`, { configValue });
+    return response as any;
+};
+
 // ================= User =================
 export const getUserList = async (params?: Record<string, any>) => {
     const response = await request.get(`${USER_API}/list`, { params });

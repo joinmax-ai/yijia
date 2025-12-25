@@ -36,6 +36,15 @@ public class SysConfigController {
         return Result.success(sysConfigService.getConfigValue(configKey));
     }
 
+    @PutMapping("/key/{configKey}")
+    @Operation(summary = "根据键名更新配置值")
+    @Log(title = "根据键名更新配置", type = LogType.UPDATE)
+    public Result<Boolean> updateByKey(@PathVariable String configKey,
+            @RequestBody java.util.Map<String, String> body) {
+        String configValue = body.get("configValue");
+        return Result.success(sysConfigService.updateConfigValue(configKey, configValue));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "配置详情")
     @Log(title = "查询配置详情", type = LogType.QUERY)
