@@ -2,6 +2,7 @@ package com.yijia.shopping.service.h5;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.yijia.shopping.common.service.NotificationService;
 import com.yijia.shopping.common.service.TwoLevelCacheService;
 import com.yijia.shopping.dao.h5.MemberDao;
 import com.yijia.shopping.dao.h5.MemberLevelDao;
@@ -26,6 +27,7 @@ public class MemberLevelService {
     private final MemberLevelDao memberLevelDao;
     private final MemberDao memberDao;
     private final TwoLevelCacheService cacheService;
+    private final NotificationService notificationService;
 
     private static final String CACHE_ALL_LEVELS = "member:levels:all";
     private static final long CACHE_TTL = 3600; // 1小时
@@ -85,7 +87,9 @@ public class MemberLevelService {
 
         if (newLevel != null && (oldLevel == null || !oldLevel.getId().equals(newLevel.getId()))) {
             log.info("会员{}升级到{}, growth: {} -> {}", memberId, newLevel.getName(), oldGrowth, newGrowth);
-            // TODO: 可以发升级知
+            // 发送升级通知
+            String oldLevelName = oldLevel != null ? oldLevel.getName() : "普通会员";
+            notificationService.sendLevelUpNotification(memberId, oldLevelName, newLevel.getName());
         }
     }
 

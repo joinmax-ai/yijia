@@ -1,6 +1,7 @@
 package com.yijia.shopping.common.scheduler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.yijia.shopping.common.service.NotificationService;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.dao.h5.ProductSkuDao;
 import com.yijia.shopping.dao.admin.SysConfigDao;
@@ -30,6 +31,7 @@ public class StockAlertScheduler {
     private final ProductDao productDao;
     private final ProductSkuDao productSkuDao;
     private final SysConfigDao sysConfigDao;
+    private final NotificationService notificationService;
 
     /** 默认库存预警阈值 */
     private static final int DEFAULT_STOCK_THRESHOLD = 10;
@@ -75,8 +77,12 @@ public class StockAlertScheduler {
                         product.getId(), product.getName(), product.getStock());
             }
 
-            // TODO: 发送通知给管理员
-            // notifyAdmin(lowStockSkus, lowStockProducts);
+            // 发送库存告警通知
+            for (Product product : lowStockProducts) {
+                notificationService.sendStockAlert(
+                        product.getSku(), product.getName(),
+                        product.getStock(), threshold);
+            }
         } else {
             log.info("库存检查完成，无预警商品");
         }

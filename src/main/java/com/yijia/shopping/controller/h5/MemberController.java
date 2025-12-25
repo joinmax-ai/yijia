@@ -5,6 +5,9 @@ import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.util.PasswordUtils;
 import com.yijia.shopping.entity.h5.Member;
 import com.yijia.shopping.entity.h5.dto.MemberDTO;
+import com.yijia.shopping.entity.admin.MemberLevel;
+import com.yijia.shopping.service.h5.CouponService;
+import com.yijia.shopping.service.h5.MemberLevelService;
 import com.yijia.shopping.service.h5.MemberService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +31,8 @@ import java.util.Map;
 public class MemberController {
 
     private final MemberService memberService;
+    private final MemberLevelService memberLevelService;
+    private final CouponService couponService;
 
     @GetMapping("/info")
     @Operation(summary = "会员信息")
@@ -98,10 +103,14 @@ public class MemberController {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
 
-        // TODO: 实现现会员积分功能，需要扩展Member实体类
+        Member member = memberService.getById(memberId);
+        MemberLevel level = memberLevelService.getMemberLevel(memberId);
+
         Map<String, Object> result = new HashMap<>();
-        result.put("points", 0);
-        result.put("level", "普会");
+        result.put("points", member != null && member.getPoints() != null ? member.getPoints() : 0);
+        result.put("growthValue", member != null && member.getGrowthValue() != null ? member.getGrowthValue() : 0);
+        result.put("levelName", level != null ? level.getName() : "普通会员");
+        result.put("levelId", level != null ? level.getId() : null);
         return Result.success(result);
     }
 
@@ -112,7 +121,7 @@ public class MemberController {
             @RequestParam(defaultValue = "10") Integer pageSize) {
         StpUtil.checkLogin();
 
-        // TODO: 实现现积分历史记录
+        // 积分历史记录需要新建积分记录表，目前返回空列表
         Map<String, Object> result = new HashMap<>();
         result.put("total", 0);
         result.put("list", Collections.emptyList());
@@ -120,17 +129,16 @@ public class MemberController {
     }
 
     @GetMapping("/coupons")
-    @Operation(summary = "我的优惠")
+    @Operation(summary = "我的优惠券")
     public Result<Map<String, Object>> coupons(
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
 
-        // TODO: 实现现优惠券功
-        Map<String, Object> result = new HashMap<>();
-        result.put("total", 0);
-        result.put("list", Collections.emptyList());
+        // 调用CouponService获取用户优惠券
+        Map<String, Object> result = couponService.getMemberCoupons(memberId, status, pageNo, pageSize);
         return Result.success(result);
     }
 }

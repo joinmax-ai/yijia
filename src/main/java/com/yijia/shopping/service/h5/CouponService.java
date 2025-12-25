@@ -202,4 +202,52 @@ public class CouponService {
                 return BigDecimal.ZERO;
         }
     }
+
+    /**
+     * 获取用户优惠券列表
+     * 
+     * @param memberId 会员ID
+     * @param status   状态：null全部 0未使用 1已使用 2已过期
+     * @param pageNo   页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    public java.util.Map<String, Object> getMemberCoupons(Long memberId, Integer status, Integer pageNo,
+            Integer pageSize) {
+        Page<MemberCoupon> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<MemberCoupon> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MemberCoupon::getMemberId, memberId);
+
+        if (status != null) {
+            wrapper.eq(MemberCoupon::getStatus, status);
+        }
+
+        wrapper.orderByDesc(MemberCoupon::getCreateTime);
+        memberCouponDao.selectPage(page, wrapper);
+
+        // 关联查询优惠券详情
+        java.util.List<java.util.Map<String, Object>> list = new java.util.ArrayList<>();
+        for (MemberCoupon mc : page.getRecords()) {
+            java.util.Map<String, Object> item = new java.util.HashMap<>();
+            item.put("id", mc.getId());
+            item.put("status", mc.getStatus());
+            item.put("useTime", mc.getUseTime());
+            item.put("createTime", mc.getCreateTime());
+
+            Coupon coupon = couponDao.selectById(mc.getCouponId());
+            if (coupon != null) {
+                item.put("name", coupon.getName());
+                item.put("type", coupon.getType());
+                item.put("amount", coupon.getAmount());
+                item.put("minAmount", coupon.getMinAmount());
+                item.put("endTime", coupon.getEndTime());
+            }
+            list.add(item);
+        }
+
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        result.put("total", page.getTotal());
+        result.put("list", list);
+        return result;
+    }
 }

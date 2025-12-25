@@ -193,8 +193,8 @@ public class H5OrderService {
             wrapper.eq(Order::getStatus, status);
         }
 
-        // TODO: 添加memberId字段到Order表，实现现用户订单隔离
-        // wrapper.eq(Order::getMemberId, memberId);
+        // 只查询当前用户的订单
+        wrapper.eq(Order::getMemberId, memberId);
 
         return orderDao.selectPage(page, wrapper);
     }
@@ -211,7 +211,10 @@ public class H5OrderService {
             return new Object[] { "订单不存在", null };
         }
 
-        // TODO: 验证订单是否属于当前用户
+        // 验证订单是否属于当前用户
+        if (!memberId.equals(order.getMemberId())) {
+            return new Object[] { "订单不存在", null };
+        }
 
         List<OrderItem> items = orderItemDao.selectList(
                 new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, orderId));
@@ -236,7 +239,10 @@ public class H5OrderService {
             return "订单不存在";
         }
 
-        // TODO: 验证订单是否属于当前用户
+        // 验证订单是否属于当前用户
+        if (!memberId.equals(order.getMemberId())) {
+            return "订单不存在";
+        }
 
         // 只有待发货状态可以取消
         if (order.getStatus() >= 3) {
@@ -274,7 +280,10 @@ public class H5OrderService {
             return "订单不存在";
         }
 
-        // TODO: 验证订单是否属于当前用户
+        // 验证订单是否属于当前用户
+        if (!memberId.equals(order.getMemberId())) {
+            return "订单不存在";
+        }
 
         // 只有已发货状态可以确认收货
         if (order.getStatus() != 3) {
