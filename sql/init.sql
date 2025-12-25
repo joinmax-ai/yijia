@@ -1026,3 +1026,20 @@ INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_t
 -- 表名：search_history（搜索记录）
 -- 表名：hot_keywords（热搜词统计）
 -- 使用Redis缓存热搜词，提高查询性能
+
+-- ========== 补充索引（性能优化） ==========
+-- 商品按品牌+状态联合查询优化
+CREATE INDEX IF NOT EXISTS idx_brand_status ON t_product(brand_id, status);
+
+-- 订单按会员+状态联合查询优化（查询用户特定状态订单）
+CREATE INDEX IF NOT EXISTS idx_member_status ON t_order(member_id, status);
+
+-- 订单按创建时间查询优化（统计报表、时间范围查询）
+CREATE INDEX IF NOT EXISTS idx_create_time ON t_order(create_time);
+
+-- 会员表手机号索引（登录/注册查重）
+CREATE INDEX IF NOT EXISTS idx_phone ON t_member(phone);
+
+-- 优惠券按状态+时间查询（有效优惠券查询）
+CREATE INDEX IF NOT EXISTS idx_status_endtime ON t_coupon(status, end_time);
+

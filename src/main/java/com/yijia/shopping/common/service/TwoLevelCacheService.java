@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PostConstruct;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
@@ -29,8 +30,12 @@ public class TwoLevelCacheService {
     private final StringRedisTemplate redisTemplate;
     private final DistributedLockService lockService;
 
-    // 空标
+    // 空值标记
     private static final String NULL_VALUE = "NULL_PLACEHOLDER";
+
+    // 随机过期时间比例（防雪崩）
+    private static final double RANDOM_TTL_RATIO = 0.1; // ±10%
+    private final Random random = new Random();
 
     // 不同TTL的本地缓
     private Cache<String, String> shortCache; // 1分钟
@@ -123,8 +128,9 @@ public class TwoLevelCacheService {
             String value = loader.get();
 
             if (value != null) {
-                // 写入Redis (L2)
-                redisTemplate.opsForValue().set(key, value, redisTtlSeconds, TimeUnit.SECONDS);
+                // 写入Redis (L2) - 使用随机过期时间防雪崩
+                long randomTtl = randomizeTtl(redisTtlSeconds);
+                redisTemplate.opsForValue().set(key, value, randomTtl, TimeUnit.SECONDS);
                 // 写入本地缓存 (L1)
                 localCache.put(key, value);
                 log.debug("数据加载并缓 {}", key);
@@ -273,6 +279,27 @@ public class TwoLevelCacheService {
         return stats;
     }
 
+    /**
+     * 随机化过期时间（防止缓存雪崩）
+     * 在基础TTL上增加±10%的随机浮动
+     * 
+     * @param baseTtlSeconds 基础过期时间（秒）
+     * @return 随机化后的过期时间
+     */
+    private long randomizeTtl(long baseTtlSeconds) {
+        if (baseTtlSeconds <= 0) {
+            return baseTtlSeconds;
+        }
+        // 计算随机浮动范围 (±10%)
+        long range = (long) (baseTtlSeconds * RANDOM_TTL_RATIO);
+        if (range == 0) {
+            return baseTtlSeconds;
+        }
+        // 生成 -range 到 +range 之间的随机值
+        long offset = random.nextLong(range * 2 + 1) - range;
+        return Math.max(1, baseTtlSeconds + offset);
+    }
+
     // ================== Redis Set 操作（用于在线用户管理）==================
 
     /**
@@ -300,7 +327,7 @@ public class TwoLevelCacheService {
     }
 
     /**
-     * 检查元素是否在 Redis Set 
+     * 检查元素是否在 Redis Set
      */
     public boolean isSetMember(String key, String value) {
         Boolean result = redisTemplate.opsForSet().isMember(key, value);
