@@ -14,13 +14,14 @@ import Pay from './pages/Pay';
 import Register from './pages/Register';
 import OrderList from './pages/OrderList';
 import Search from './pages/Search';
+import FavoriteList from './pages/FavoriteList';
+import Coupon from './pages/Coupon';
+import MessageNotice from './pages/MessageNotice';
 import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-    // const isWindows = /windows/i.test(userAgent);
+    const userAgent = navigator.userAgent || navigator.vendor || (window as unknown as { opera: string }).opera;
     const isMobileDevice = /android|iPad|iPhone|iPod/i.test(userAgent);
-    // if (isWindows) return false;
     if (isMobileDevice) return true;
     return window.innerWidth < 768;
 };
@@ -52,6 +53,9 @@ function App() {
           <Route path="/pay" element={<Pay />} />
           <Route path="/order/list" element={<OrderList />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/favorite" element={<FavoriteList />} />
+          <Route path="/coupon" element={<Coupon />} />
+          <Route path="/message" element={<MessageNotice />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
