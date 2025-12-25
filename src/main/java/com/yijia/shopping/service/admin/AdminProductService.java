@@ -4,8 +4,6 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.service.StockService;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.entity.admin.Product;
@@ -57,13 +55,15 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
 
     /**
      * 获取商品详情
+     * 
+     * @return [错误信息, 商品对象]
      */
-    public Product getProductById(Long id) {
+    public Object[] getProductById(Long id) {
         Product product = getById(id);
         if (product == null) {
-            throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            return new Object[] { "商品不存在", null };
         }
-        return product;
+        return new Object[] { null, product };
     }
 
     /**
@@ -75,12 +75,14 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
 
     /**
      * 新增商品
+     * 
+     * @return [错误信息, 商品对象]
      */
     @Transactional
-    public Product createProduct(ProductDTO.SaveRequest request) {
+    public Object[] createProduct(ProductDTO.SaveRequest request) {
         // 检查SKU是否已存在
         if (getProductBySku(request.getSku()) != null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "SKU已存在");
+            return new Object[] { "SKU已存在", null };
         }
 
         Product product = convertToEntity(request);
@@ -88,28 +90,30 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         product.setUpdateTime(LocalDateTime.now());
         save(product);
 
-        // 初始化Redis库存在
+        // 初始化Redis库存
         if (product.getStock() != null && product.getStock() > 0) {
             stockService.initStock(product.getSku(), product.getStock());
         }
 
-        return product;
+        return new Object[] { null, product };
     }
 
     /**
      * 修改商品
+     * 
+     * @return [错误信息, 商品对象]
      */
     @Transactional
-    public Product updateProduct(ProductDTO.SaveRequest request) {
+    public Object[] updateProduct(ProductDTO.SaveRequest request) {
         Product existing = getById(request.getId());
         if (existing == null) {
-            throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            return new Object[] { "商品不存在", null };
         }
 
         // 如果修改了SKU，检查新SKU是否已存在
         if (!existing.getSku().equals(request.getSku())) {
             if (getProductBySku(request.getSku()) != null) {
-                throw new BusinessException(ErrorCode.PARAM_ERROR, "SKU已存在");
+                return new Object[] { "SKU已存在", null };
             }
         }
 
@@ -119,25 +123,28 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         product.setUpdateTime(LocalDateTime.now());
         updateById(product);
 
-        // 更新Redis库存在
+        // 更新Redis库存
         if (product.getStock() != null) {
             stockService.initStock(product.getSku(), product.getStock());
         }
 
-        return product;
+        return new Object[] { null, product };
     }
 
     /**
      * 删除商品
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void deleteProduct(Long id) {
+    public String deleteProduct(Long id) {
         Product product = getById(id);
         if (product == null) {
-            throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            return "商品不存在";
         }
         deleteProductImages(product);
         removeById(id);
+        return null;
     }
 
     /**
@@ -185,16 +192,19 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
 
     /**
      * 更新商品状态（上下架）
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void updateStatus(Long id, Integer status) {
+    public String updateStatus(Long id, Integer status) {
         Product product = getById(id);
         if (product == null) {
-            throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            return "商品不存在";
         }
         product.setStatus(status);
         product.setUpdateTime(LocalDateTime.now());
         updateById(product);
+        return null;
     }
 
     /**
@@ -208,20 +218,23 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
     }
 
     /**
-     * 更新库存在
+     * 更新库存
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void updateStock(String sku, Integer stock) {
+    public String updateStock(String sku, Integer stock) {
         Product product = getProductBySku(sku);
         if (product == null) {
-            throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            return "商品不存在";
         }
         product.setStock(stock);
         product.setUpdateTime(LocalDateTime.now());
         updateById(product);
 
-        // 同步Redis库存在
+        // 同步Redis库存
         stockService.initStock(sku, stock);
+        return null;
     }
 
     /**

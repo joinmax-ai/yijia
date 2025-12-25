@@ -80,7 +80,7 @@ public class H5AuthController {
 
         // TODO: 验证短信验证码
         // if (!smsService.verifyCode(request.getPhone(), request.getCode())) {
-        // throw new BusinessException(ErrorCode.PARAM_ERROR, "验证码错误");
+        // return Result.fail("验证码错误");
         // }
 
         // 创建新会员

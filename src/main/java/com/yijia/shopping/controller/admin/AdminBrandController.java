@@ -3,8 +3,6 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.BrandDao;
 import com.yijia.shopping.entity.admin.Brand;
@@ -80,7 +78,7 @@ public class AdminBrandController {
     public Result<Brand> detail(@PathVariable Long id) {
         Brand brand = brandDao.selectById(id);
         if (brand == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "品牌不存在");
+            return Result.fail("品牌不存在");
         }
         return Result.success(brand);
     }
@@ -110,7 +108,7 @@ public class AdminBrandController {
     public Result<Brand> update(@RequestBody BrandRequest request) {
         Brand brand = brandDao.selectById(request.getId());
         if (brand == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "品牌不存在");
+            return Result.fail("品牌不存在");
         }
 
         brand.setName(request.getName());

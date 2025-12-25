@@ -2,8 +2,6 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.dao.h5.ReturnApplyDao;
 import com.yijia.shopping.entity.h5.ReturnApply;
 import lombok.RequiredArgsConstructor;
@@ -25,11 +23,13 @@ public class ReturnService {
     private final ReturnApplyDao returnApplyDao;
 
     /**
-     * 申请款
+     * 申请退款
+     * 
+     * @return [错误信息, 退货申请对象]
      */
     @Transactional
-    public ReturnApply applyReturn(Long memberId, ReturnApply apply) {
-        // 检查是否已存在款货申
+    public Object[] applyReturn(Long memberId, ReturnApply apply) {
+        // 检查是否已存在退款货申请
         ReturnApply existing = returnApplyDao.selectOne(
                 new LambdaQueryWrapper<ReturnApply>()
                         .eq(ReturnApply::getMemberId, memberId)
@@ -38,15 +38,15 @@ public class ReturnService {
                         .in(ReturnApply::getStatus, 0, 1) // 待审核或审核通过
         );
         if (existing != null) {
-            throw new BusinessException(ErrorCode.RETURN_ALREADY_EXISTS);
+            return new Object[] { "退款货申请已存在", null };
         }
 
         apply.setMemberId(memberId);
-        apply.setStatus(0); // 待审
+        apply.setStatus(0); // 待审核
         apply.setCreateTime(LocalDateTime.now());
         apply.setUpdateTime(LocalDateTime.now());
         returnApplyDao.insert(apply);
-        return apply;
+        return new Object[] { null, apply };
     }
 
     /**
@@ -66,63 +66,73 @@ public class ReturnService {
     }
 
     /**
-     * 获取款货详
+     * 获取退款货详情
+     * 
+     * @return [错误信息, 退货申请对象]
      */
-    public ReturnApply getById(Long memberId, Long id) {
+    public Object[] getById(Long memberId, Long id) {
         ReturnApply apply = returnApplyDao.selectById(id);
         if (apply == null || !apply.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.RETURN_NOT_FOUND);
+            return new Object[] { "退款货申请不存在", null };
         }
-        return apply;
+        return new Object[] { null, apply };
     }
 
     /**
-     * 取消款货申
+     * 取消退款货申请
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void cancelReturn(Long memberId, Long id) {
+    public String cancelReturn(Long memberId, Long id) {
         ReturnApply apply = returnApplyDao.selectById(id);
         if (apply == null || !apply.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.RETURN_NOT_FOUND);
+            return "退款货申请不存在";
         }
 
-        // 只有待审核状态可以取
+        // 只有待审核状态可以取消
         if (apply.getStatus() != 0) {
-            throw new BusinessException(ErrorCode.RETURN_STATUS_ERROR);
+            return "当前状态不允许取消";
         }
 
         returnApplyDao.deleteById(id);
+        return null;
     }
 
     /**
      * 填写物流信息
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void updateLogistics(Long memberId, Long id, String logisticsCompany, String logisticsNo) {
+    public String updateLogistics(Long memberId, Long id, String logisticsCompany, String logisticsNo) {
         ReturnApply apply = returnApplyDao.selectById(id);
         if (apply == null || !apply.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.RETURN_NOT_FOUND);
+            return "退款货申请不存在";
         }
 
-        // 只有审核通过状态可以填写物
+        // 只有审核通过状态可以填写物流
         if (apply.getStatus() != 1) {
-            throw new BusinessException(ErrorCode.RETURN_STATUS_ERROR);
+            return "当前状态不允许填写物流";
         }
 
         apply.setLogisticsCompany(logisticsCompany);
         apply.setLogisticsNo(logisticsNo);
         apply.setUpdateTime(LocalDateTime.now());
         returnApplyDao.updateById(apply);
+        return null;
     }
 
     /**
-     * 审核款货申请（管理端使用）
+     * 审核退款货申请（管理端使用）
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void handleReturn(Long id, Integer status, String handleNote) {
+    public String handleReturn(Long id, Integer status, String handleNote) {
         ReturnApply apply = returnApplyDao.selectById(id);
         if (apply == null) {
-            throw new BusinessException(ErrorCode.RETURN_NOT_FOUND);
+            return "退款货申请不存在";
         }
 
         apply.setStatus(status);
@@ -130,5 +140,6 @@ public class ReturnService {
         apply.setHandleTime(LocalDateTime.now());
         apply.setUpdateTime(LocalDateTime.now());
         returnApplyDao.updateById(apply);
+        return null;
     }
 }

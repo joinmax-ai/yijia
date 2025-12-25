@@ -1,8 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.util.PasswordUtils;
 import com.yijia.shopping.entity.h5.Member;
@@ -52,7 +50,7 @@ public class MemberController {
 
         Member member = memberService.getById(memberId);
         if (member == null) {
-            throw new BusinessException(ErrorCode.AUTH_FAILED);
+            return Result.fail("用户不存在");
         }
 
         if (request.getNickname() != null) {
@@ -79,12 +77,12 @@ public class MemberController {
 
         Member member = memberService.getById(memberId);
         if (member == null) {
-            throw new BusinessException(ErrorCode.AUTH_FAILED);
+            return Result.fail("用户不存在");
         }
 
         // 使用BCrypt验证旧密
         if (!PasswordUtils.matches(request.getOldPassword(), member.getPassword())) {
-            throw new BusinessException(ErrorCode.USERNAME_PASSWORD_ERROR, "原密码错误");
+            return Result.fail("原密码错误");
         }
 
         // 使用BCrypt加密新密

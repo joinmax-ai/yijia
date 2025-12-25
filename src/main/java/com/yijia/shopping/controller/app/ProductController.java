@@ -31,7 +31,7 @@ public class ProductController {
             @RequestParam(defaultValue = "100") Integer pageSize, @RequestParam String timestamp,
             @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         if (pageSize > 500)
             pageSize = 500;
         List<ProductMessage> messages = productService.getMessages(lastId, pageSize);
@@ -48,10 +48,10 @@ public class ProductController {
     public Result<Map<String, Object>> getDetail(@RequestParam String access_token, @RequestParam String sku,
             @RequestParam String timestamp, @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         Product product = productService.getBySku(sku);
         if (product == null)
-            return Result.fail(ErrorCode.PRODUCT_NOT_FOUND);
+            return Result.fail("商品不存在");
         Map<String, Object> result = new HashMap<>();
         result.put("sku", product.getSku());
         result.put("name", product.getName());
@@ -72,7 +72,7 @@ public class ProductController {
             @RequestParam(defaultValue = "20") Integer pageSize, @RequestParam String timestamp,
             @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         Page<Product> page = productService.listProducts(categoryCode, status, pageNo, pageSize);
         List<Map<String, Object>> list = new ArrayList<>();
         for (Product p : page.getRecords()) {
@@ -98,10 +98,10 @@ public class ProductController {
             @RequestParam(required = false) String regionCode, @RequestParam String timestamp,
             @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         List<String> skuList = Arrays.asList(skus.split(","));
         if (skuList.size() > 50)
-            return Result.fail(ErrorCode.PARAM_ERROR, "SKU数量不能超过50");
+            return Result.fail("SKU数量不能超过50");
         List<Product> products = productService.getBySkus(skuList);
         List<Map<String, Object>> items = new ArrayList<>();
         for (Product p : products) {

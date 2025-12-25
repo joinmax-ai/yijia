@@ -49,7 +49,13 @@ public class AdminOrderController {
     @GetMapping("/{orderId}")
     @Operation(summary = "订单详情")
     public Result<Map<String, Object>> detail(@PathVariable String orderId) {
-        Map<String, Object> data = orderService.getOrderDetail(orderId);
+        Object[] result = orderService.getOrderDetail(orderId);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result[1];
         return Result.success(data);
     }
 
@@ -57,7 +63,10 @@ public class AdminOrderController {
     @Operation(summary = "发货")
     @Log(title = "订单发货", type = LogType.UPDATE)
     public Result<Void> ship(@PathVariable String orderId, @RequestBody AdminOrderDTO.ShipRequest request) {
-        orderService.shipOrder(orderId, request.getLogisticsCompany(), request.getLogisticsNo());
+        String error = orderService.shipOrder(orderId, request.getLogisticsCompany(), request.getLogisticsNo());
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -65,7 +74,10 @@ public class AdminOrderController {
     @Operation(summary = "接单")
     @Log(title = "订单接单", type = LogType.UPDATE)
     public Result<Void> accept(@PathVariable String orderId) {
-        orderService.acceptOrder(orderId);
+        String error = orderService.acceptOrder(orderId);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -75,7 +87,10 @@ public class AdminOrderController {
     public Result<Void> cancel(@PathVariable String orderId,
             @RequestBody(required = false) AdminOrderDTO.RemarkRequest request) {
         String reason = request != null ? request.getRemark() : null;
-        orderService.cancelOrder(orderId, reason);
+        String error = orderService.cancelOrder(orderId, reason);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -83,7 +98,10 @@ public class AdminOrderController {
     @Operation(summary = "更新备注")
     @Log(title = "更新订单备注", type = LogType.UPDATE)
     public Result<Void> updateRemark(@PathVariable String orderId, @RequestBody AdminOrderDTO.RemarkRequest request) {
-        orderService.updateRemark(orderId, request.getRemark());
+        String error = orderService.updateRemark(orderId, request.getRemark());
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 

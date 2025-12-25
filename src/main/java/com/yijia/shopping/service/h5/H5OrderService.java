@@ -2,14 +2,11 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.service.DistributedLockService;
 import com.yijia.shopping.common.service.StockService;
 import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.OrderItemDao;
 import com.yijia.shopping.entity.h5.*;
-import com.yijia.shopping.entity.admin.*;
 import com.yijia.shopping.entity.h5.dto.OrderDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,9 +39,11 @@ public class H5OrderService {
     private static final AtomicLong ORDER_SEQUENCE = new AtomicLong(0);
 
     /**
-     * 确认订单页数
+     * 确认订单页
+     * 
+     * @return [错误信息, 结果数据]
      */
-    public Map<String, Object> confirmOrder(Long memberId, List<Long> cartIds) {
+    public Object[] confirmOrder(Long memberId, List<Long> cartIds) {
         // 获取购物车项
         List<CartItem> cartItems;
         if (cartIds != null && !cartIds.isEmpty()) {
@@ -56,13 +55,13 @@ public class H5OrderService {
         }
 
         if (cartItems.isEmpty()) {
-            throw new BusinessException(ErrorCode.CART_EMPTY);
+            return new Object[] { "购物车为空", null };
         }
 
         // 获取默认地址
         MemberAddress defaultAddress = addressService.getDefaultAddress(memberId);
 
-        // 计算总金
+        // 计算总金额
         BigDecimal totalAmount = BigDecimal.ZERO;
         for (CartItem item : cartItems) {
             totalAmount = totalAmount.add(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
@@ -75,14 +74,16 @@ public class H5OrderService {
         result.put("freight", BigDecimal.ZERO); // 运费
         result.put("availableCoupons", Collections.emptyList()); // 可用优惠
 
-        return result;
+        return new Object[] { null, result };
     }
 
     /**
      * 提交订单
+     * 
+     * @return [错误信息, 结果数据]
      */
     @Transactional
-    public Map<String, Object> submitOrder(Long memberId, OrderDTO.SubmitRequest request) {
+    public Object[] submitOrder(Long memberId, OrderDTO.SubmitRequest request) {
         // 获取购物车项
         List<CartItem> cartItems;
         if (request.getCartIds() != null && !request.getCartIds().isEmpty()) {
@@ -94,21 +95,28 @@ public class H5OrderService {
         }
 
         if (cartItems.isEmpty()) {
-            throw new BusinessException(ErrorCode.CART_EMPTY);
+            return new Object[] { "购物车为空", null };
         }
 
         // 获取收货地址
-        MemberAddress address = addressService.getById(memberId, request.getAddressId());
+        Object[] addressResult = addressService.getById(memberId, request.getAddressId());
+        if (addressResult[0] != null) {
+            return new Object[] { (String) addressResult[0], null };
+        }
+        MemberAddress address = (MemberAddress) addressResult[1];
 
         // 使用分布式锁防止超卖
         String lockKey = "order_submit:" + memberId;
         return lockService.executeWithLock(lockKey, () -> {
-            // 扣减库存在
+            // 扣减库存
             Map<String, Integer> skuQuantityMap = new HashMap<>();
             for (CartItem item : cartItems) {
                 skuQuantityMap.put(item.getSku(), item.getQuantity());
             }
-            stockService.deductStockBatch(skuQuantityMap);
+            String stockError = stockService.deductStockBatch(skuQuantityMap);
+            if (stockError != null) {
+                return new Object[] { stockError, null };
+            }
 
             // 计算金额
             BigDecimal totalAmount = BigDecimal.ZERO;
@@ -169,7 +177,7 @@ public class H5OrderService {
             result.put("totalAmount", order.getTotalAmount());
             result.put("payAmount", order.getPayAmount());
 
-            return result;
+            return new Object[] { null, result };
         });
     }
 
@@ -193,12 +201,14 @@ public class H5OrderService {
 
     /**
      * 获取订单详情
+     * 
+     * @return [错误信息, 结果数据]
      */
-    public Map<String, Object> getOrderDetail(Long memberId, String orderId) {
+    public Object[] getOrderDetail(Long memberId, String orderId) {
         Order order = orderDao.selectOne(
                 new LambdaQueryWrapper<Order>().eq(Order::getOrderId, orderId));
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return new Object[] { "订单不存在", null };
         }
 
         // TODO: 验证订单是否属于当前用户
@@ -210,28 +220,30 @@ public class H5OrderService {
         result.put("order", order);
         result.put("items", items);
 
-        return result;
+        return new Object[] { null, result };
     }
 
     /**
      * 取消订单
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void cancelOrder(Long memberId, String orderId, String reason) {
+    public String cancelOrder(Long memberId, String orderId, String reason) {
         Order order = orderDao.selectOne(
                 new LambdaQueryWrapper<Order>().eq(Order::getOrderId, orderId));
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return "订单不存在";
         }
 
         // TODO: 验证订单是否属于当前用户
 
-        // 只有待发货状态可以取
+        // 只有待发货状态可以取消
         if (order.getStatus() >= 3) {
-            throw new BusinessException(ErrorCode.ORDER_SHIPPED);
+            return "已发货订单不能取消";
         }
 
-        // 恢复库存在
+        // 恢复库存
         List<OrderItem> items = orderItemDao.selectList(
                 new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, orderId));
         for (OrderItem item : items) {
@@ -242,34 +254,38 @@ public class H5OrderService {
             }
         }
 
-        order.setStatus(5); // 已取
+        order.setStatus(5); // 已取消
         order.setRemark(reason);
         order.setUpdateTime(LocalDateTime.now());
         orderDao.updateById(order);
+        return null;
     }
 
     /**
      * 确认收货
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void confirmReceive(Long memberId, String orderId) {
+    public String confirmReceive(Long memberId, String orderId) {
         Order order = orderDao.selectOne(
                 new LambdaQueryWrapper<Order>().eq(Order::getOrderId, orderId));
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return "订单不存在";
         }
 
         // TODO: 验证订单是否属于当前用户
 
-        // 只有已发货状态可以确认收
+        // 只有已发货状态可以确认收货
         if (order.getStatus() != 3) {
-            throw new BusinessException(ErrorCode.ORDER_STATUS_ERROR);
+            return "订单状态不允许确认收货";
         }
 
         order.setStatus(4); // 已签收
         order.setReceiveTime(LocalDateTime.now());
         order.setUpdateTime(LocalDateTime.now());
         orderDao.updateById(order);
+        return null;
     }
 
     /**

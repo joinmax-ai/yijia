@@ -32,7 +32,7 @@ public class OrderController {
     public Result<Map<String, Object>> receiveOrder(@RequestParam String access_token, @RequestParam String orderData,
             @RequestParam String timestamp, @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         JSONObject orderJson = JSON.parseObject(orderData);
         String mallOrderId = orderJson.getString("mallOrderId");
         Order existingOrder = orderService.getByMallOrderId(mallOrderId);
@@ -59,10 +59,10 @@ public class OrderController {
             @RequestParam(required = false) String mallOrderId, @RequestParam String timestamp,
             @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         Order order = orderId != null ? orderService.getByOrderId(orderId) : orderService.getByMallOrderId(mallOrderId);
         if (order == null)
-            return Result.fail(ErrorCode.ORDER_NOT_FOUND);
+            return Result.fail("订单不存在");
         List<OrderItem> items = orderService.getOrderItems(order.getOrderId());
         Map<String, Object> result = new HashMap<>();
         result.put("orderId", order.getOrderId());
@@ -88,12 +88,12 @@ public class OrderController {
             @RequestParam String mallOrderId, @RequestParam String reason, @RequestParam String timestamp,
             @RequestParam String sign) {
         if (!tokenService.validateToken(access_token))
-            return Result.fail(ErrorCode.TOKEN_INVALID);
+            return Result.fail("令牌无效或已过期");
         Order order = orderService.getByOrderId(orderId);
         if (order == null)
-            return Result.fail(ErrorCode.ORDER_NOT_FOUND);
+            return Result.fail("订单不存在");
         if (order.getStatus() >= 3)
-            return Result.fail(ErrorCode.ORDER_SHIPPED);
+            return Result.fail("已发货，不可取消");
         boolean success = orderService.cancelOrder(orderId, reason);
         Map<String, Object> result = new HashMap<>();
         result.put("orderId", orderId);

@@ -27,7 +27,7 @@ public class ReturnController {
     private final ReturnService returnService;
 
     @PostMapping("/apply")
-    @Operation(summary = "申请款货")
+    @Operation(summary = "申请退款货")
     @NoRepeatSubmit(lockTime = 5)
     public Result<ReturnApply> apply(@RequestBody ReturnDTO.ApplyRequest request) {
         StpUtil.checkLogin();
@@ -40,8 +40,12 @@ public class ReturnController {
         apply.setDescription(request.getDescription());
         apply.setImages(request.getImages() != null ? String.join(",", request.getImages()) : null);
 
-        ReturnApply created = returnService.applyReturn(memberId, apply);
-        return Result.success(created);
+        Object[] result = returnService.applyReturn(memberId, apply);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((ReturnApply) result[1]);
     }
 
     @GetMapping("/list")
@@ -64,20 +68,27 @@ public class ReturnController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "款货详情")
+    @Operation(summary = "退款货详情")
     public Result<ReturnApply> detail(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        ReturnApply apply = returnService.getById(memberId, id);
-        return Result.success(apply);
+        Object[] result = returnService.getById(memberId, id);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((ReturnApply) result[1]);
     }
 
     @PostMapping("/{id}/cancel")
-    @Operation(summary = "取消款货")
+    @Operation(summary = "取消退款货")
     public Result<Void> cancel(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        returnService.cancelReturn(memberId, id);
+        String error = returnService.cancelReturn(memberId, id);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -86,7 +97,11 @@ public class ReturnController {
     public Result<Void> logistics(@PathVariable Long id, @RequestBody ReturnDTO.LogisticsRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        returnService.updateLogistics(memberId, id, request.getLogisticsCompany(), request.getLogisticsNo());
+        String error = returnService.updateLogistics(memberId, id, request.getLogisticsCompany(),
+                request.getLogisticsNo());
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 }

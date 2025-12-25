@@ -3,8 +3,6 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.scheduler.CouponScheduler;
 import com.yijia.shopping.dao.h5.CouponDao;
@@ -75,7 +73,7 @@ public class AdminCouponController {
     public Result<Coupon> detail(@PathVariable Long id) {
         Coupon coupon = couponDao.selectById(id);
         if (coupon == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券不存在");
+            return Result.fail("优惠券不存在");
         }
         return Result.success(coupon);
     }
@@ -114,7 +112,7 @@ public class AdminCouponController {
     public Result<Coupon> update(@RequestBody CouponRequest request) {
         Coupon coupon = couponDao.selectById(request.getId());
         if (coupon == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券不存在");
+            return Result.fail("优惠券不存在");
         }
 
         coupon.setName(request.getName());

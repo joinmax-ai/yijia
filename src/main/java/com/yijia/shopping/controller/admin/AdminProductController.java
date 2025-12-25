@@ -46,8 +46,12 @@ public class AdminProductController {
     @Operation(summary = "商品详情")
     @SaCheckPermission("product:list")
     public Result<Product> detail(@PathVariable Long id) {
-        Product product = productService.getProductById(id);
-        return Result.success(product);
+        Object[] result = productService.getProductById(id);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((Product) result[1]);
     }
 
     @PostMapping
@@ -55,8 +59,12 @@ public class AdminProductController {
     @SaCheckPermission("product:add")
     @Log(title = "新增商品", type = LogType.CREATE)
     public Result<Product> create(@RequestBody ProductDTO.SaveRequest request) {
-        Product product = productService.createProduct(request);
-        return Result.success(product);
+        Object[] result = productService.createProduct(request);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((Product) result[1]);
     }
 
     @PutMapping
@@ -64,8 +72,12 @@ public class AdminProductController {
     @SaCheckPermission("product:edit")
     @Log(title = "修改商品", type = LogType.UPDATE)
     public Result<Product> update(@RequestBody ProductDTO.SaveRequest request) {
-        Product product = productService.updateProduct(request);
-        return Result.success(product);
+        Object[] result = productService.updateProduct(request);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((Product) result[1]);
     }
 
     @DeleteMapping("/{id}")
@@ -73,7 +85,10 @@ public class AdminProductController {
     @SaCheckPermission("product:delete")
     @Log(title = "删除商品", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        productService.deleteProduct(id);
+        String error = productService.deleteProduct(id);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -91,7 +106,10 @@ public class AdminProductController {
     @SaCheckPermission("product:edit")
     @Log(title = "更新商品状态", type = LogType.UPDATE)
     public Result<Void> updateStatus(@PathVariable Long id, @RequestBody ProductDTO.StatusRequest request) {
-        productService.updateStatus(id, request.getStatus());
+        String error = productService.updateStatus(id, request.getStatus());
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -109,7 +127,10 @@ public class AdminProductController {
     @SaCheckPermission("product:edit")
     @Log(title = "更新库存", type = LogType.UPDATE)
     public Result<Void> updateStock(@RequestBody ProductDTO.StockUpdateRequest request) {
-        productService.updateStock(request.getSku(), request.getStock());
+        String error = productService.updateStock(request.getSku(), request.getStock());
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 }

@@ -3,8 +3,6 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.AdvertisementDao;
 import com.yijia.shopping.entity.admin.Advertisement;
@@ -68,7 +66,7 @@ public class AdminAdvertisementController {
     public Result<Advertisement> detail(@PathVariable Long id) {
         Advertisement ad = advertisementDao.selectById(id);
         if (ad == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "广告不存在");
+            return Result.fail("广告不存在");
         }
         return Result.success(ad);
     }
@@ -101,7 +99,7 @@ public class AdminAdvertisementController {
     public Result<Advertisement> update(@RequestBody AdvertisementRequest request) {
         Advertisement ad = advertisementDao.selectById(request.getId());
         if (ad == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "广告不存在");
+            return Result.fail("广告不存在");
         }
 
         ad.setName(request.getName());

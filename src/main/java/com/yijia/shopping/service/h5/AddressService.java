@@ -1,8 +1,6 @@
 package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.dao.h5.MemberAddressDao;
 import com.yijia.shopping.entity.h5.MemberAddress;
 import lombok.RequiredArgsConstructor;
@@ -38,13 +36,15 @@ public class AddressService {
 
     /**
      * 获取地址详情
+     * 
+     * @return [错误信息, 地址对象]
      */
-    public MemberAddress getById(Long memberId, Long addressId) {
+    public Object[] getById(Long memberId, Long addressId) {
         MemberAddress address = addressDao.selectById(addressId);
         if (address == null || !address.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.ADDRESS_NOT_FOUND);
+            return new Object[] { "地址不存在", null };
         }
-        return address;
+        return new Object[] { null, address };
     }
 
     /**
@@ -59,22 +59,24 @@ public class AddressService {
 
     /**
      * 新增地址
+     * 
+     * @return [错误信息, 地址对象]
      */
     @Transactional
-    public MemberAddress addAddress(Long memberId, MemberAddress address) {
-        // 检查地款数量限制
+    public Object[] addAddress(Long memberId, MemberAddress address) {
+        // 检查地址数量限制
         Long count = addressDao.selectCount(
                 new LambdaQueryWrapper<MemberAddress>()
                         .eq(MemberAddress::getMemberId, memberId));
         if (count >= MAX_ADDRESS_COUNT) {
-            throw new BusinessException(ErrorCode.ADDRESS_LIMIT_EXCEED);
+            return new Object[] { "地址数量已达上限", null };
         }
 
         address.setMemberId(memberId);
         address.setCreateTime(LocalDateTime.now());
         address.setUpdateTime(LocalDateTime.now());
 
-        // 如果是第款个地款或设为默认，处理默认地址逻辑
+        // 如果是第一个地址或设为默认，处理默认地址逻辑
         if (address.getIsDefault() == null) {
             address.setIsDefault(count == 0 ? 1 : 0);
         }
@@ -84,17 +86,19 @@ public class AddressService {
         }
 
         addressDao.insert(address);
-        return address;
+        return new Object[] { null, address };
     }
 
     /**
      * 修改地址
+     * 
+     * @return [错误信息, 地址对象]
      */
     @Transactional
-    public MemberAddress updateAddress(Long memberId, MemberAddress address) {
+    public Object[] updateAddress(Long memberId, MemberAddress address) {
         MemberAddress existing = addressDao.selectById(address.getId());
         if (existing == null || !existing.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.ADDRESS_NOT_FOUND);
+            return new Object[] { "地址不存在", null };
         }
 
         // 如果设为默认，先清除其他默认
@@ -105,38 +109,44 @@ public class AddressService {
         address.setMemberId(memberId);
         address.setUpdateTime(LocalDateTime.now());
         addressDao.updateById(address);
-        return address;
+        return new Object[] { null, address };
     }
 
     /**
      * 删除地址
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void deleteAddress(Long memberId, Long addressId) {
+    public String deleteAddress(Long memberId, Long addressId) {
         MemberAddress address = addressDao.selectById(addressId);
         if (address == null || !address.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.ADDRESS_NOT_FOUND);
+            return "地址不存在";
         }
         addressDao.deleteById(addressId);
+        return null;
     }
 
     /**
      * 设为默认地址
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void setDefault(Long memberId, Long addressId) {
+    public String setDefault(Long memberId, Long addressId) {
         MemberAddress address = addressDao.selectById(addressId);
         if (address == null || !address.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.ADDRESS_NOT_FOUND);
+            return "地址不存在";
         }
 
         // 清除其他默认
         clearDefaultAddress(memberId);
 
-        // 设置新默
+        // 设置新默认
         address.setIsDefault(1);
         address.setUpdateTime(LocalDateTime.now());
         addressDao.updateById(address);
+        return null;
     }
 
     /**

@@ -3,8 +3,6 @@ package com.yijia.shopping.service.admin;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.OrderItemDao;
 import com.yijia.shopping.entity.h5.Order;
@@ -70,11 +68,13 @@ public class AdminOrderService extends ServiceImpl<OrderDao, Order> {
 
     /**
      * 获取订单详情
+     * 
+     * @return [0]=错误信息(null表示成功), [1]=结果数据
      */
-    public Map<String, Object> getOrderDetail(String orderId) {
+    public Object[] getOrderDetail(String orderId) {
         Order order = lambdaQuery().eq(Order::getOrderId, orderId).one();
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return new Object[] { "订单不存在", null };
         }
 
         List<OrderItem> items = orderItemDao.selectList(
@@ -83,22 +83,24 @@ public class AdminOrderService extends ServiceImpl<OrderDao, Order> {
         Map<String, Object> result = new HashMap<>();
         result.put("order", order);
         result.put("items", items);
-        return result;
+        return new Object[] { null, result };
     }
 
     /**
      * 发货
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void shipOrder(String orderId, String logisticsCompany, String logisticsNo) {
+    public String shipOrder(String orderId, String logisticsCompany, String logisticsNo) {
         Order order = lambdaQuery().eq(Order::getOrderId, orderId).one();
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return "订单不存在";
         }
 
         // 只有待发货状态可以发
         if (order.getStatus() != 1 && order.getStatus() != 2) {
-            throw new BusinessException(ErrorCode.ORDER_STATUS_ERROR, "订单状态不允许发货");
+            return "订单状态不允许发货";
         }
 
         order.setStatus(3); // 已发
@@ -109,62 +111,72 @@ public class AdminOrderService extends ServiceImpl<OrderDao, Order> {
         updateById(order);
 
         log.info("订单发货成功: orderId={}, logisticsNo={}", orderId, logisticsNo);
+        return null;
     }
 
     /**
      * 接单
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void acceptOrder(String orderId) {
+    public String acceptOrder(String orderId) {
         Order order = lambdaQuery().eq(Order::getOrderId, orderId).one();
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return "订单不存在";
         }
 
         if (order.getStatus() != 1) {
-            throw new BusinessException(ErrorCode.ORDER_STATUS_ERROR, "订单状态不允许接单");
+            return "订单状态不允许接单";
         }
 
-        order.setStatus(2); // 已接口"
+        order.setStatus(2); // 已接单
         order.setUpdateTime(LocalDateTime.now());
         updateById(order);
+        return null;
     }
 
     /**
      * 取消订单
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void cancelOrder(String orderId, String reason) {
+    public String cancelOrder(String orderId, String reason) {
         Order order = lambdaQuery().eq(Order::getOrderId, orderId).one();
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return "订单不存在";
         }
 
         if (order.getStatus() >= 3) {
-            throw new BusinessException(ErrorCode.ORDER_SHIPPED, "已发货订单不能取消");
+            return "已发货订单不能取消";
         }
 
-        order.setStatus(5); // 已取
+        order.setStatus(5); // 已取消
         order.setRemark(reason);
         order.setUpdateTime(LocalDateTime.now());
         updateById(order);
 
         log.info("订单取消成功: orderId={}, reason={}", orderId, reason);
+        return null;
     }
 
     /**
      * 更新备注
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void updateRemark(String orderId, String remark) {
+    public String updateRemark(String orderId, String remark) {
         Order order = lambdaQuery().eq(Order::getOrderId, orderId).one();
         if (order == null) {
-            throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+            return "订单不存在";
         }
 
         order.setRemark(remark);
         order.setUpdateTime(LocalDateTime.now());
         updateById(order);
+        return null;
     }
 
     /**

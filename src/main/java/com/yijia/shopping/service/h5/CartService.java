@@ -1,8 +1,6 @@
 package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.dao.h5.CartItemDao;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.entity.h5.CartItem;
@@ -67,17 +65,19 @@ public class CartService {
 
     /**
      * 添加商品到购物车
+     * 
+     * @return [错误信息, CartItem对象]
      */
     @Transactional
-    public CartItem addToCart(Long memberId, String sku, Integer quantity) {
+    public Object[] addToCart(Long memberId, String sku, Integer quantity) {
         // 检查商品是否存在
         Product product = productDao.selectOne(
                 new LambdaQueryWrapper<Product>().eq(Product::getSku, sku));
         if (product == null) {
-            throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            return new Object[] { "商品不存在", null };
         }
         if (product.getStatus() != 1) {
-            throw new BusinessException(ErrorCode.PRODUCT_OFFLINE);
+            return new Object[] { "商品已下架", null };
         }
 
         // 检查是否已在购物车
@@ -93,10 +93,10 @@ public class CartService {
                 newQuantity = MAX_CART_QUANTITY;
             }
             existing.setQuantity(newQuantity);
-            existing.setPrice(product.getPrice()); // 更新款新价
+            existing.setPrice(product.getPrice()); // 更新价格
             existing.setUpdateTime(LocalDateTime.now());
             cartItemDao.updateById(existing);
-            return existing;
+            return new Object[] { null, existing };
         } else {
             // 新增购物车项
             CartItem cartItem = new CartItem();
@@ -110,33 +110,35 @@ public class CartService {
             cartItem.setCreateTime(LocalDateTime.now());
             cartItem.setUpdateTime(LocalDateTime.now());
             cartItemDao.insert(cartItem);
-            return cartItem;
+            return new Object[] { null, cartItem };
         }
     }
 
     /**
-     * 更新购物车数
+     * 更新购物车数量
+     * 
+     * @return [错误信息, CartItem对象]
      */
     @Transactional
-    public CartItem updateQuantity(Long memberId, Long cartItemId, Integer quantity) {
+    public Object[] updateQuantity(Long memberId, Long cartItemId, Integer quantity) {
         CartItem cartItem = cartItemDao.selectById(cartItemId);
         if (cartItem == null || !cartItem.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.CART_ITEM_NOT_FOUND);
+            return new Object[] { "购物车商品不存在", null };
         }
 
         if (quantity <= 0) {
             cartItemDao.deleteById(cartItemId);
-            return null;
+            return new Object[] { null, null };
         }
 
         if (quantity > MAX_CART_QUANTITY) {
-            throw new BusinessException(ErrorCode.CART_QUANTITY_EXCEED);
+            return new Object[] { "商品数量超过上限", null };
         }
 
         cartItem.setQuantity(quantity);
         cartItem.setUpdateTime(LocalDateTime.now());
         cartItemDao.updateById(cartItem);
-        return cartItem;
+        return new Object[] { null, cartItem };
     }
 
     /**
@@ -151,18 +153,21 @@ public class CartService {
     }
 
     /**
-     * 更新选中状态,
+     * 更新选中状态
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void updateChecked(Long memberId, Long cartItemId, Boolean checked) {
+    public String updateChecked(Long memberId, Long cartItemId, Boolean checked) {
         CartItem cartItem = cartItemDao.selectById(cartItemId);
         if (cartItem == null || !cartItem.getMemberId().equals(memberId)) {
-            throw new BusinessException(ErrorCode.CART_ITEM_NOT_FOUND);
+            return "购物车商品不存在";
         }
 
         cartItem.setChecked(checked ? 1 : 0);
         cartItem.setUpdateTime(LocalDateTime.now());
         cartItemDao.updateById(cartItem);
+        return null;
     }
 
     /**

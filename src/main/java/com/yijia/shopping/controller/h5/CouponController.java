@@ -35,12 +35,16 @@ public class CouponController {
     }
 
     @PostMapping("/receive")
-    @Operation(summary = "领取优惠")
+    @Operation(summary = "领取优惠券")
     public Result<MemberCoupon> receive(@RequestBody ReceiveRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        MemberCoupon memberCoupon = couponService.receiveCoupon(memberId, request.getCouponId());
-        return Result.success(memberCoupon);
+        Object[] result = couponService.receiveCoupon(memberId, request.getCouponId());
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((MemberCoupon) result[1]);
     }
 
     @GetMapping("/mine")

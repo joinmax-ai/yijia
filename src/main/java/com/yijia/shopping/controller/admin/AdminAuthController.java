@@ -160,16 +160,16 @@ public class AdminAuthController {
             @RequestParam String timestamp,
             @RequestParam String sign) {
         if (!SignUtils.isTimestampValid(timestamp)) {
-            return Result.fail(ErrorCode.PARAM_ERROR, "时间戳已过期");
+            return Result.fail("时间戳已过期");
         }
         if (!appKey.equals(apiClient.getAppKey()) || !appSecret.equals(apiClient.getAppSecret())) {
-            return Result.fail(ErrorCode.AUTH_FAILED);
+            return Result.fail("认证失败");
         }
         Map<String, String> params = new HashMap<>();
         params.put("appKey", appKey);
         params.put("appSecret", appSecret);
         if (!SignUtils.verifySign(params, sign, timestamp, apiClient.getSecret())) {
-            return Result.fail(ErrorCode.SIGN_ERROR);
+            return Result.fail("签名验证失败");
         }
         String token = tokenService.generateToken();
         Map<String, Object> result = new HashMap<>();

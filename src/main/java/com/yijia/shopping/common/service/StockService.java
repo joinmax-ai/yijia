@@ -1,7 +1,5 @@
 package com.yijia.shopping.common.service;
 
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -67,30 +65,29 @@ public class StockService {
     }
 
     /**
-     * 扣减库存在
+     * 扣减库存
      * 
      * @param sku      商品SKU
      * @param quantity 扣减数量
-     * @return 扣减后的库存在
-     * @throws BusinessException 库存不足时抛出异常
+     * @return [错误信息, 扣减后库存] - 错误信息为null表示成功
      */
-    public int deductStock(String sku, int quantity) {
+    public Object[] deductStock(String sku, int quantity) {
         String key = STOCK_PREFIX + sku;
         DefaultRedisScript<Long> script = new DefaultRedisScript<>(DEDUCT_STOCK_SCRIPT, Long.class);
         Long result = redisTemplate.execute(script, Collections.singletonList(key), String.valueOf(quantity));
 
         if (result == null || result == -2) {
-            log.warn("扣减库存失败: 库存不存 sku: {}", sku);
-            throw new BusinessException(ErrorCode.STOCK_NOT_FOUND);
+            log.warn("扣减库存失败: 库存不存在 sku: {}", sku);
+            return new Object[] { "库存不存在", null };
         }
 
         if (result == -1) {
             log.warn("扣减库存失败: 库存不足, sku: {}, quantity: {}", sku, quantity);
-            throw new BusinessException(ErrorCode.STOCK_NOT_ENOUGH);
+            return new Object[] { "库存不足", null };
         }
 
         log.info("扣减库存成功, sku: {}, quantity: {}, remaining: {}", sku, quantity, result);
-        return result.intValue();
+        return new Object[] { null, result.intValue() };
     }
 
     /**
@@ -110,29 +107,33 @@ public class StockService {
     }
 
     /**
-     * 批量扣减库存（带事务回滚
+     * 批量扣减库存（带事务回滚）
      * 如果任一商品库存不足，则全部回滚
+     * 
+     * @return 错误信息，null表示成功
      */
-    public void deductStockBatch(java.util.Map<String, Integer> skuQuantityMap) {
+    public String deductStockBatch(java.util.Map<String, Integer> skuQuantityMap) {
         java.util.Map<String, Integer> deducted = new java.util.HashMap<>();
 
-        try {
-            for (java.util.Map.Entry<String, Integer> entry : skuQuantityMap.entrySet()) {
-                String sku = entry.getKey();
-                Integer quantity = entry.getValue();
-                deductStock(sku, quantity);
-                deducted.put(sku, quantity);
-            }
-        } catch (BusinessException e) {
-            // 回滚已扣减的库存在
-            for (java.util.Map.Entry<String, Integer> entry : deducted.entrySet()) {
-                try {
-                    increaseStock(entry.getKey(), entry.getValue());
-                } catch (Exception ex) {
-                    log.error("回滚库存失败, sku: {}, quantity: {}", entry.getKey(), entry.getValue(), ex);
+        for (java.util.Map.Entry<String, Integer> entry : skuQuantityMap.entrySet()) {
+            String sku = entry.getKey();
+            Integer quantity = entry.getValue();
+            Object[] result = deductStock(sku, quantity);
+            String error = (String) result[0];
+            if (error != null) {
+                // 回滚已扣减的库存
+                for (java.util.Map.Entry<String, Integer> deductedEntry : deducted.entrySet()) {
+                    try {
+                        increaseStock(deductedEntry.getKey(), deductedEntry.getValue());
+                    } catch (Exception ex) {
+                        log.error("回滚库存失败, sku: {}, quantity: {}", deductedEntry.getKey(), deductedEntry.getValue(),
+                                ex);
+                    }
                 }
+                return error;
             }
-            throw e;
+            deducted.put(sku, quantity);
         }
+        return null;
     }
 }

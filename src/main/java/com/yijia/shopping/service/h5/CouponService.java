@@ -2,8 +2,6 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.dao.h5.CouponDao;
 import com.yijia.shopping.dao.h5.MemberCouponDao;
 import com.yijia.shopping.entity.admin.Coupon;
@@ -46,30 +44,32 @@ public class CouponService {
     }
 
     /**
-     * 领取优惠
+     * 领取优惠券
+     * 
+     * @return [错误信息, MemberCoupon对象]
      */
     @Transactional
-    public MemberCoupon receiveCoupon(Long memberId, Long couponId) {
+    public Object[] receiveCoupon(Long memberId, Long couponId) {
         Coupon coupon = couponDao.selectById(couponId);
         if (coupon == null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券不存在");
+            return new Object[] { "优惠券不存在", null };
         }
 
         LocalDateTime now = LocalDateTime.now();
-        // 检查优惠券状态,
+        // 检查优惠券状态
         if (coupon.getStatus() != 1) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券已停用");
+            return new Object[] { "优惠券已停用", null };
         }
         if (now.isBefore(coupon.getStartTime())) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券未开始");
+            return new Object[] { "优惠券未开始", null };
         }
         if (now.isAfter(coupon.getEndTime())) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券已过期");
+            return new Object[] { "优惠券已过期", null };
         }
 
         // 检查库存
         if (coupon.getTotalCount() > 0 && coupon.getReceiveCount() >= coupon.getTotalCount()) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券已领完");
+            return new Object[] { "优惠券已领完", null };
         }
 
         // 检查个人限制
@@ -78,10 +78,10 @@ public class CouponService {
                         .eq(MemberCoupon::getMemberId, memberId)
                         .eq(MemberCoupon::getCouponId, couponId));
         if (userReceiveCount >= coupon.getPerLimit()) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "已达领取上限");
+            return new Object[] { "已达领取上限", null };
         }
 
-        // 创建会员优惠
+        // 创建会员优惠券
         MemberCoupon memberCoupon = new MemberCoupon();
         memberCoupon.setMemberId(memberId);
         memberCoupon.setCouponId(couponId);
@@ -93,7 +93,7 @@ public class CouponService {
         coupon.setReceiveCount(coupon.getReceiveCount() + 1);
         couponDao.updateById(coupon);
 
-        return memberCoupon;
+        return new Object[] { null, memberCoupon };
     }
 
     /**
@@ -152,13 +152,15 @@ public class CouponService {
     }
 
     /**
-     * 使用优惠
+     * 使用优惠券
+     * 
+     * @return 错误信息，null表示成功
      */
     @Transactional
-    public void useCoupon(Long memberCouponId, String orderId) {
+    public String useCoupon(Long memberCouponId, String orderId) {
         MemberCoupon memberCoupon = memberCouponDao.selectById(memberCouponId);
         if (memberCoupon == null || memberCoupon.getStatus() != 0) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "优惠券不可用");
+            return "优惠券不可用";
         }
 
         memberCoupon.setStatus(1);
@@ -172,6 +174,7 @@ public class CouponService {
             coupon.setUseCount(coupon.getUseCount() + 1);
             couponDao.updateById(coupon);
         }
+        return null;
     }
 
     /**

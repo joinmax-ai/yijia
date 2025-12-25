@@ -3,8 +3,6 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yijia.shopping.common.enums.ErrorCode;
-import com.yijia.shopping.common.exception.BusinessException;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.CategoryDao;
 import com.yijia.shopping.entity.admin.Category;
@@ -84,7 +82,7 @@ public class AdminCategoryController {
         Category category = categoryDao.selectOne(
                 new LambdaQueryWrapper<Category>().eq(Category::getCode, code));
         if (category == null) {
-            throw new BusinessException(ErrorCode.CATEGORY_NOT_FOUND);
+            return Result.fail("品目不存在");
         }
         return Result.success(category);
     }
@@ -97,7 +95,7 @@ public class AdminCategoryController {
         Category existing = categoryDao.selectOne(
                 new LambdaQueryWrapper<Category>().eq(Category::getCode, request.getCode()));
         if (existing != null) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "品目编码已存在");
+            return Result.fail("品目编码已存在");
         }
 
         Category category = new Category();
@@ -118,7 +116,7 @@ public class AdminCategoryController {
         Category category = categoryDao.selectOne(
                 new LambdaQueryWrapper<Category>().eq(Category::getCode, request.getCode()));
         if (category == null) {
-            throw new BusinessException(ErrorCode.CATEGORY_NOT_FOUND);
+            return Result.fail("品目不存在");
         }
 
         category.setName(request.getName());
@@ -137,7 +135,7 @@ public class AdminCategoryController {
         Long childCount = categoryDao.selectCount(
                 new LambdaQueryWrapper<Category>().eq(Category::getParentCode, code));
         if (childCount > 0) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "存在子分类，无法删除");
+            return Result.fail("存在子分类，无法删除");
         }
 
         categoryDao.delete(

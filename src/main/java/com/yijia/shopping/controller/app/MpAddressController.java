@@ -37,8 +37,12 @@ public class MpAddressController {
     public Result<MemberAddress> detail(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        MemberAddress address = addressService.getById(memberId, id);
-        return Result.success(address);
+        Object[] result = addressService.getById(memberId, id);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((MemberAddress) result[1]);
     }
 
     @PostMapping
@@ -46,8 +50,12 @@ public class MpAddressController {
     public Result<MemberAddress> add(@RequestBody MemberAddress address) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        MemberAddress created = addressService.addAddress(memberId, address);
-        return Result.success(created);
+        Object[] result = addressService.addAddress(memberId, address);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((MemberAddress) result[1]);
     }
 
     @PutMapping
@@ -55,8 +63,12 @@ public class MpAddressController {
     public Result<MemberAddress> update(@RequestBody MemberAddress address) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        MemberAddress updated = addressService.updateAddress(memberId, address);
-        return Result.success(updated);
+        Object[] result = addressService.updateAddress(memberId, address);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((MemberAddress) result[1]);
     }
 
     @DeleteMapping("/{id}")
@@ -64,7 +76,10 @@ public class MpAddressController {
     public Result<Void> delete(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        addressService.deleteAddress(memberId, id);
+        String error = addressService.deleteAddress(memberId, id);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -73,7 +88,10 @@ public class MpAddressController {
     public Result<Void> setDefault(@PathVariable Long id) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        addressService.setDefault(memberId, id);
+        String error = addressService.setDefault(memberId, id);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 }

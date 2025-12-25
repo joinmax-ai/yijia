@@ -41,7 +41,7 @@ public class NoRepeatSubmitAspect {
 
         if (Boolean.FALSE.equals(success)) {
             log.warn("重复提交被拦 key: {}", lockKey);
-            throw new BusinessException(ErrorCode.REPEAT_SUBMIT, noRepeatSubmit.message());
+            throw new RuntimeException(noRepeatSubmit.message());
         }
 
         try {

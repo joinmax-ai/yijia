@@ -38,8 +38,12 @@ public class MpCartController {
     public Result<CartItem> add(@RequestBody CartDTO.AddRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        CartItem cartItem = cartService.addToCart(memberId, request.getSku(), request.getQuantity());
-        return Result.success(cartItem);
+        Object[] result = cartService.addToCart(memberId, request.getSku(), request.getQuantity());
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((CartItem) result[1]);
     }
 
     @PutMapping("/update")
@@ -47,8 +51,12 @@ public class MpCartController {
     public Result<CartItem> update(@RequestBody CartDTO.UpdateRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        CartItem cartItem = cartService.updateQuantity(memberId, request.getId(), request.getQuantity());
-        return Result.success(cartItem);
+        Object[] result = cartService.updateQuantity(memberId, request.getId(), request.getQuantity());
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        return Result.success((CartItem) result[1]);
     }
 
     @DeleteMapping("/remove")
@@ -65,7 +73,10 @@ public class MpCartController {
     public Result<Void> check(@RequestBody CartDTO.CheckRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        cartService.updateChecked(memberId, request.getId(), request.getChecked());
+        String error = cartService.updateChecked(memberId, request.getId(), request.getChecked());
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 

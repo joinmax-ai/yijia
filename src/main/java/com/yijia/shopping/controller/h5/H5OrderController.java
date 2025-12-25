@@ -34,11 +34,17 @@ public class H5OrderController {
     private final OrderDao orderDao;
 
     @PostMapping("/confirm")
-    @Operation(summary = "确认订单号")
+    @Operation(summary = "确认订单")
     public Result<Map<String, Object>> confirm(@RequestBody OrderDTO.ConfirmRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        Map<String, Object> data = h5OrderService.confirmOrder(memberId, request.getCartIds());
+        Object[] result = h5OrderService.confirmOrder(memberId, request.getCartIds());
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result[1];
         return Result.success(data);
     }
 
@@ -49,7 +55,13 @@ public class H5OrderController {
     public Result<Map<String, Object>> submit(@RequestBody OrderDTO.SubmitRequest request) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        Map<String, Object> data = h5OrderService.submitOrder(memberId, request);
+        Object[] result = h5OrderService.submitOrder(memberId, request);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result[1];
         return Result.success(data);
     }
 
@@ -77,7 +89,13 @@ public class H5OrderController {
     public Result<Map<String, Object>> detail(@PathVariable String orderId) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        Map<String, Object> data = h5OrderService.getOrderDetail(memberId, orderId);
+        Object[] result = h5OrderService.getOrderDetail(memberId, orderId);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result[1];
         return Result.success(data);
     }
 
@@ -89,7 +107,10 @@ public class H5OrderController {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
         String reason = request != null ? request.getReason() : null;
-        h5OrderService.cancelOrder(memberId, orderId, reason);
+        String error = h5OrderService.cancelOrder(memberId, orderId, reason);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
@@ -99,7 +120,10 @@ public class H5OrderController {
     public Result<Void> receive(@PathVariable String orderId) {
         StpUtil.checkLogin();
         Long memberId = StpUtil.getLoginIdAsLong();
-        h5OrderService.confirmReceive(memberId, orderId);
+        String error = h5OrderService.confirmReceive(memberId, orderId);
+        if (error != null) {
+            return Result.fail(error);
+        }
         return Result.success(null);
     }
 
