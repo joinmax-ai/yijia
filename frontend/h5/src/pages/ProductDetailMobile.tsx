@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { NavBar, Swiper, Image, Button, Toast, Popup } from 'antd-mobile';
+import { NavBar, Swiper, Image, Button, Toast, Popup, Grid } from 'antd-mobile';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getProductDetail } from '../api/product';
+import { getProductDetail, getSimilarProducts } from '../api/product';
 import { addToCart } from '../api/cart';
 import { HeartOutline, ShopbagOutline, MessageOutline } from 'antd-mobile-icons';
 
@@ -10,6 +10,7 @@ const ProductDetail = () => {
     const navigate = useNavigate();
     const [product, setProduct] = useState<any>(null);
     const [visible, setVisible] = useState(false);
+    const [similarProducts, setSimilarProducts] = useState<any[]>([]);
 
     useEffect(() => {
         if (id) {
@@ -17,6 +18,9 @@ const ProductDetail = () => {
                 try {
                     const res = await getProductDetail(id) as any;
                     if (res) setProduct(res);
+                    // 加载相似商品
+                    const similar = await getSimilarProducts(id, 4) as any;
+                    if (Array.isArray(similar)) setSimilarProducts(similar);
                 } catch (e) {
                     Toast.show('商品不存在');
                     navigate(-1);
@@ -111,6 +115,26 @@ const ProductDetail = () => {
                     className="rich-content"
                 ></div>
             </div>
+
+            {/* 相似商品推荐 */}
+            {similarProducts.length > 0 && (
+                <div style={{ background: '#fff', padding: 16, borderRadius: 'var(--radius-md)', margin: '12px' }}>
+                    <div style={{ fontWeight: 'bold', marginBottom: 12, borderLeft: '4px solid #ff7d00', paddingLeft: 8 }}>相似商品推荐</div>
+                    <Grid columns={2} gap={12}>
+                        {similarProducts.map((item: any) => (
+                            <Grid.Item key={item.sku || item.id} onClick={() => navigate(`/product/${item.id || item.sku}`)}>
+                                <div style={{ background: '#f9f9f9', borderRadius: 8, overflow: 'hidden' }}>
+                                    <Image src={item.mainImage || item.image} height={120} width='100%' fit='cover' />
+                                    <div style={{ padding: 8 }}>
+                                        <div style={{ fontSize: 13, color: '#333', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</div>
+                                        <div style={{ color: '#ff4d4f', fontWeight: 'bold', marginTop: 4 }}>¥{item.price}</div>
+                                    </div>
+                                </div>
+                            </Grid.Item>
+                        ))}
+                    </Grid>
+                </div>
+            )}
 
             {/* Bottom Bar */}
             <div style={{ 

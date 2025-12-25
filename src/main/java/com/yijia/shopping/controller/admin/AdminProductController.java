@@ -6,6 +6,7 @@ import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.admin.Product;
 import com.yijia.shopping.entity.h5.dto.ProductDTO;
 import com.yijia.shopping.service.admin.AdminProductService;
+import com.yijia.shopping.service.h5.ProductRecommendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ import java.util.Map;
 public class AdminProductController {
 
     private final AdminProductService productService;
+    private final ProductRecommendService recommendService;
 
     @GetMapping("/list")
     @Operation(summary = "商品列表")
@@ -131,6 +133,14 @@ public class AdminProductController {
         if (error != null) {
             return Result.fail(error);
         }
+        return Result.success(null);
+    }
+
+    @PostMapping("/cache/clear")
+    @Operation(summary = "清除推荐缓存")
+    @SaCheckPermission("product:edit")
+    public Result<Void> clearCache() {
+        recommendService.clearRecommendCache();
         return Result.success(null);
     }
 }

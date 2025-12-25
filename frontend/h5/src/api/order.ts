@@ -27,3 +27,8 @@ export const receiveOrder = (orderId: string) => {
 export const getLogistics = (orderId: string) => {
     return request.get(`/h5/order/${orderId}/logistics`);
 };
+
+// 优惠券推荐API
+export const getCouponRecommend = (orderAmount: number) => {
+    return request.get('/h5/order/coupon/recommend', { params: { orderAmount } });
+};

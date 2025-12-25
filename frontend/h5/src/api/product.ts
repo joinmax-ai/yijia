@@ -23,3 +23,12 @@ export const getViewHistory = (limit: number = 20) => {
 export const getSearchHistory = (limit: number = 10) => {
     return request.get('/h5/product/history/search', { params: { limit } });
 };
+
+// 推荐商品API
+export const getSimilarProducts = (productId: string | number, limit: number = 6) => {
+    return request.get(`/h5/product/recommend/similar/${productId}`, { params: { limit } });
+};
+
+export const getBrandProducts = (productId: string | number, limit: number = 6) => {
+    return request.get(`/h5/product/recommend/brand/${productId}`, { params: { limit } });
+};

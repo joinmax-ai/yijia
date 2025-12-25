@@ -250,4 +250,34 @@ public class CouponService {
         result.put("list", list);
         return result;
     }
+
+    /**
+     * 获取用户可用的优惠券列表（用于订单结算）
+     * 
+     * @param memberId 会员ID
+     * @return 可用的Coupon列表
+     */
+    public List<Coupon> getMemberAvailableCoupons(Long memberId) {
+        LocalDateTime now = LocalDateTime.now();
+
+        // 查询用户未使用的优惠券
+        List<MemberCoupon> memberCoupons = memberCouponDao.selectList(
+                new LambdaQueryWrapper<MemberCoupon>()
+                        .eq(MemberCoupon::getMemberId, memberId)
+                        .eq(MemberCoupon::getStatus, 0)); // 未使用
+
+        // 获取对应的优惠券详情并过滤有效期
+        java.util.List<Coupon> result = new java.util.ArrayList<>();
+        for (MemberCoupon mc : memberCoupons) {
+            Coupon coupon = couponDao.selectById(mc.getCouponId());
+            if (coupon != null && coupon.getStatus() == 1) {
+                // 检查有效期
+                if ((coupon.getStartTime() == null || coupon.getStartTime().isBefore(now)) &&
+                        (coupon.getEndTime() == null || coupon.getEndTime().isAfter(now))) {
+                    result.add(coupon);
+                }
+            }
+        }
+        return result;
+    }
 }

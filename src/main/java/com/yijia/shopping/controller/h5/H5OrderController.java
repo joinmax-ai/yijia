@@ -6,8 +6,11 @@ import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.LogisticsService;
 import com.yijia.shopping.dao.h5.OrderDao;
+import com.yijia.shopping.entity.admin.Coupon;
 import com.yijia.shopping.entity.h5.Order;
 import com.yijia.shopping.entity.h5.dto.OrderDTO;
+import com.yijia.shopping.service.h5.CouponService;
+import com.yijia.shopping.service.h5.CouponStackService;
 import com.yijia.shopping.service.h5.H5OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,7 +20,9 @@ import org.springframework.web.bind.annotation.*;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,6 +37,8 @@ public class H5OrderController {
     private final H5OrderService h5OrderService;
     private final LogisticsService logisticsService;
     private final OrderDao orderDao;
+    private final CouponService couponService;
+    private final CouponStackService couponStackService;
 
     @PostMapping("/confirm")
     @Operation(summary = "确认订单")
@@ -152,5 +159,28 @@ public class H5OrderController {
         result.put("status", logisticsResult.getStatus());
         result.put("traces", logisticsResult.getTraces());
         return Result.success(result);
+    }
+
+    @GetMapping("/coupon/recommend")
+    @Operation(summary = "推荐最优优惠券组合")
+    public Result<Map<String, Object>> recommendCoupons(
+            @RequestParam BigDecimal orderAmount) {
+        StpUtil.checkLogin();
+        Long memberId = StpUtil.getLoginIdAsLong();
+
+        // 获取用户可用优惠券
+        List<Coupon> availableCoupons = couponService.getMemberAvailableCoupons(memberId);
+
+        // 计算最优组合
+        List<Coupon> bestCombination = couponStackService.getBestCouponCombination(availableCoupons, orderAmount);
+        CouponStackService.CouponResult result = couponStackService.applyCoupons(bestCombination, orderAmount);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("availableCoupons", availableCoupons);
+        data.put("recommendCoupons", bestCombination);
+        data.put("discountAmount", result.getDiscountAmount());
+        data.put("payAmount", result.getPayAmount());
+        data.put("details", result.getDiscountDetails());
+        return Result.success(data);
     }
 }

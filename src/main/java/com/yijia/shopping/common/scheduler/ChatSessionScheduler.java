@@ -28,8 +28,8 @@ public class ChatSessionScheduler {
     private final MongoTemplate mongoTemplate;
     private final ChatService chatService;
 
-    /** 会话超时时间（分钟） - 30分钟无活动自动结束 */
-    private static final int SESSION_TIMEOUT_MINUTES = 30;
+    /** 会话超时时间（分钟） - 5分钟无活动自动结束 */
+    private static final int SESSION_TIMEOUT_MINUTES = 5;
 
     /**
      * 每5分钟检查一次超时会话
@@ -39,14 +39,6 @@ public class ChatSessionScheduler {
         LocalDateTime timeoutThreshold = LocalDateTime.now().minusMinutes(SESSION_TIMEOUT_MINUTES);
 
         // 查询超时的活跃会话
-        Query query = new Query(Criteria.where("status").in(ChatService.SESSION_WAITING, ChatService.SESSION_ACTIVE)
-                .andOperator(
-                        Criteria.where("lastMessageTime").lt(timeoutThreshold)
-                                .orOperator(
-                                        Criteria.where("lastMessageTime").exists(false),
-                                        Criteria.where("lastMessageTime").is(null))));
-
-        // 简化查询：查找最后消息时间超过阈值的会话
         Query simpleQuery = new Query(
                 Criteria.where("status").in(ChatService.SESSION_WAITING, ChatService.SESSION_ACTIVE)
                         .and("lastMessageTime").lt(timeoutThreshold));

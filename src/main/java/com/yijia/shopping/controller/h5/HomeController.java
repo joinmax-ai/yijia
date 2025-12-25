@@ -1,5 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.TwoLevelCacheService;
@@ -9,6 +10,7 @@ import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.entity.admin.Advertisement;
 import com.yijia.shopping.entity.admin.Category;
 import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.service.h5.ProductRecommendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,7 @@ public class HomeController {
     private final ProductDao productDao;
     private final AdvertisementDao advertisementDao;
     private final TwoLevelCacheService cacheService;
+    private final ProductRecommendService recommendService;
 
     // 缓存key
     private static final String CACHE_HOME_BANNERS = "home:banners";
@@ -87,26 +90,21 @@ public class HomeController {
         }, CACHE_EXPIRE);
         result.put("hotProducts", hotProducts);
 
-        // 新品推荐 - 缓存10分钟
-        List<Map<String, Object>> newProducts = cacheService.get(CACHE_HOME_NEW_PRODUCTS, List.class, () -> {
-            List<Product> products = productDao.selectList(
-                    new LambdaQueryWrapper<Product>()
-                            .eq(Product::getStatus, 1)
-                            .orderByDesc(Product::getCreateTime)
-                            .last("LIMIT 8"));
-            return convertProducts(products);
-        }, CACHE_EXPIRE);
-        result.put("newProducts", newProducts);
+        // 新品推荐 - 使用推荐服务
+        List<Product> newProductList = recommendService.getNewProducts(8);
+        result.put("newProducts", convertProducts(newProductList));
 
-        // 推荐商品 - 缓存10分钟
-        List<Map<String, Object>> recommendProducts = cacheService.get(CACHE_HOME_RECOMMEND, List.class, () -> {
-            List<Product> products = productDao.selectList(
-                    new LambdaQueryWrapper<Product>()
-                            .eq(Product::getStatus, 1)
-                            .last("LIMIT 8"));
-            return convertProducts(products);
-        }, CACHE_EXPIRE);
-        result.put("recommendProducts", recommendProducts);
+        // 推荐商品 - 使用综合推荐算法
+        Long memberId = null;
+        try {
+            if (StpUtil.isLogin()) {
+                memberId = StpUtil.getLoginIdAsLong();
+            }
+        } catch (Exception ignored) {
+        }
+
+        List<Product> recommendList = recommendService.getHomeRecommend(memberId, 8);
+        result.put("recommendProducts", convertProducts(recommendList));
 
         return Result.success(result);
     }

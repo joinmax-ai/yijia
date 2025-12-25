@@ -34,7 +34,6 @@ public class ProductRecommendService {
 
     // 缓存Key前缀
     private static final String CACHE_HOT_PRODUCTS = "recommend:hot";
-    private static final String CACHE_USER_RECOMMEND = "recommend:user:";
     private static final long CACHE_TTL = 1800; // 30分钟
 
     /**

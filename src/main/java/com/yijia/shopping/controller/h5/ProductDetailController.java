@@ -2,9 +2,11 @@ package com.yijia.shopping.controller.h5;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.entity.admin.Product;
 import com.yijia.shopping.entity.mongo.ProductDetailDoc;
 import com.yijia.shopping.entity.mongo.ProductReviewDoc;
 import com.yijia.shopping.service.h5.ProductDetailService;
+import com.yijia.shopping.service.h5.ProductRecommendService;
 import com.yijia.shopping.service.h5.UserBehaviorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +30,7 @@ public class ProductDetailController {
 
     private final ProductDetailService productDetailService;
     private final UserBehaviorService behaviorService;
+    private final ProductRecommendService recommendService;
 
     @GetMapping("/detail/{productId}")
     @Operation(summary = "商品详情(MongoDB)")
@@ -114,5 +117,23 @@ public class ProductDetailController {
         private List<String> images;
         private String videoUrl;
         private Boolean anonymous;
+    }
+
+    @GetMapping("/recommend/similar/{productId}")
+    @Operation(summary = "相似商品推荐")
+    public Result<List<Product>> similarProducts(
+            @PathVariable Long productId,
+            @RequestParam(defaultValue = "6") Integer limit) {
+        List<Product> products = recommendService.getSimilarProducts(productId, limit);
+        return Result.success(products);
+    }
+
+    @GetMapping("/recommend/brand/{productId}")
+    @Operation(summary = "同品牌商品推荐")
+    public Result<List<Product>> brandProducts(
+            @PathVariable Long productId,
+            @RequestParam(defaultValue = "6") Integer limit) {
+        List<Product> products = recommendService.getBrandProducts(productId, limit);
+        return Result.success(products);
     }
 }
