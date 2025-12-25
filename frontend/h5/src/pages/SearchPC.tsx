@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Input, Card, Row, Col, Pagination, Empty, Select, Spin } from 'antd';
-import { searchProducts, ProductItem } from '../api/search';
+import { searchProducts } from '../api/search';
+import type { ProductItem } from '../api/search';
 
 const { Search } = Input;
 
@@ -18,7 +19,9 @@ const SearchPC = () => {
   const [loading, setLoading] = useState(false);
   const [searchValue, setSearchValue] = useState(keyword);
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
+    if (!searchValue) return;
+    
     setLoading(true);
     try {
       const res = await searchProducts({ keyword: searchValue, pageNo, pageSize, sort: sort as 'default' });
@@ -32,13 +35,11 @@ const SearchPC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchValue, pageNo, pageSize, sort]);
 
   useEffect(() => {
-    if (searchValue) {
-      fetchProducts();
-    }
-  }, [searchValue, pageNo, sort]);
+    fetchProducts();
+  }, [fetchProducts]);
 
   const handleSearch = (val: string) => {
     setSearchValue(val);
@@ -106,7 +107,7 @@ const SearchPC = () => {
                     />
                   }
                   onClick={() => navigate(`/product/${product.sku}`)}
-                  bodyStyle={{ padding: 12 }}
+                  styles={{ body: { padding: 12 } }}
                 >
                   <div style={{ 
                     height: 40, 

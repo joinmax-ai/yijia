@@ -1,40 +1,60 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { NavBar, SearchBar, List, Image, InfiniteScroll, Empty } from 'antd-mobile';
-import { searchProducts, ProductItem } from '../api/search';
+import { searchProducts } from '../api/search';
+import type { ProductItem } from '../api/search';
 
 const SearchMobile = () => {
   const navigate = useNavigate();
   const [urlParams] = useSearchParams();
-  const keyword = urlParams.get('q') || '';
+  const initialKeyword = urlParams.get('q') || '';
   
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [hasMore, setHasMore] = useState(true);
-  const [pageNo, setPageNo] = useState(1);
-  const [searchValue, setSearchValue] = useState(keyword);
+  const pageNoRef = useRef(1);
+  const [searchValue, setSearchValue] = useState(initialKeyword);
+  const currentKeywordRef = useRef(initialKeyword);
 
-  const loadMore = async () => {
-    const res = await searchProducts({ keyword: searchValue, pageNo, pageSize: 20 });
-    const data = res as unknown as { records: ProductItem[]; total: number };
-    if (data.records) {
-      setProducts(prev => pageNo === 1 ? data.records : [...prev, ...data.records]);
-      setHasMore(products.length + data.records.length < data.total);
-      setPageNo(prev => prev + 1);
-    } else {
+  const loadMore = useCallback(async () => {
+    if (!currentKeywordRef.current) {
+      setHasMore(false);
+      return;
+    }
+    
+    try {
+      const res = await searchProducts({ 
+        keyword: currentKeywordRef.current, 
+        pageNo: pageNoRef.current, 
+        pageSize: 20 
+      });
+      const data = res as unknown as { records: ProductItem[]; total: number };
+      
+      if (data.records && data.records.length > 0) {
+        setProducts(prev => {
+          const newProducts = pageNoRef.current === 1 ? data.records : [...prev, ...data.records];
+          setHasMore(newProducts.length < data.total);
+          return newProducts;
+        });
+        pageNoRef.current += 1;
+      } else {
+        setHasMore(false);
+      }
+    } catch {
       setHasMore(false);
     }
-  };
+  }, []);
 
-  useEffect(() => {
+  const handleSearch = useCallback((val: string) => {
+    const trimmedVal = val.trim();
+    if (!trimmedVal) return;
+    
+    setSearchValue(trimmedVal);
+    currentKeywordRef.current = trimmedVal;
+    pageNoRef.current = 1;
     setProducts([]);
-    setPageNo(1);
     setHasMore(true);
-  }, [searchValue]);
-
-  const handleSearch = (val: string) => {
-    setSearchValue(val);
-    navigate(`/search?q=${encodeURIComponent(val)}`, { replace: true });
-  };
+    navigate(`/search?q=${encodeURIComponent(trimmedVal)}`, { replace: true });
+  }, [navigate]);
 
   return (
     <div style={{ minHeight: '100vh', background: '#f5f5f5' }}>
@@ -46,7 +66,7 @@ const SearchMobile = () => {
           value={searchValue}
           onChange={setSearchValue}
           onSearch={handleSearch}
-          style={{ '--background': '#f5f5f5' }}
+          style={{ '--background': '#f5f5f5' } as React.CSSProperties}
         />
       </div>
 
