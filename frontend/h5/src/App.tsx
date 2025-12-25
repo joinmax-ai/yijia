@@ -17,6 +17,7 @@ import Search from './pages/Search';
 import FavoriteList from './pages/FavoriteList';
 import Coupon from './pages/Coupon';
 import MessageNotice from './pages/MessageNotice';
+import Chat from './pages/Chat';
 import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
@@ -56,6 +57,7 @@ function App() {
           <Route path="/favorite" element={<FavoriteList />} />
           <Route path="/coupon" element={<Coupon />} />
           <Route path="/message" element={<MessageNotice />} />
+          <Route path="/chat" element={<Chat />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
