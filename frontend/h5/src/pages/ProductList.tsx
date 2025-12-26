@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Grid, SearchBar, InfiniteScroll, DotLoading, ErrorBlock } from 'antd-mobile';
 import ProductCard from '../components/ProductCard';
-import { getProductsByCategory } from '../api/product';
+import { getProductsByCategory, getSimilarProducts } from '../api/product';
 
 interface Product {
   id: number;
@@ -15,7 +15,9 @@ interface Product {
 const ProductList = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const categoryCode = searchParams.get('category') || '';
+  const categoryCode = searchParams.get('category');
+  const type = searchParams.get('type');
+  const id = searchParams.get('id');
   
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,14 +26,22 @@ const ProductList = () => {
 
   const fetchProducts = async (pageNum: number) => {
     try {
-      const res = await getProductsByCategory(categoryCode, pageNum) as unknown as { records?: Product[]; total?: number };
-      if (res && res.records) {
+      let res;
+      if (type === 'similar' && id) {
+        res = await getSimilarProducts(id, 20) as unknown as Product[];
+      } else if (categoryCode) {
+        res = await getProductsByCategory(categoryCode, pageNum) as unknown as { records?: Product[]; total?: number };
+      }
+      
+      if (!res) return;
+      if (res && 'records' in res) {
+        const data = res as { records: Product[] };
         if (pageNum === 1) {
-          setProducts(res.records);
+          setProducts(data.records);
         } else {
-          setProducts(prev => [...prev, ...res.records!]);
+          setProducts(prev => [...prev, ...data.records]);
         }
-        setHasMore(res.records.length >= 20);
+        setHasMore(data.records.length >= 20);
       } else if (Array.isArray(res)) {
         if (pageNum === 1) {
           setProducts(res as Product[]);
@@ -56,7 +66,7 @@ const ProductList = () => {
     setLoading(true);
     fetchProducts(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categoryCode]);
+  }, [categoryCode, type, id]);
 
   const loadMore = async () => {
     const nextPage = page + 1;

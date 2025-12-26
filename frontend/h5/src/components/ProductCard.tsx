@@ -57,7 +57,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
           }}>
             ¥{Number(product.price || 0).toFixed(2)}
           </span>
-          <span style={{ 
+          <span 
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/product/list?type=similar&id=${product.id}`);
+            }}
+            style={{ 
             fontSize: 10, 
             color: '#999', 
             background: '#f5f5f5', 
