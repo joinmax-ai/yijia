@@ -129,15 +129,28 @@ public class ProductRecommendService {
      * @param limit 返回数量
      * @return 热门商品列表
      */
-    @SuppressWarnings("unchecked")
     public List<Product> getHotProducts(int limit) {
-        return cacheService.get(CACHE_HOT_PRODUCTS + ":" + limit, List.class, () -> {
-            LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Product::getStatus, 1);
-            wrapper.orderByDesc(Product::getUpdateTime);
-            wrapper.last("LIMIT " + limit);
-            return productDao.selectList(wrapper);
-        }, CACHE_TTL);
+        String cacheKey = CACHE_HOT_PRODUCTS + ":" + limit;
+        String cached = cacheService.get(cacheKey);
+
+        if (cached != null) {
+            // 使用 TypeReference 正确反序列化泛型列表
+            return com.alibaba.fastjson2.JSON.parseArray(cached, Product.class);
+        }
+
+        // 从数据库查询
+        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Product::getStatus, 1);
+        wrapper.orderByDesc(Product::getUpdateTime);
+        wrapper.last("LIMIT " + limit);
+        List<Product> products = productDao.selectList(wrapper);
+
+        // 存入缓存
+        if (products != null && !products.isEmpty()) {
+            cacheService.set(cacheKey, com.alibaba.fastjson2.JSON.toJSONString(products), CACHE_TTL);
+        }
+
+        return products;
     }
 
     /**

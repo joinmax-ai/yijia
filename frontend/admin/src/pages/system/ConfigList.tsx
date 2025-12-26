@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Modal, Form, Input, Radio, message, Space, Card } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { getConfigList, addConfig, updateConfig, deleteConfig } from '../../services/system';
 import type { SysConfig } from '../../services/system';
 
@@ -10,14 +10,13 @@ const ConfigList: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form] = Form.useForm();
+    const [searchForm] = Form.useForm();
+    const [searchParams, setSearchParams] = useState<{ keyword?: string }>({});
 
     const fetchConfigList = async () => {
         setLoading(true);
         try {
-            const res: any = await getConfigList();
-            // Assuming result is a list or page object with records.
-            // Based on API doc 6.1, response structure might need verifying.
-            // Usually it returns a list directly or inside 'result'.
+            const res: any = await getConfigList(searchParams);
             if (res.success) {
                 const result = res.result;
                 setData(Array.isArray(result) ? result : (result?.records || []));
@@ -32,7 +31,16 @@ const ConfigList: React.FC = () => {
 
     useEffect(() => {
         fetchConfigList();
-    }, []);
+    }, [searchParams]);
+
+    const handleSearch = () => {
+        setSearchParams(searchForm.getFieldsValue());
+    };
+
+    const handleReset = () => {
+        searchForm.resetFields();
+        setSearchParams({});
+    };
 
     const handleAdd = () => {
         setEditingId(null);
@@ -140,6 +148,18 @@ const ConfigList: React.FC = () => {
                 <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增</Button>
             </Space>
         }>
+            {/* 搜索表单 */}
+            <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+                <Form.Item name="keyword" style={{ marginBottom: 8 }}>
+                    <Input placeholder="参数名称/键名" allowClear style={{ width: 200 }} />
+                </Form.Item>
+                <Form.Item style={{ marginBottom: 8 }}>
+                    <Space>
+                        <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+                        <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+                    </Space>
+                </Form.Item>
+            </Form>
             <Table
                 columns={columns}
                 dataSource={data}

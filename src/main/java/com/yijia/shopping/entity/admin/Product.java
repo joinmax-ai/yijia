@@ -18,17 +18,18 @@ public class Product extends BaseEntity {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 商品编码（唯款) */
+    /** 商品编码（唯一) */
     private String sku;
 
     /** 商品名称 */
     private String name;
 
-    /** 品牌 */
-    private String brand;
-
     /** 品牌ID */
     private String brandId;
+
+    /** 品牌名称（非数据库字段，用于显示） */
+    @TableField(exist = false)
+    private String brandName;
 
     /** 型号 */
     private String model;
@@ -50,6 +51,10 @@ public class Product extends BaseEntity {
 
     /** 库存数量 */
     private Integer stock;
+
+    /** 销量（非数据库字段，从SKU表聚合） */
+    @TableField(exist = false)
+    private Integer sales;
 
     /** 计量单位 */
     private String unit;

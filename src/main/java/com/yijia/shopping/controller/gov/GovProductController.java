@@ -80,7 +80,7 @@ public class GovProductController {
         Map<String, Object> result = new HashMap<>();
         result.put("sku", product.getSku());
         result.put("name", product.getName());
-        result.put("brand", product.getBrand());
+        result.put("brand", product.getBrandId());
         result.put("categoryCode", product.getCategoryCode());
         result.put("price", product.getPrice());
         result.put("stock", product.getStock());

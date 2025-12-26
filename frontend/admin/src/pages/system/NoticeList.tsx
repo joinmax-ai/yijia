@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Modal, Form, Input, Select, message, Space, Tag, Typography } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, SoundOutlined, BellOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, SoundOutlined, BellOutlined, SearchOutlined } from '@ant-design/icons';
 import { getNoticeList, addNotice, updateNotice, deleteNotice } from '../../services/system';
 import type { SysNotice } from '../../services/system';
 import dayjs from 'dayjs';
@@ -15,11 +15,13 @@ const NoticeList: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form] = Form.useForm();
+    const [searchForm] = Form.useForm();
+    const [searchParams, setSearchParams] = useState<{ title?: string; noticeType?: number; status?: number }>({});
 
     const fetchList = async () => {
         setLoading(true);
         try {
-            const res: any = await getNoticeList();
+            const res: any = await getNoticeList(searchParams);
             if (res.success) {
                 const result = res.result || {};
                 setData(result.records || []);
@@ -33,7 +35,16 @@ const NoticeList: React.FC = () => {
 
     useEffect(() => {
         fetchList();
-    }, []);
+    }, [searchParams]);
+
+    const handleSearch = () => {
+        setSearchParams(searchForm.getFieldsValue());
+    };
+
+    const handleReset = () => {
+        searchForm.resetFields();
+        setSearchParams({});
+    };
 
     const handleAdd = () => {
         setEditingId(null);
@@ -155,6 +166,31 @@ const NoticeList: React.FC = () => {
                         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增公告</Button>
                     </Space>
                 </div>
+
+                {/* 搜索表单 */}
+                <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+                    <Form.Item name="title" style={{ marginBottom: 8 }}>
+                        <Input placeholder="公告标题" allowClear style={{ width: 180 }} />
+                    </Form.Item>
+                    <Form.Item name="noticeType" style={{ marginBottom: 8 }}>
+                        <Select placeholder="类型" allowClear style={{ width: 100 }}>
+                            <Select.Option value={1}>通知</Select.Option>
+                            <Select.Option value={2}>公告</Select.Option>
+                        </Select>
+                    </Form.Item>
+                    <Form.Item name="status" style={{ marginBottom: 8 }}>
+                        <Select placeholder="状态" allowClear style={{ width: 100 }}>
+                            <Select.Option value={1}>正常</Select.Option>
+                            <Select.Option value={0}>关闭</Select.Option>
+                        </Select>
+                    </Form.Item>
+                    <Form.Item style={{ marginBottom: 8 }}>
+                        <Space>
+                            <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+                            <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+                        </Space>
+                    </Form.Item>
+                </Form>
 
                 <Table
                     columns={columns}

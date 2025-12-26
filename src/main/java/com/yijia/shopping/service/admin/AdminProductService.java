@@ -5,10 +5,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yijia.shopping.common.service.StockService;
-import com.yijia.shopping.dao.h5.ProductDao;
-import com.yijia.shopping.entity.admin.Product;
-import com.yijia.shopping.entity.h5.dto.ProductDTO;
 import com.yijia.shopping.common.service.FileStorageService;
+import com.yijia.shopping.dao.h5.ProductDao;
+import com.yijia.shopping.dao.h5.BrandDao;
+import com.yijia.shopping.dao.h5.CategoryDao;
+import com.yijia.shopping.dao.h5.ProductSkuDao;
+import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.admin.Brand;
+import com.yijia.shopping.entity.admin.Category;
+import com.yijia.shopping.entity.admin.ProductSku;
+import com.yijia.shopping.entity.h5.dto.ProductDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,9 +34,12 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
 
     private final StockService stockService;
     private final FileStorageService fileStorageService;
+    private final BrandDao brandDao;
+    private final CategoryDao categoryDao;
+    private final ProductSkuDao productSkuDao;
 
     /**
-     * 分页查询商品
+     * 分页查询商品（带关联数据）
      */
     public Page<Product> queryProducts(ProductDTO.QueryRequest query) {
         Page<Product> page = new Page<>(query.getPageNo(), query.getPageSize());
@@ -50,7 +59,45 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         }
 
         wrapper.orderByDesc(Product::getUpdateTime);
-        return page(page, wrapper);
+        Page<Product> result = page(page, wrapper);
+
+        // 补充品牌名称和分类名称
+        for (Product product : result.getRecords()) {
+            // 补充品牌名称
+            if (StringUtils.hasText(product.getBrandId())) {
+                try {
+                    Long brandIdNum = Long.parseLong(product.getBrandId());
+                    Brand brand = brandDao.selectById(brandIdNum);
+                    if (brand != null) {
+                        product.setBrandName(brand.getName());
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            // 补充分类名称（如果categoryName为空）
+            if (!StringUtils.hasText(product.getCategoryName()) && StringUtils.hasText(product.getCategoryCode())) {
+                Category category = categoryDao.selectOne(
+                        new LambdaQueryWrapper<Category>()
+                                .eq(Category::getCode, product.getCategoryCode()));
+                if (category != null) {
+                    product.setCategoryName(category.getName());
+                }
+            }
+
+            // 聚合SKU销量
+            LambdaQueryWrapper<ProductSku> skuWrapper = new LambdaQueryWrapper<ProductSku>()
+                    .eq(ProductSku::getProductId, product.getId());
+            List<ProductSku> skuList = productSkuDao.selectList(skuWrapper);
+            int totalSales = 0;
+            for (ProductSku sku : skuList) {
+                if (sku.getSales() != null) {
+                    totalSales += sku.getSales();
+                }
+            }
+            product.setSales(totalSales);
+        }
+
+        return result;
     }
 
     /**
@@ -80,6 +127,11 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
      */
     @Transactional
     public Object[] createProduct(ProductDTO.SaveRequest request) {
+        // 如果没有传入SKU，自动生成
+        if (!StringUtils.hasText(request.getSku())) {
+            request.setSku(generateSku());
+        }
+
         // 检查SKU是否已存在
         if (getProductBySku(request.getSku()) != null) {
             return new Object[] { "SKU已存在", null };
@@ -96,6 +148,13 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         }
 
         return new Object[] { null, product };
+    }
+
+    /**
+     * 自动生成商品SKU
+     */
+    private String generateSku() {
+        return "SKU" + System.currentTimeMillis() + (int) (Math.random() * 1000);
     }
 
     /**
@@ -244,7 +303,6 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         Product product = new Product();
         product.setSku(request.getSku());
         product.setName(request.getName());
-        product.setBrand(request.getBrand());
         product.setBrandId(request.getBrandId());
         product.setModel(request.getModel());
         product.setCategoryCode(request.getCategoryCode());

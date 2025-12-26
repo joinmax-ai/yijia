@@ -11,6 +11,11 @@ export default defineConfig({
         target: "http://localhost:8080",
         changeOrigin: true,
       },
+      "/api/admin": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''), // /api/admin/* -> /admin/*
+      },
       "/api": {
         target: "http://localhost:8080",
         changeOrigin: true,

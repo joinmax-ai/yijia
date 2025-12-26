@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { CCard, CCardBody, CCardHeader, CRow, CCol, CButton, CFormInput, CBadge, CListGroup, CListGroupItem } from '@coreui/react';
+import { Card, Row, Col, Button, Input, Badge, List, Avatar, Tag, Empty, message as antMessage } from 'antd';
+import { UserOutlined, SendOutlined } from '@ant-design/icons';
 import request from '../utils/request';
 
 interface ChatSession {
@@ -19,7 +20,13 @@ interface ChatSession {
 interface ChatMessage {
   id: string;
   sessionId: string;
-  senderType: number;
+  senderType: number; // 2: Staff/Admin, 3: Member/User? Based on original code: msg.senderType === 2 ? '客' : '用' (2=CustomerService?, 3=User?) -> wait, original code: msg.senderType === 2 ? '#3b82f6' : '#ff5000' (Blue vs Orange).
+  // Original logic:
+  // if (msg.senderType === 3) -> render simple gray span centered (System message?)
+  // else -> render bubble.
+  // Bubble logic: senderType === 2 ? 'row-reverse' (Right side) : 'row' (Left side).
+  // So 2 is Me (Staff), others are Member.
+  
   senderId: number;
   senderName: string;
   senderAvatar: string;
@@ -46,11 +53,11 @@ const ChatManagement = () => {
         request.get('/admin/chat/my')
       ]);
       
-      if (waitingRes.data.success) {
-        setWaitingSessions(waitingRes.data.result || []);
+      if (waitingRes.success) {
+        setWaitingSessions(waitingRes.result || []);
       }
-      if (myRes.data.success) {
-        setMySessions(myRes.data.result || []);
+      if (myRes.success) {
+        setMySessions(myRes.result || []);
       }
     } catch (e) {
       console.error('加载会话列表失败', e);
@@ -77,11 +84,12 @@ const ChatManagement = () => {
   const loadMessages = async (sessionId: string) => {
     try {
       const res = await request.get(`/admin/chat/messages?sessionId=${sessionId}&limit=100`);
-      if (res.data.success) {
-        setMessages(res.data.result || []);
+      if (res.success) {
+        setMessages(res.result || []);
       }
     } catch (e) {
       console.error('加载消息失败', e);
+      antMessage.error('加载消息失败');
     }
   };
 
@@ -92,7 +100,9 @@ const ChatManagement = () => {
     }
 
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-    const wsUrl = `ws://${window.location.hostname}:8080/ws/chat/${sessionId}?userType=2&userId=${userInfo.id || 0}&userName=${encodeURIComponent(userInfo.nickname || '客服')}&userAvatar=`;
+    // Using native WebSocket
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.hostname}:8080/ws/chat/${sessionId}?userType=2&userId=${userInfo.id || 0}&userName=${encodeURIComponent(userInfo.nickname || '客服')}&userAvatar=`;
     
     const ws = new WebSocket(wsUrl);
     
@@ -101,9 +111,13 @@ const ChatManagement = () => {
     };
     
     ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if (data.type === 'message' && data.data) {
-        setMessages(prev => [...prev, data.data]);
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'message' && data.data) {
+          setMessages(prev => [...prev, data.data]);
+        }
+      } catch (e) {
+        console.error('WebSocket message parse error', e);
       }
     };
     
@@ -123,6 +137,10 @@ const ChatManagement = () => {
     // 标记已读
     try {
       await request.post('/admin/chat/read', { sessionId: session.sessionId });
+      // Update local state to clear unread count for this session
+       setMySessions(prev => prev.map(s => 
+        s.sessionId === session.sessionId ? { ...s, unreadCount: 0 } : s
+      ));
     } catch (e) {
       console.error('标记已读失败', e);
     }
@@ -132,10 +150,24 @@ const ChatManagement = () => {
   const assignSession = async (session: ChatSession) => {
     try {
       await request.post('/admin/chat/assign', { sessionId: session.sessionId });
+      antMessage.success('接入成功');
       await loadSessions();
-      selectSession(session);
+      // Auto select the session? Try to find it in mySessions after reload
+      // But simpler to just wait for user to click, or manual select.
+      // Let's manually trigger select strictly speaking depends on backend moving it to 'my' list.
+      // We'll re-fetch sessions and if we find it, select it.
+      const myRes = await request.get('/admin/chat/my');
+      if (myRes.success) {
+          const newMySessions = myRes.result || [];
+          setMySessions(newMySessions);
+          const movedSession = newMySessions.find((s: ChatSession) => s.sessionId === session.sessionId);
+          if (movedSession) {
+             selectSession(movedSession);
+          }
+      }
     } catch (e) {
       console.error('接入会话失败', e);
+      antMessage.error('接入会话失败');
     }
   };
 
@@ -162,6 +194,7 @@ const ChatManagement = () => {
         await loadMessages(currentSession.sessionId);
       } catch (e) {
         console.error('发送失败', e);
+        antMessage.error('发送失败');
       }
     }
   };
@@ -172,6 +205,7 @@ const ChatManagement = () => {
     
     try {
       await request.post('/admin/chat/close', { sessionId: currentSession.sessionId });
+      antMessage.success('会话已结束');
       setCurrentSession(null);
       setMessages([]);
       if (wsRef.current) {
@@ -180,6 +214,7 @@ const ChatManagement = () => {
       await loadSessions();
     } catch (e) {
       console.error('结束会话失败', e);
+      antMessage.error('结束会话失败');
     }
   };
 
@@ -190,155 +225,188 @@ const ChatManagement = () => {
   };
 
   return (
-    <CRow>
+    <Row gutter={16} style={{ height: 'calc(100vh - 120px)' }}>
       {/* 会话列表 */}
-      <CCol md={4}>
-        <CCard className="mb-3">
-          <CCardHeader>
-            <strong>等待接入</strong>
-            <CBadge color="danger" className="ms-2">{waitingSessions.length}</CBadge>
-          </CCardHeader>
-          <CCardBody style={{ maxHeight: '250px', overflow: 'auto' }}>
-            <CListGroup>
-              {waitingSessions.map(session => (
-                <CListGroupItem 
-                  key={session.sessionId}
-                  className="d-flex justify-content-between align-items-center"
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div>
-                    <div>{session.memberNickname || '用户' + session.memberId}</div>
-                    <small className="text-muted">{session.lastMessage}</small>
-                  </div>
-                  <CButton size="sm" color="primary" onClick={() => assignSession(session)}>
-                    接入
-                  </CButton>
-                </CListGroupItem>
-              ))}
-              {waitingSessions.length === 0 && (
-                <div className="text-center text-muted py-3">暂无等待会话</div>
-              )}
-            </CListGroup>
-          </CCardBody>
-        </CCard>
-
-        <CCard>
-          <CCardHeader>
-            <strong>我的会话</strong>
-            <CBadge color="success" className="ms-2">{mySessions.length}</CBadge>
-          </CCardHeader>
-          <CCardBody style={{ maxHeight: '300px', overflow: 'auto' }}>
-            <CListGroup>
-              {mySessions.map(session => (
-                <CListGroupItem 
-                  key={session.sessionId}
-                  active={currentSession?.sessionId === session.sessionId}
-                  onClick={() => selectSession(session)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="d-flex justify-content-between">
-                    <span>{session.memberNickname || '用户' + session.memberId}</span>
-                    {session.unreadCount > 0 && (
-                      <CBadge color="danger">{session.unreadCount}</CBadge>
-                    )}
-                  </div>
-                  <small className="text-muted">{session.lastMessage}</small>
-                </CListGroupItem>
-              ))}
-              {mySessions.length === 0 && (
-                <div className="text-center text-muted py-3">暂无会话</div>
-              )}
-            </CListGroup>
-          </CCardBody>
-        </CCard>
-      </CCol>
-
-      {/* 聊天窗口 */}
-      <CCol md={8}>
-        <CCard style={{ height: '600px', display: 'flex', flexDirection: 'column' }}>
-          <CCardHeader className="d-flex justify-content-between align-items-center">
-            <div>
-              <strong>
-                {currentSession ? (currentSession.memberNickname || '用户' + currentSession.memberId) : '选择会话'}
-              </strong>
-              {connected && <CBadge color="success" className="ms-2">在线</CBadge>}
-            </div>
-            {currentSession && (
-              <CButton size="sm" color="danger" onClick={closeCurrentSession}>
-                结束会话
-              </CButton>
+      <Col span={8} style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <Card 
+          title={
+            <span>
+              等待接入 <Tag color="error">{waitingSessions.length}</Tag>
+            </span>
+          }
+          className="shadow-sm"
+          bodyStyle={{ padding: 0, maxHeight: '300px', overflowY: 'auto' }}
+        >
+          <List
+            dataSource={waitingSessions}
+            renderItem={session => (
+              <List.Item 
+                actions={[<Button type="primary" size="small" onClick={() => assignSession(session)}>接入</Button>]}
+                style={{ padding: '12px 16px', cursor: 'pointer' }}
+              >
+                <List.Item.Meta
+                  avatar={<Avatar icon={<UserOutlined />} src={session.memberAvatar} />}
+                  title={session.memberNickname || `用户${session.memberId}`}
+                  description={<div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{session.lastMessage}</div>}
+                />
+              </List.Item>
             )}
-          </CCardHeader>
-          <CCardBody style={{ flex: 1, overflow: 'auto', background: '#f5f5f5' }}>
-            {messages.map((msg, index) => (
-              <div 
-                key={msg.id || index}
-                style={{
-                  display: 'flex',
-                  flexDirection: msg.senderType === 2 ? 'row-reverse' : 'row',
-                  marginBottom: '12px',
-                  justifyContent: msg.senderType === 3 ? 'center' : 'flex-start'
+            locale={{ emptyText: '暂无等待会话' }}
+          />
+        </Card>
+
+        <Card 
+          title={
+            <span>
+              我的会话 <Tag color="success">{mySessions.length}</Tag>
+            </span>
+          }
+          className="shadow-sm"
+          style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+          bodyStyle={{ padding: 0, flex: 1, overflowY: 'auto' }}
+          headStyle={{ minHeight: '56px' }}
+        >
+           <List
+            dataSource={mySessions}
+            renderItem={session => (
+              <List.Item 
+                onClick={() => selectSession(session)}
+                className={currentSession?.sessionId === session.sessionId ? 'ant-list-item-active' : ''}
+                style={{ 
+                  padding: '12px 16px', 
+                  cursor: 'pointer',
+                  backgroundColor: currentSession?.sessionId === session.sessionId ? '#e6f7ff' : 'transparent',
+                  transition: 'background-color 0.3s'
                 }}
               >
-                {msg.senderType === 3 ? (
-                  <span style={{ 
-                    background: 'rgba(0,0,0,0.1)', 
-                    padding: '4px 12px', 
-                    borderRadius: '12px',
-                    fontSize: '12px',
-                    color: '#666'
-                  }}>
-                    {msg.content}
-                  </span>
-                ) : (
-                  <>
-                    <div style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '50%',
-                      background: msg.senderType === 2 ? '#3b82f6' : '#ff5000',
-                      color: '#fff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px'
-                    }}>
-                      {msg.senderType === 2 ? '客' : '用'}
+                <List.Item.Meta
+                  avatar={
+                    <Badge count={session.unreadCount} size="small">
+                      <Avatar icon={<UserOutlined />} src={session.memberAvatar} />
+                    </Badge>
+                  }
+                  title={
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{session.memberNickname || `用户${session.memberId}`}</span>
+                      <span style={{ fontSize: '12px', color: '#999' }}>{formatTime(session.lastMessageTime)}</span>
                     </div>
-                    <div style={{ 
-                      maxWidth: '60%', 
-                      margin: '0 10px',
-                      background: msg.senderType === 2 ? '#3b82f6' : '#fff',
-                      color: msg.senderType === 2 ? '#fff' : '#333',
-                      padding: '8px 12px',
-                      borderRadius: '8px'
-                    }}>
-                      <div>{msg.content}</div>
-                      <div style={{ fontSize: '11px', color: msg.senderType === 2 ? 'rgba(255,255,255,0.7)' : '#999', marginTop: '4px' }}>
-                        {formatTime(msg.createTime)}
-                      </div>
+                  }
+                  description={
+                    <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>
+                      {session.lastMessage}
                     </div>
-                  </>
-                )}
+                  }
+                />
+              </List.Item>
+            )}
+            locale={{ emptyText: '暂无会话' }}
+          />
+        </Card>
+      </Col>
+
+      {/* 聊天窗口 */}
+      <Col span={16} style={{ height: '100%' }}>
+        <Card 
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <span style={{ marginRight: '8px' }}>
+                  {currentSession ? (currentSession.memberNickname || `用户${currentSession.memberId}`) : '选择会话'}
+                </span>
+                {connected && <Tag color="success">在线</Tag>}
               </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </CCardBody>
-          <div style={{ padding: '12px', borderTop: '1px solid #eee', display: 'flex', gap: '10px' }}>
-            <CFormInput
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder={currentSession ? '输入消息...' : '请先选择会话'}
-              disabled={!currentSession}
-            />
-            <CButton color="primary" onClick={sendMessage} disabled={!currentSession || !inputText.trim()}>
-              发送
-            </CButton>
+              {currentSession && <Button danger size="small" onClick={closeCurrentSession}>结束会话</Button>}
+            </div>
+          }
+          style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+          bodyStyle={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 0, overflow: 'hidden' }}
+        >
+          {/* 消息列表区域 */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: '20px', background: '#f5f5f5' }}>
+             {!currentSession ? (
+               <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                 <Empty description="请选择左侧会话开始聊天" />
+               </div>
+             ) : (
+                messages.map((msg, index) => (
+                  <div 
+                    key={msg.id || index}
+                    style={{
+                      display: 'flex',
+                      flexDirection: msg.senderType === 2 ? 'row-reverse' : 'row',
+                      marginBottom: '16px',
+                      justifyContent: msg.senderType === 3 ? 'center' : (msg.senderType === 2 ? 'flex-start' : 'flex-start'), 
+                      // Note: original had 3=center, 2=reverse(right), else(left).
+                      // My rewrite: 2 is Staff(Me) -> right. 3 is System -> center. Else -> left.
+                    }}
+                  >
+                    {msg.senderType === 3 ? (
+                      <span style={{ 
+                        background: 'rgba(0,0,0,0.1)', 
+                        padding: '4px 12px', 
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                        color: '#666'
+                      }}>
+                        {msg.content}
+                      </span>
+                    ) : (
+                      <>
+                        <Avatar 
+                          style={{ margin: msg.senderType === 2 ? '0 0 0 10px' : '0 10px 0 0', backgroundColor: msg.senderType === 2 ? '#1890ff' : '#87d068' }}
+                          icon={<UserOutlined />}
+                          src={msg.senderAvatar}
+                        >
+                           {msg.senderType === 2 ? '客' : '用'}
+                        </Avatar>
+                        
+                        <div style={{ maxWidth: '70%', display: 'flex', flexDirection: 'column', alignItems: msg.senderType === 2 ? 'flex-end' : 'flex-start' }}>
+                          <div style={{ 
+                            background: msg.senderType === 2 ? '#1890ff' : '#fff',
+                            color: msg.senderType === 2 ? '#fff' : '#333',
+                            padding: '10px 14px',
+                            borderRadius: '8px',
+                            boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+                            wordBreak: 'break-word',
+                            textAlign: 'left'
+                          }}>
+                            {msg.content}
+                          </div>
+                          <span style={{ fontSize: '12px', color: '#999', marginTop: '4px' }}>
+                            {formatTime(msg.createTime)}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))
+             )}
+             <div ref={messagesEndRef} />
           </div>
-        </CCard>
-      </CCol>
-    </CRow>
+
+          {/* 输入框区域 */}
+          <div style={{ padding: '16px', borderTop: '1px solid #f0f0f0', background: '#fff' }}>
+             <Row gutter={16}>
+               <Col flex="auto">
+                  <Input 
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    onPressEnter={sendMessage}
+                    placeholder={currentSession ? "请输入消息..." : "请先选择会话"}
+                    disabled={!currentSession}
+                    size="large"
+                  />
+               </Col>
+               <Col flex="80px">
+                 <Button type="primary" size="large" icon={<SendOutlined />} onClick={sendMessage} disabled={!currentSession || !inputText.trim()} block>
+                   发送
+                 </Button>
+               </Col>
+             </Row>
+          </div>
+        </Card>
+      </Col>
+    </Row>
   );
 };
 

@@ -133,7 +133,7 @@ const SiteSettings: React.FC = () => {
                                 label="网站名称"
                                 rules={[{ required: true, message: '请输入网站名称' }]}
                             >
-                                <Input placeholder="例如：易佳商城" />
+                                <Input placeholder="例如：商城" />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -162,7 +162,7 @@ const SiteSettings: React.FC = () => {
                             />
                             <Upload
                                 name="file"
-                                action="/api/admin/common/upload"
+                                action="/admin/common/upload"
                                 showUploadList={false}
                                 onChange={handleLogoChange}
                                 headers={{
@@ -187,7 +187,7 @@ const SiteSettings: React.FC = () => {
                         name="copyright"
                         label="版权信息"
                     >
-                        <Input placeholder="例如：Copyright © 2024 易佳商城 All Rights Reserved." />
+                        <Input placeholder="例如：Copyright © 2024 商城 All Rights Reserved." />
                     </Form.Item>
 
                     <Form.Item

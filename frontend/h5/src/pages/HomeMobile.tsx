@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Swiper, Grid, Image, SearchBar } from 'antd-mobile';
 import { getHomeIndex } from '../api/home';
 import ProductCard from '../components/ProductCard';
+import { fixImageUrl } from '../utils/url';
 // import './HomeMobile.css'; // Removed missing file
 
 const HomeMobile = () => {
@@ -75,12 +76,12 @@ const HomeMobile = () => {
              </Swiper>
           )}
 
-          {/* Categories */}
+          {/* Categories - 限制显示前10个 */}
           {categories && categories.length > 0 && (
               <div style={{ marginTop: 24 }}>
                 <Grid columns={5} gap={16}>
-                    {categories.map((item: any) => (
-                        <Grid.Item key={item.code} onClick={() => console.log('click category', item)}>
+                    {categories.slice(0, 10).map((item: any) => (
+                        <Grid.Item key={item.code} onClick={() => window.location.href = `/category?code=${item.code}`}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                 <div style={{ 
                                     width: 48, 
@@ -93,7 +94,7 @@ const HomeMobile = () => {
                                     boxShadow: '0 4px 10px rgba(0,0,0,0.05)',
                                     marginBottom: 8
                                 }}>
-                                    {item.icon ? <Image src={item.icon} width={28} height={28} /> : 
+                                    {item.icon ? <Image src={fixImageUrl(item.icon)} width={28} height={28} /> : 
                                      <span style={{ fontSize: 10, color: '#ccc' }}>Icon</span>}
                                 </div>
                                 <div style={{ fontSize: 12, color: 'var(--text-color)', fontWeight: 500 }}>{item.name}</div>

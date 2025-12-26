@@ -102,6 +102,7 @@ public class AdminCategoryController {
         category.setCode(request.getCode());
         category.setName(request.getName());
         category.setParentCode(request.getParentCode());
+        category.setIcon(request.getIcon());
         category.setCreateTime(LocalDateTime.now());
         category.setUpdateTime(LocalDateTime.now());
         categoryDao.insert(category);
@@ -121,6 +122,7 @@ public class AdminCategoryController {
 
         category.setName(request.getName());
         category.setParentCode(request.getParentCode());
+        category.setIcon(request.getIcon());
         category.setUpdateTime(LocalDateTime.now());
         categoryDao.updateById(category);
 
@@ -148,11 +150,11 @@ public class AdminCategoryController {
      */
     private List<CategoryTreeNode> buildTree(List<Category> all) {
         Map<String, List<Category>> childMap = all.stream()
-                .filter(c -> c.getParentCode() != null)
+                .filter(c -> StringUtils.hasText(c.getParentCode()))
                 .collect(Collectors.groupingBy(Category::getParentCode));
 
         return all.stream()
-                .filter(c -> c.getParentCode() == null)
+                .filter(c -> !StringUtils.hasText(c.getParentCode()))
                 .map(c -> buildNode(c, childMap))
                 .collect(Collectors.toList());
     }
@@ -162,6 +164,7 @@ public class AdminCategoryController {
         node.setCode(category.getCode());
         node.setName(category.getName());
         node.setParentCode(category.getParentCode());
+        node.setIcon(category.getIcon());
 
         List<Category> children = childMap.get(category.getCode());
         if (children != null) {
@@ -178,6 +181,7 @@ public class AdminCategoryController {
         private String code;
         private String name;
         private String parentCode;
+        private String icon;
     }
 
     @Data
@@ -185,6 +189,7 @@ public class AdminCategoryController {
         private String code;
         private String name;
         private String parentCode;
+        private String icon;
         private List<CategoryTreeNode> children;
     }
 }

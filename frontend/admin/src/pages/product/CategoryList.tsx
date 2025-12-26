@@ -4,11 +4,13 @@ import { PlusOutlined, EditOutlined, DeleteOutlined, FolderOutlined, ReloadOutli
 import type { DataNode } from 'antd/es/tree';
 import { categoryApi } from '../../services/api';
 import { motion } from 'framer-motion';
+import ImageUpload from '../../components/ImageUpload';
 
 interface CategoryTreeNode {
   code: string;
   name: string;
   parentCode: string | null;
+  icon?: string;
   children?: CategoryTreeNode[];
 }
 
@@ -68,6 +70,7 @@ const CategoryList = () => {
       code: node.code,
       name: node.name,
       parentCode: node.parentCode || '',
+      icon: node.icon || '',
     });
     setModalVisible(true);
   };
@@ -99,6 +102,7 @@ const CategoryList = () => {
       if (res.success) {
         message.success(editingCode ? '修改成功' : '添加成功');
         setModalVisible(false);
+        setSelectedCategory(null); // 清空选中，刷新后重新选择
         fetchData();
       } else {
         message.error(res.desc || (editingCode ? '修改失败' : '添加失败'));
@@ -152,6 +156,11 @@ const CategoryList = () => {
                   <p><strong>分类编码：</strong>{selectedCategory.code}</p>
                   <p><strong>分类名称：</strong>{selectedCategory.name}</p>
                   <p><strong>父级编码：</strong>{selectedCategory.parentCode || '无 (顶级分类)'}</p>
+                  <p><strong>分类图标：</strong>
+                    {selectedCategory.icon ? 
+                      <img src={selectedCategory.icon} alt="icon" style={{ width: 48, height: 48, objectFit: 'contain', marginLeft: 8, verticalAlign: 'middle' }} /> 
+                      : <span style={{ color: '#999' }}>未设置</span>}
+                  </p>
                 </div>
                 <Space>
                   <Button type="primary" icon={<PlusOutlined />} onClick={() => handleAdd(selectedCategory.code)}>
@@ -203,6 +212,9 @@ const CategoryList = () => {
           </Form.Item>
           <Form.Item name="parentCode" label="父级编码">
             <Input placeholder="请输入父级编码（顶级分类留空）" />
+          </Form.Item>
+          <Form.Item name="icon" label="分类图标">
+            <ImageUpload />
           </Form.Item>
         </Form>
       </Modal>

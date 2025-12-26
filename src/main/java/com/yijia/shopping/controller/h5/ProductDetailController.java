@@ -2,6 +2,7 @@ package com.yijia.shopping.controller.h5;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.entity.admin.Product;
 import com.yijia.shopping.entity.mongo.ProductDetailDoc;
 import com.yijia.shopping.entity.mongo.ProductReviewDoc;
@@ -31,6 +32,7 @@ public class ProductDetailController {
     private final ProductDetailService productDetailService;
     private final UserBehaviorService behaviorService;
     private final ProductRecommendService recommendService;
+    private final ProductDao productDao;
 
     @GetMapping("/detail/{productId}")
     @Operation(summary = "商品详情(MongoDB)")

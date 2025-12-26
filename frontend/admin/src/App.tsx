@@ -31,6 +31,7 @@ import Profile from './pages/Profile';
 import OnlineUser from './pages/monitor/OnlineUser';
 import AccessLogList from './pages/monitor/AccessLogList';
 import ChatManagement from './pages/ChatManagement';
+import CacheManagement from './pages/system/CacheManagement';
 
 
 // Simple wrapper to check authentication on every render
@@ -112,9 +113,11 @@ function App() {
            {/* 系统监控 */}
            <Route path="monitor/online" element={<OnlineUser />} />
            <Route path="monitor/log" element={<AccessLogList />} />
+           <Route path="monitor/cache" element={<CacheManagement />} />
            
            {/* 客服管理 */}
            <Route path="chat" element={<ChatManagement />} />
+           <Route path="chat/list" element={<ChatManagement />} />
         </Route>
       </Routes>
     </Router>

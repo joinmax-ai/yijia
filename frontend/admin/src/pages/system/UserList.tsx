@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Modal, Form, Input, Select, message, Space, Card, Tag, Checkbox, Upload, Avatar, Row, Col } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, UserOutlined, LoadingOutlined, LockOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, UserOutlined, LoadingOutlined, LockOutlined, SearchOutlined } from '@ant-design/icons';
 import { getUserList, addUser, updateUser, deleteUser, getAllRoles, getUserRoleIds, assignRoles } from '../../services/system';
 import type { SysUser, SysRole } from '../../services/system';
 import { motion } from 'framer-motion';
@@ -15,9 +15,11 @@ const UserList: React.FC = () => {
     const [modalLoading, setModalLoading] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form] = Form.useForm();
+    const [searchForm] = Form.useForm();
     const [loadingUpload, setLoadingUpload] = useState(false);
     const [avatarUrl, setAvatarUrl] = useState<string>('');
     const token = localStorage.getItem('token');
+    const [searchParams, setSearchParams] = useState<{ keyword?: string; status?: number }>({});
 
     // Role assignment state
     const [roleModalVisible, setRoleModalVisible] = useState(false);
@@ -29,7 +31,7 @@ const UserList: React.FC = () => {
     const fetchUserList = async (current = 1, pageSize = 10) => {
         setLoading(true);
         try {
-            const res = await getUserList({ pageNo: current, pageSize });
+            const res = await getUserList({ pageNo: current, pageSize, ...searchParams });
             if (res.success) {
                 const result = res.result || {};
                 setData(result.records || []);
@@ -41,6 +43,17 @@ const UserList: React.FC = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleSearch = () => {
+        setSearchParams(searchForm.getFieldsValue());
+        fetchUserList(1, pagination.pageSize);
+    };
+
+    const handleReset = () => {
+        searchForm.resetFields();
+        setSearchParams({});
+        fetchUserList(1, pagination.pageSize);
     };
 
     useEffect(() => {
@@ -275,6 +288,24 @@ const UserList: React.FC = () => {
                     </Space>
                 }
             >
+                {/* 搜索表单 */}
+                <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+                    <Form.Item name="keyword" style={{ marginBottom: 8 }}>
+                        <Input placeholder="用户名/手机号/昵称" allowClear style={{ width: 180 }} />
+                    </Form.Item>
+                    <Form.Item name="status" style={{ marginBottom: 8 }}>
+                        <Select placeholder="状态" allowClear style={{ width: 100 }}>
+                            <Select.Option value={1}>正常</Select.Option>
+                            <Select.Option value={0}>禁用</Select.Option>
+                        </Select>
+                    </Form.Item>
+                    <Form.Item style={{ marginBottom: 8 }}>
+                        <Space>
+                            <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+                            <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+                        </Space>
+                    </Form.Item>
+                </Form>
                 <Table
                     columns={columns}
                     dataSource={data}

@@ -28,6 +28,9 @@ public class Category extends BaseEntity {
     /** 层级 */
     private Integer level;
 
-    /** 是否有子*/
+    /** 是否有子 */
     private Boolean hasChild;
+
+    /** 分类图标URL */
+    private String icon;
 }

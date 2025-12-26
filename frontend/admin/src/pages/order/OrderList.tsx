@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Table, Button, Space, Modal, Form, Input, Select, message, Card, Tag, Descriptions, Drawer } from 'antd';
-import { EyeOutlined, SendOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { Table, Button, Space, Modal, Form, Input, Select, message, Card, Tag, Descriptions, Drawer, DatePicker } from 'antd';
+import { EyeOutlined, SendOutlined, CloseCircleOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { orderApi } from '../../services/api';
 
@@ -39,11 +39,17 @@ const OrderList = () => {
   const [shipVisible, setShipVisible] = useState(false);
   const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
+  const [searchParams, setSearchParams] = useState<{
+    orderId?: string;
+    phone?: string;
+    status?: number;
+  }>({});
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res: any = await orderApi.list({ pageNo: current, pageSize });
+      const res: any = await orderApi.list({ pageNo: current, pageSize, ...searchParams });
       if (res.success) {
         setData(res.result?.records || []);
         setTotal(res.result?.total || 0);
@@ -56,7 +62,18 @@ const OrderList = () => {
 
   useEffect(() => {
     fetchData();
-  }, [current, pageSize]);
+  }, [current, pageSize, searchParams]);
+
+  const handleSearch = () => {
+    setSearchParams(searchForm.getFieldsValue());
+    setCurrent(1);
+  };
+
+  const handleReset = () => {
+    searchForm.resetFields();
+    setSearchParams({});
+    setCurrent(1);
+  };
 
   const handleDetail = async (order: Order) => {
     const res: any = await orderApi.get(order.id);
@@ -129,7 +146,31 @@ const OrderList = () => {
 
   return (
     <Card title="订单管理">
-      <Table columns={columns} dataSource={data} rowKey="id" loading={loading}
+      {/* 搜索表单 */}
+      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+        <Form.Item name="orderId" style={{ marginBottom: 8 }}>
+          <Input placeholder="订单号" allowClear style={{ width: 180 }} />
+        </Form.Item>
+        <Form.Item name="phone" style={{ marginBottom: 8 }}>
+          <Input placeholder="手机号" allowClear style={{ width: 140 }} />
+        </Form.Item>
+        <Form.Item name="status" style={{ marginBottom: 8 }}>
+          <Select placeholder="订单状态" allowClear style={{ width: 120 }}>
+            <Select.Option value={0}>待支付</Select.Option>
+            <Select.Option value={1}>已支付</Select.Option>
+            <Select.Option value={2}>已发货</Select.Option>
+            <Select.Option value={3}>已完成</Select.Option>
+            <Select.Option value={-1}>已取消</Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item style={{ marginBottom: 8 }}>
+          <Space>
+            <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+            <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+          </Space>
+        </Form.Item>
+      </Form>
+      <Table columns={columns} dataSource={data} rowKey="id" loading={loading} scroll={{ x: 1000 }}
         pagination={{ current, pageSize, total, showSizeChanger: true, showTotal: (t) => `共 ${t} 条`,
           onChange: (page, size) => { setCurrent(page); setPageSize(size); },
         }}

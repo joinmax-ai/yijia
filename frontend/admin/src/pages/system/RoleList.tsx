@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Modal, Form, Input, Select, message, Space, Card, Tag, InputNumber, Tree } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, PartitionOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, PartitionOutlined, SearchOutlined } from '@ant-design/icons';
 import { getRoleList, addRole, updateRole, deleteRole, assignMenus, getMenuTree, getRoleMenuIds } from '../../services/system';
 import type { SysRole, SysMenu } from '../../services/system';
 
@@ -12,6 +12,8 @@ const RoleList: React.FC = () => {
     const [editingId, setEditingId] = useState<number | null>(null);
 
     const [form] = Form.useForm();
+    const [searchForm] = Form.useForm();
+    const [searchParams, setSearchParams] = useState<{ keyword?: string }>({});
 
     // Menu assignment state
     const [menuModalVisible, setMenuModalVisible] = useState(false);
@@ -25,7 +27,7 @@ const RoleList: React.FC = () => {
     const fetchList = async () => {
         setLoading(true);
         try {
-            const res = await getRoleList();
+            const res = await getRoleList(searchParams);
             if (res.success) {
                 const result = res.result || {};
                 setData(result.records || []);
@@ -35,6 +37,15 @@ const RoleList: React.FC = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleSearch = () => {
+        setSearchParams(searchForm.getFieldsValue());
+    };
+
+    const handleReset = () => {
+        searchForm.resetFields();
+        setSearchParams({});
     };
 
 
@@ -59,7 +70,7 @@ const RoleList: React.FC = () => {
 
     useEffect(() => {
         fetchList();
-    }, []);
+    }, [searchParams]);
 
     const handleAdd = () => {
         setEditingId(null);
@@ -231,6 +242,19 @@ const RoleList: React.FC = () => {
                 <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增角色</Button>
             </Space>
         }>
+
+            {/* 搜索表单 */}
+            <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+                <Form.Item name="keyword" style={{ marginBottom: 8 }}>
+                    <Input placeholder="角色名称/权限字符" allowClear style={{ width: 200 }} />
+                </Form.Item>
+                <Form.Item style={{ marginBottom: 8 }}>
+                    <Space>
+                        <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+                        <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+                    </Space>
+                </Form.Item>
+            </Form>
 
             <Table
                 columns={columns}

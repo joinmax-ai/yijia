@@ -1,12 +1,14 @@
 import { Image } from 'antd-mobile';
 import { useNavigate } from 'react-router-dom';
+import { fixImageUrl } from '../utils/url';
 
 interface Product {
   id: number | string;
   sku?: string;
   name: string;
   price: number;
-  image: string;
+  image?: string;
+  mainImage?: string;
 }
 
 interface ProductCardProps {
@@ -15,6 +17,8 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   const navigate = useNavigate();
+  // 兼容 image 和 mainImage 两种字段名，并修复URL
+  const imageUrl = fixImageUrl(product.image || product.mainImage);
 
   return (
     <div 
@@ -23,10 +27,11 @@ const ProductCard = ({ product }: ProductCardProps) => {
       style={{ overflow: 'hidden', padding: 0 }}
     >
       <Image 
-        src={product.image} 
+        src={imageUrl} 
         height={160} 
         fit='cover' 
         style={{ display: 'block' }}
+        fallback={<div style={{ height: 160, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ccc' }}>暂无图片</div>}
       />
       <div style={{ padding: 12 }}>
         <div style={{ 

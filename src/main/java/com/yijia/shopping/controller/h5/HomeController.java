@@ -70,11 +70,13 @@ public class HomeController {
         }, CACHE_EXPIRE);
         result.put("banners", banners);
 
-        // 分类导航(款级分 - 缓存10分钟
+        // 分类导航(顶级分类) - 缓存10分钟
         List<Category> categories = cacheService.get(CACHE_HOME_CATEGORIES, List.class, () -> {
             return categoryDao.selectList(
                     new LambdaQueryWrapper<Category>()
-                            .isNull(Category::getParentCode)
+                            .and(w -> w.isNull(Category::getParentCode)
+                                    .or()
+                                    .eq(Category::getParentCode, ""))
                             .orderByAsc(Category::getLevel));
         }, CACHE_EXPIRE);
         result.put("categories", categories);
@@ -152,6 +154,7 @@ public class HomeController {
     private List<Map<String, Object>> convertProducts(List<Product> products) {
         return products.stream().map(p -> {
             Map<String, Object> item = new HashMap<>();
+            item.put("id", p.getId());
             item.put("sku", p.getSku());
             item.put("name", p.getName());
             item.put("price", p.getPrice());

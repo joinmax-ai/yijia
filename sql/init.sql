@@ -203,6 +203,7 @@ CREATE TABLE IF NOT EXISTS `t_category` (
     `parent_code` VARCHAR(50) DEFAULT NULL COMMENT '父级代码',
     `level` INT DEFAULT 1 COMMENT '层级',
     `has_child` TINYINT(1) DEFAULT 0 COMMENT '是否有子级',
+    `icon` VARCHAR(500) DEFAULT NULL COMMENT '分类图标URL',
     `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
@@ -326,7 +327,6 @@ CREATE TABLE IF NOT EXISTS `t_product` (
     `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     `sku` VARCHAR(64) NOT NULL COMMENT '商品编码（唯一）',
     `name` VARCHAR(200) NOT NULL COMMENT '商品名称',
-    `brand` VARCHAR(100) DEFAULT NULL COMMENT '品牌',
     `brand_id` VARCHAR(50) DEFAULT NULL COMMENT '品牌ID',
     `model` VARCHAR(100) DEFAULT NULL COMMENT '型号',
     `category_code` VARCHAR(50) DEFAULT NULL COMMENT '电子卖场品目代码',
@@ -367,7 +367,9 @@ CREATE TABLE IF NOT EXISTS `t_product_sku` (
     `sales` INT DEFAULT 0 COMMENT '销量',
     `image` VARCHAR(500) DEFAULT NULL COMMENT 'SKU图片',
     `status` TINYINT DEFAULT 1 COMMENT '状态：0禁用 1启用',
+    `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
     `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
     KEY `idx_product_id` (`product_id`),
@@ -992,6 +994,10 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `menu_name`, `menu_type`, `path`, `co
 (52, 0, '财务管理', 'M', '/finance', NULL, NULL, 'money', 6, 1, 1),
 (53, 52, '财务流水', 'C', '/finance/record', 'finance/record/index', 'finance:record:list', 'list', 1, 1, 1),
 
+-- ========== 客服管理 ==========
+(60, 0, '客服管理', 'M', '/chat', NULL, NULL, 'wechat', 8, 1, 1),
+(61, 60, '会话管理', 'C', '/chat/list', 'ChatManagement', 'chat:list', 'message', 1, 1, 1),
+
 -- ========== 内容管理 ==========
 (54, 0, '内容管理', 'M', '/content', NULL, NULL, 'education', 7, 1, 1),
 (55, 54, '帮助中心', 'M', '/content/help', NULL, 'content:help:list', 'question', 1, 1, 1),
@@ -1009,7 +1015,9 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `menu_name`, `menu_type`, `path`, `co
 (102, 101, '踢出用户', 'F', NULL, NULL, 'monitor:online:kick', NULL, 1, 1, 1),
 (103, 100, '访问日志', 'C', '/monitor/log', 'monitor/log/index', 'monitor:log:list', 'file-text', 2, 1, 1),
 (104, 103, '删除日志', 'F', NULL, NULL, 'monitor:log:delete', NULL, 1, 1, 1),
-(105, 103, '清空日志', 'F', NULL, NULL, 'monitor:log:clear', NULL, 2, 1, 1);
+(105, 103, '清空日志', 'F', NULL, NULL, 'monitor:log:clear', NULL, 2, 1, 1),
+(106, 100, '缓存管理', 'C', '/monitor/cache', 'monitor/cache/index', 'monitor:cache:list', 'database', 3, 1, 1),
+(107, 106, '刷新缓存', 'F', NULL, NULL, 'monitor:cache:refresh', NULL, 1, 1, 1);
 
 -- 为超级管理员角色分配所有菜单权限
 DELETE FROM `sys_role_menu` WHERE `role_id` = 1;

@@ -203,18 +203,18 @@ body {
 
 .ant-table-tbody > tr > td {
   border-bottom: 1px solid var(--surface-border) !important;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   padding: 14px 16px;
   transition: all 0.2s;
+  background: var(--surface-bg) !important;
 }
 
 .ant-table-tbody > tr:hover > td {
-  background: var(--primary-light) !important;
-  color: var(--text-primary);
+  background: #f8fafc !important;
 }
 
 .ant-table-tbody > tr.ant-table-row-selected > td {
-  background: var(--primary-light) !important;
+  background: #eef2ff !important;
 }
 
 /* Empty State */

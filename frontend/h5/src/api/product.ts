@@ -32,3 +32,13 @@ export const getSimilarProducts = (productId: string | number, limit: number = 6
 export const getBrandProducts = (productId: string | number, limit: number = 6) => {
     return request.get(`/h5/product/recommend/brand/${productId}`, { params: { limit } });
 };
+
+// 按分类获取商品列表
+export const getProductsByCategory = (categoryCode: string, page: number = 1, pageSize: number = 20) => {
+    return request.get('/h5/product/list', { params: { categoryCode, pageNo: page, pageSize } });
+};
+
+// 搜索商品
+export const searchProducts = (keyword: string, page: number = 1, pageSize: number = 20) => {
+    return request.get('/h5/product/search', { params: { keyword, pageNo: page, pageSize } });
+};

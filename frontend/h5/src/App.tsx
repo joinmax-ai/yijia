@@ -7,6 +7,7 @@ import Category from './pages/Category';
 import Cart from './pages/Cart';
 import User from './pages/User';
 import ProductDetail from './pages/ProductDetail';
+import ProductList from './pages/ProductList';
 import AddressList from './pages/AddressList';
 import AddressEdit from './pages/AddressEdit';
 import OrderConfirm from './pages/OrderConfirm';
@@ -22,9 +23,26 @@ import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
     const userAgent = navigator.userAgent || navigator.vendor || (window as unknown as { opera: string }).opera;
-    const isMobileDevice = /android|iPad|iPhone|iPod/i.test(userAgent);
-    if (isMobileDevice) return true;
-    return window.innerWidth < 768;
+    
+    // 检测移动设备 User-Agent
+    const isMobileUA = /android|iPad|iPhone|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    
+    // iOS 13+ Safari 默认请求桌面版网站，User-Agent 会伪装成 Mac
+    // 需要通过其他方式检测：触摸事件、最大触摸点数、屏幕宽度
+    const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const isSmallScreen = window.innerWidth < 768;
+    
+    // MacOS 检测 (排除真正的 Mac 桌面)
+    const isMacDesktop = /Macintosh/i.test(userAgent) && !hasTouch;
+    
+    // 如果 UA 表明是移动设备，直接返回 true
+    if (isMobileUA) return true;
+    
+    // 如果是触摸设备且屏幕较小，认为是移动设备（包括 iOS 13+ iPad/iPhone）
+    if (hasTouch && isSmallScreen && !isMacDesktop) return true;
+    
+    // 最后根据屏幕宽度判断
+    return isSmallScreen;
 };
 
 function App() {
@@ -47,6 +65,7 @@ function App() {
           <Route path="cart" element={<Cart />} />
           <Route path="me" element={<User />} />
           <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/product/list" element={<ProductList />} />
           <Route path="/address/list" element={<AddressList />} />
           <Route path="/address/add" element={<AddressEdit />} />
           <Route path="/address/edit/:id" element={<AddressEdit />} />

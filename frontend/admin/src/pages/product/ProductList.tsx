@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Table, Button, Space, Modal, Form, Input, InputNumber, Select, Switch, message, Card, Image, Row, Col } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { productApi, categoryApi, brandApi } from '../../services/api';
 import ImageUpload from '../../components/ImageUpload';
@@ -34,11 +34,23 @@ const ProductList = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [brands, setBrands] = useState<any[]>([]);
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
+  
+  // 搜索条件
+  const [searchParams, setSearchParams] = useState<{
+    keyword?: string;
+    categoryCode?: string;
+    status?: number;
+  }>({});
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res: any = await productApi.list({ pageNo: current, pageSize });
+      const res: any = await productApi.list({ 
+        pageNo: current, 
+        pageSize,
+        ...searchParams 
+      });
       if (res.success) {
         setData(res.result.records || []);
         setTotal(res.result.total || 0);
@@ -83,9 +95,24 @@ const ProductList = () => {
 
   useEffect(() => {
     fetchData();
+  }, [current, pageSize, searchParams]);
+  
+  useEffect(() => {
     fetchCategories();
     fetchBrands();
-  }, [current, pageSize]);
+  }, []);
+
+  const handleSearch = () => {
+    const values = searchForm.getFieldsValue();
+    setSearchParams(values);
+    setCurrent(1); // 重置到第一页
+  };
+
+  const handleReset = () => {
+    searchForm.resetFields();
+    setSearchParams({});
+    setCurrent(1);
+  };
 
   const handleAdd = () => {
     setEditingId(null);
@@ -153,13 +180,19 @@ const ProductList = () => {
     {
       title: '商品图片',
       dataIndex: 'mainImage',
-      width: 100,
-      render: (url) => <Image src={url} width={60} height={60} style={{ objectFit: 'cover' }} />,
+      width: 120,
+      render: (url) => (
+        <div style={{ background: '#f5f5f5', padding: 4, borderRadius: 8, display: 'inline-block' }}>
+          <Image src={url} width={80} height={80} style={{ objectFit: 'cover', borderRadius: 4 }} fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" />
+        </div>
+      ),
     },
     {
       title: '商品名称',
       dataIndex: 'name',
+      width: 200,
       ellipsis: true,
+      render: (name) => <span style={{ fontWeight: 500 }}>{name || '-'}</span>,
     },
     {
       title: '分类',
@@ -186,6 +219,7 @@ const ProductList = () => {
       title: '销量',
       dataIndex: 'sales',
       width: 80,
+      render: (v) => v ?? 0,
     },
     {
       title: '状态',
@@ -226,11 +260,37 @@ const ProductList = () => {
         title="商品管理"
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增商品</Button>}
       >
+        {/* 搜索表单 */}
+        <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+          <Form.Item name="keyword" style={{ marginBottom: 8 }}>
+            <Input placeholder="商品名称/SKU" allowClear style={{ width: 180 }} />
+          </Form.Item>
+          <Form.Item name="categoryCode" style={{ marginBottom: 8 }}>
+            <Select placeholder="选择分类" allowClear style={{ width: 150 }} showSearch optionFilterProp="children">
+              {categories.map((c) => (
+                <Select.Option key={c.code} value={c.code}>{c.label || c.name}</Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+          <Form.Item name="status" style={{ marginBottom: 8 }}>
+            <Select placeholder="状态" allowClear style={{ width: 100 }}>
+              <Select.Option value={1}>上架</Select.Option>
+              <Select.Option value={0}>下架</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item style={{ marginBottom: 8 }}>
+            <Space>
+              <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+              <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
         <Table
           columns={columns}
           dataSource={data}
           rowKey="id"
           loading={loading}
+          scroll={{ x: 1200 }}
           pagination={{
             current,
             pageSize,

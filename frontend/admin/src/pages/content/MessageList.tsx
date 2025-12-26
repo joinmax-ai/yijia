@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Table, Button, Modal, Form, Input, Card, Space, Radio, message, Tag } from 'antd';
-import { SendOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Input, Card, Space, Radio, message, Tag, Select } from 'antd';
+import { SendOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { messageApi } from '../../services/api';
 import { motion } from 'framer-motion';
 import dayjs from 'dayjs';
@@ -28,6 +28,8 @@ const MessageList = () => {
   const [modalLoading, setModalLoading] = useState(false);
   const [msgType, setMsgType] = useState<'single' | 'broadcast'>('single');
   const [form] = Form.useForm();
+  const [searchForm] = Form.useForm();
+  const [searchParams, setSearchParams] = useState<{ title?: string; type?: string; readStatus?: number }>({});
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -35,6 +37,7 @@ const MessageList = () => {
       const res = await messageApi.list({
         pageNo: current,
         pageSize,
+        ...searchParams,
       });
       if (res.success) {
         const result = res.result || {};
@@ -46,11 +49,22 @@ const MessageList = () => {
     } finally {
       setLoading(false);
     }
-  }, [current, pageSize]);
+  }, [current, pageSize, searchParams]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const handleSearch = () => {
+    setSearchParams(searchForm.getFieldsValue());
+    setCurrent(1);
+  };
+
+  const handleReset = () => {
+    searchForm.resetFields();
+    setSearchParams({});
+    setCurrent(1);
+  };
 
   const handleSend = () => {
     form.resetFields();
@@ -159,6 +173,31 @@ const MessageList = () => {
           </Space>
         }
       >
+        {/* 搜索表单 */}
+        <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
+          <Form.Item name="title" style={{ marginBottom: 8 }}>
+            <Input placeholder="消息标题" allowClear style={{ width: 150 }} />
+          </Form.Item>
+          <Form.Item name="type" style={{ marginBottom: 8 }}>
+            <Select placeholder="消息类型" allowClear style={{ width: 120 }}>
+              <Select.Option value="system">系统消息</Select.Option>
+              <Select.Option value="order">订单通知</Select.Option>
+              <Select.Option value="promotion">促销活动</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item name="readStatus" style={{ marginBottom: 8 }}>
+            <Select placeholder="阅读状态" allowClear style={{ width: 100 }}>
+              <Select.Option value={0}>未读</Select.Option>
+              <Select.Option value={1}>已读</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item style={{ marginBottom: 8 }}>
+            <Space>
+              <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+              <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
         <Table
           columns={columns}
           dataSource={data}
