@@ -16,8 +16,10 @@ interface ChatMessage {
 }
 
 interface ChatSession {
-  sessionId: string;
+  id: string; // Mongo ID
+  sessionId: string; // Business UUID
   status: number;
+  staffNickname?: string;
 }
 
 const Chat = () => {
@@ -43,13 +45,15 @@ const Chat = () => {
   const initSession = async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-      const res = await request.post('/h5/chat/session', {
+      // Request interceptor returns data directly
+      const res = await request.post<ChatSession>('/h5/chat/session', {
         nickname: userInfo.nickname || '用户',
         avatar: userInfo.avatar || ''
-      });
-      if (res.data.success) {
-        setSession(res.data.result);
-        return res.data.result;
+      }) as unknown as ChatSession;
+      
+      if (res?.sessionId) {
+        setSession(res);
+        return res;
       }
     } catch (e) {
       console.error('创建会话失败', e);
@@ -60,9 +64,9 @@ const Chat = () => {
   // 加载历史消息
   const loadMessages = async (sessionId: string) => {
     try {
-      const res = await request.get(`/h5/chat/messages?sessionId=${sessionId}&limit=50`);
-      if (res.data.success) {
-        setMessages(res.data.result || []);
+      const res = await request.get<ChatMessage[]>(`/h5/chat/messages?sessionId=${sessionId}&limit=50`) as unknown as ChatMessage[];
+      if (Array.isArray(res)) {
+        setMessages(res.reverse()); 
       }
     } catch (e) {
       console.error('加载消息失败', e);
@@ -73,7 +77,12 @@ const Chat = () => {
   const connectWebSocket = useCallback((sessionId: string) => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
     
-    const wsUrl = `ws://${window.location.hostname}:8080/ws/chat/${sessionId}?userType=1&userId=${userInfo.id || 0}&userName=${encodeURIComponent(userInfo.nickname || '用户')}&userAvatar=${encodeURIComponent(userInfo.avatar || '')}`;
+    // Check if we are in dev environment (port 5173 or similar) vs prod
+    // Assuming backend is at port 8080. 
+    // If backend and frontend are on same host but different ports:
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsHost = window.location.hostname;
+    const wsUrl = `${wsProtocol}//${wsHost}:8080/ws/chat/${sessionId}?userType=1&userId=${userInfo.id || 0}&userName=${encodeURIComponent(userInfo.nickname || '用户')}&userAvatar=${encodeURIComponent(userInfo.avatar || '')}`;
     
     const ws = new WebSocket(wsUrl);
     
@@ -217,6 +226,9 @@ const Chat = () => {
                   </div>
                 )}
                 <div className="message-content">
+                  <div style={{ fontSize: '12px', color: '#999', marginBottom: '4px', textAlign: msg.senderType === 1 ? 'right' : 'left' }}>
+                    {msg.senderName || (msg.senderType === 1 ? '我' : '客服')} (ID: {msg.senderId})
+                  </div>
                   <div className="message-bubble">{msg.content}</div>
                   <div className="message-time">{formatTime(msg.createTime)}</div>
                 </div>

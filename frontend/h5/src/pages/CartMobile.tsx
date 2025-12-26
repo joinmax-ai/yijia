@@ -68,6 +68,7 @@ const Cart = () => {
     const items = cartData?.items || [];
     const isAllChecked = items.length > 0 && items.every((i: any) => i.checked);
     const totalAmount = cartData?.totalAmount || 0;
+    const totalCount = cartData?.totalCount || 0;
 
     if (loading) return <div style={{ paddingTop: 100, textAlign: 'center' }}>Loading...</div>;
 
@@ -100,14 +101,14 @@ const Cart = () => {
                           alignItems: 'center',
                           boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
                       }}>
-                          <Checkbox checked={item.checked} onChange={(val) => handleCheck(item.id, val)} style={{ marginRight: 12 }} />
+                          <Checkbox checked={item.checked === 1} onChange={(val) => handleCheck(item.id, val)} style={{ marginRight: 12 }} />
                           <div style={{ width: 90, height: 90, borderRadius: 'var(--radius-sm)', background: '#f9f9f9', marginRight: 12, overflow: 'hidden', flexShrink: 0 }}>
-                              <img src={item.productImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                              <img src={item.mainImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           </div>
                           <div style={{ flex: 1, height: 90, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                               <div>
                                 <div style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: 'var(--text-color)' }}>
-                                    {item.productName}
+                                    {item.name}
                                 </div>
                                 <div style={{ fontSize: 12, color: '#999', background: '#f5f5f5', display: 'inline-block', padding: '2px 6px', borderRadius: 4 }}>
                                     {item.skuProps || '默认规格'}
@@ -143,11 +144,11 @@ const Cart = () => {
                     <Button 
                         color='primary' 
                         shape='rounded'
-                        disabled={!cartData?.checkedCount}
+                        disabled={totalCount === 0}
                         onClick={() => navigate('/order/confirm')}
                         style={{ padding: '0 24px', fontWeight: 600, background: 'var(--primary-color)' }}
                     >
-                        去结算 ({cartData?.checkedCount || 0})
+                        去结算 ({totalCount})
                     </Button>
                 </div>
             </div>

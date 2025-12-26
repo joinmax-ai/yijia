@@ -1,6 +1,6 @@
 import { Form, Input, Button, NavBar, Toast } from 'antd-mobile';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { login } from '../api/auth';
+import { login, getInfo } from '../api/auth';
 import { useState } from 'react';
 
 const LoginMobile = () => {
@@ -23,6 +23,16 @@ const LoginMobile = () => {
                 // 确保 token 已存储
                 const savedToken = localStorage.getItem('token');
                 console.log('Saved token:', savedToken);
+
+                // 获取用户信息并存储
+                try {
+                    const userInfo = await getInfo();
+                    if (userInfo) {
+                        localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                    }
+                } catch (e) {
+                    console.error('Failed to get user info', e);
+                }
                 
                 Toast.show({
                     icon: 'success',

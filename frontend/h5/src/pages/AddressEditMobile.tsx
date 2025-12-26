@@ -75,9 +75,13 @@ const AddressEditMobile = () => {
     const onFinish = async (values: any) => {
         const payload = {
             ...values,
-            province: cityValue[0] || '',
-            city: cityValue[1] || '',
-            district: cityValue[2] || '',
+            provinceName: cityValue[0] || '',
+            provinceCode: cityValue[0] || '', // Mock data only has names
+            cityName: cityValue[1] || '',
+            cityCode: cityValue[1] || '',
+            districtName: cityValue[2] || '',
+            districtCode: cityValue[2] || '',
+            address: values.address, // Explicitly map address
             isDefault: values.isDefault ? 1 : 0
         };
 
@@ -120,7 +124,7 @@ const AddressEditMobile = () => {
                             {cityValue.length > 0 ? cityValue.join(' ') : '请选择所在地区'}
                         </div>
                     </Form.Item>
-                    <Form.Item name='detailAddress' label='详细地址' rules={[{ required: true }]}>
+                    <Form.Item name='address' label='详细地址' rules={[{ required: true }]}>
                         <TextArea placeholder='街道门牌、楼层房间号等信息' autoSize={{ minRows: 2, maxRows: 4 }} />
                     </Form.Item>
                     <Form.Item name='isDefault' label='设为默认地址' layout='horizontal' childElementPosition='right'>

@@ -16,6 +16,7 @@ export interface ChatMessage {
 
 export interface ChatSession {
     id: string;
+    sessionId: string;
     memberId: number;
     memberNickname: string;
     memberAvatar?: string;

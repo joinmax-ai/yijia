@@ -24,15 +24,15 @@ const ChatMobile = () => {
         const initSession = async () => {
             try {
                 const res = await getOrCreateSession('用户') as unknown as ChatSession;
-                if (res?.id) {
+                if (res?.sessionId) {
                     setSession(res);
                     // 获取历史消息
-                    const msgRes = await getMessages(res.id, 50) as unknown as ChatMessage[];
+                    const msgRes = await getMessages(res.sessionId, 50) as unknown as ChatMessage[];
                     if (Array.isArray(msgRes)) {
                         setMessages(msgRes.reverse()); // API返回的是倒序，需要反转
                     }
                     // 标记已读
-                    markAsRead(res.id).catch(() => {});
+                    markAsRead(res.sessionId).catch(() => {});
                 }
             } catch (e) {
                 Toast.show({ content: '请先登录', icon: 'fail' });
@@ -52,11 +52,11 @@ const ChatMobile = () => {
 
     // 轮询新消息
     useEffect(() => {
-        if (!session?.id) return;
+        if (!session?.sessionId) return;
 
         const pollMessages = async () => {
             try {
-                const res = await getMessages(session.id, 50) as unknown as ChatMessage[];
+                const res = await getMessages(session.sessionId, 50) as unknown as ChatMessage[];
                 if (Array.isArray(res)) {
                     const reversed = res.reverse();
                     // 检查是否有新消息
@@ -65,7 +65,7 @@ const ChatMobile = () => {
                          reversed[reversed.length - 1]?.id !== messages[messages.length - 1]?.id)) {
                         setMessages(reversed);
                         scrollToBottom();
-                        markAsRead(session.id).catch(() => {});
+                        markAsRead(session.sessionId).catch(() => {});
                     }
                 }
             } catch {
@@ -80,7 +80,7 @@ const ChatMobile = () => {
                 clearInterval(pollingRef.current);
             }
         };
-    }, [session?.id, messages.length, scrollToBottom]);
+    }, [session?.sessionId, messages.length, scrollToBottom]);
 
     // 消息加载后滚动
     useEffect(() => {
@@ -89,7 +89,7 @@ const ChatMobile = () => {
 
     // 发送消息
     const handleSend = async () => {
-        if (!inputValue.trim() || !session?.id || sending) return;
+        if (!inputValue.trim() || !session?.sessionId || sending) return;
 
         const content = inputValue.trim();
         setInputValue('');
@@ -98,7 +98,7 @@ const ChatMobile = () => {
         // 乐观更新 - 立即显示消息
         const tempMessage: ChatMessage = {
             id: `temp-${Date.now()}`,
-            sessionId: session.id,
+            sessionId: session.sessionId,
             senderType: 0, // 用户
             senderId: 0,
             senderNickname: '我',
@@ -111,7 +111,7 @@ const ChatMobile = () => {
         scrollToBottom();
 
         try {
-            const res = await sendMessage(session.id, content) as unknown as ChatMessage;
+            const res = await sendMessage(session.sessionId, content) as unknown as ChatMessage;
             if (res?.id) {
                 // 替换临时消息
                 setMessages(prev => prev.map(m => 

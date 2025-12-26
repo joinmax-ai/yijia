@@ -44,13 +44,15 @@ const MobileLayout = () => {
       <div className="top">
         <Outlet />
       </div>
-      <div className="bottom">
-        <TabBar activeKey={pathname} onChange={value => setRouteActive(value)}>
-          {tabs.map(item => (
-            <TabBar.Item key={item.key} icon={item.icon} title={item.title} />
-          ))}
-        </TabBar>
-      </div>
+      {tabs.some(tab => tab.key === pathname) && (
+        <div className="bottom">
+          <TabBar activeKey={pathname} onChange={value => setRouteActive(value)}>
+            {tabs.map(item => (
+              <TabBar.Item key={item.key} icon={item.icon} title={item.title} />
+            ))}
+          </TabBar>
+        </div>
+      )}
       <style>{`
         .app {
           height: 100vh;
