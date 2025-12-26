@@ -46,3 +46,17 @@ export const getCategoryProducts = (categoryCode: string, params: Omit<SearchPar
 export const getCategories = () => {
   return request.get('/h5/search/categories');
 };
+
+/**
+ * 获取热搜词
+ */
+export const getHotKeywords = (limit: number = 10) => {
+  return request.get<{ keywords: string[]; productCount: number }>('/h5/hotsearch/keywords', { params: { limit } });
+};
+
+/**
+ * 记录搜索行为
+ */
+export const recordSearch = (keyword: string, resultCount: number = 0) => {
+  return request.post('/h5/hotsearch/record', { keyword, resultCount });
+};

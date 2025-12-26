@@ -188,6 +188,7 @@ public class ProductCrawlerDemo {
                 parent.setLevel(1);
                 parent.setSort(codeIndex);
                 parent.setStatus(1);
+                parent.setIcon("https://picsum.photos/seed/cat" + parentCode + "/100/100");
                 parent.setCreateTime(LocalDateTime.now());
                 parent.setUpdateTime(LocalDateTime.now());
                 categoryDao.insert(parent);
@@ -204,6 +205,7 @@ public class ProductCrawlerDemo {
                     child.setLevel(2);
                     child.setSort(childIndex);
                     child.setStatus(1);
+                    child.setIcon("https://picsum.photos/seed/cat" + childCode + "/100/100");
                     child.setCreateTime(LocalDateTime.now());
                     child.setUpdateTime(LocalDateTime.now());
                     categoryDao.insert(child);

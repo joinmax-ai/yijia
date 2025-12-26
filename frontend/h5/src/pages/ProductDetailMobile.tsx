@@ -157,7 +157,7 @@ const ProductDetail = () => {
                 zIndex: 100
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', marginRight: 12 }}>
-                    <div style={{ textAlign: 'center', marginRight: 16, fontSize: 10, color: '#666', cursor: 'pointer' }}>
+                    <div style={{ textAlign: 'center', marginRight: 16, fontSize: 10, color: '#666', cursor: 'pointer' }} onClick={() => navigate('/chat')}>
                          <MessageOutline fontSize={20} />
                          <div>客服</div>
                     </div>

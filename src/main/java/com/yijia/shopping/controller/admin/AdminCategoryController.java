@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
+import com.yijia.shopping.common.service.CacheService;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -29,6 +30,9 @@ import java.util.stream.Collectors;
 public class AdminCategoryController {
 
     private final CategoryDao categoryDao;
+    private final CacheService cacheService;
+
+    private static final String CACHE_HOME_CATEGORIES = "home:categories";
 
     @GetMapping("/list")
     @Operation(summary = "品目列表")
@@ -107,6 +111,9 @@ public class AdminCategoryController {
         category.setUpdateTime(LocalDateTime.now());
         categoryDao.insert(category);
 
+        // 清除分类缓存
+        cacheService.delete(CACHE_HOME_CATEGORIES);
+
         return Result.success(category);
     }
 
@@ -126,6 +133,9 @@ public class AdminCategoryController {
         category.setUpdateTime(LocalDateTime.now());
         categoryDao.updateById(category);
 
+        // 清除分类缓存
+        cacheService.delete(CACHE_HOME_CATEGORIES);
+
         return Result.success(category);
     }
 
@@ -142,6 +152,10 @@ public class AdminCategoryController {
 
         categoryDao.delete(
                 new LambdaQueryWrapper<Category>().eq(Category::getCode, code));
+
+        // 清除分类缓存
+        cacheService.delete(CACHE_HOME_CATEGORIES);
+
         return Result.success(null);
     }
 

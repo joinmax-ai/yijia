@@ -42,3 +42,8 @@ export const getProductsByCategory = (categoryCode: string, page: number = 1, pa
 export const searchProducts = (keyword: string, page: number = 1, pageSize: number = 20) => {
     return request.get('/h5/product/search', { params: { keyword, pageNo: page, pageSize } });
 };
+
+// 获取商品列表（分页）
+export const getProducts = (params: { pageNo?: number; pageSize?: number; categoryCode?: string } = {}) => {
+    return request.get('/h5/product/list', { params: { pageNo: 1, pageSize: 10, ...params } });
+};
