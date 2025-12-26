@@ -2,6 +2,7 @@ package com.yijia.shopping.controller.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.CategoryDao;
 import com.yijia.shopping.dao.h5.ProductDao;
@@ -50,9 +51,7 @@ public class SearchController {
         // 关键词搜索
         if (keyword != null && !keyword.trim().isEmpty()) {
             wrapper.and(w -> w
-                    .like(Product::getName, keyword)
-                    .or()
-                    .like(Product::getDescription, keyword));
+                    .like(StringUtils.isNotBlank(keyword), Product::getName, keyword));
         }
 
         // 分类筛选

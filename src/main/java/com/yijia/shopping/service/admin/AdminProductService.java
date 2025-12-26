@@ -15,6 +15,8 @@ import com.yijia.shopping.entity.admin.Brand;
 import com.yijia.shopping.entity.admin.Category;
 import com.yijia.shopping.entity.admin.ProductSku;
 import com.yijia.shopping.entity.h5.dto.ProductDTO;
+import com.yijia.shopping.dao.h5.mongo.ProductDetailRepository;
+import com.yijia.shopping.entity.mongo.ProductDetailDoc;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,6 +39,7 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
     private final BrandDao brandDao;
     private final CategoryDao categoryDao;
     private final ProductSkuDao productSkuDao;
+    private final ProductDetailRepository productDetailRepository;
 
     /**
      * 分页查询商品（带关联数据）
@@ -203,6 +206,13 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         }
         deleteProductImages(product);
         removeById(id);
+
+        // 删除MongoDB中的商品详情
+        try {
+            productDetailRepository.deleteByProductId(id);
+        } catch (Exception e) {
+            log.error("删除MongoDB商品详情失败", e);
+        }
         return null;
     }
 
@@ -216,10 +226,19 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
             deleteProductImages(product);
         }
         removeByIds(ids);
+
+        // 删除MongoDB中的商品详情
+        for (Long id : ids) {
+            try {
+                productDetailRepository.deleteByProductId(id);
+            } catch (Exception e) {
+                log.error("删除MongoDB商品详情失败: " + id, e);
+            }
+        }
     }
 
     /**
-     * 删除商品关联的图片文
+     * 删除商品关联的图片文件
      */
     private void deleteProductImages(Product product) {
         // 删除主图
@@ -230,23 +249,7 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
                 log.error("删除商品主图失败: " + product.getMainImage(), e);
             }
         }
-        // 删除相册图片
-        if (StringUtils.hasText(product.getImages())) {
-            try {
-                List<String> images = JSON.parseArray(product.getImages(), String.class);
-                if (images != null) {
-                    for (String img : images) {
-                        try {
-                            fileStorageService.delete(img);
-                        } catch (Exception e) {
-                            log.error("删除商品图片失败: " + img, e);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                log.error("解析或删除图片列表失败", e);
-            }
-        }
+        // 相册图片已迁移至MongoDB (ProductDetailDoc.images)，不在此处删除
     }
 
     /**
@@ -299,6 +302,50 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
     /**
      * 转换DTO到实现
      */
+    /**
+     * 获取商品详情（MongoDB）
+     */
+    public ProductDetailDoc getProductDetail(Long productId) {
+        return productDetailRepository.findByProductId(productId)
+                .orElse(new ProductDetailDoc());
+    }
+
+    /**
+     * 更新商品详情（MongoDB）
+     */
+    @Transactional
+    public void updateProductDetail(Long productId, ProductDetailDoc detail) {
+        if (productId == null) {
+            throw new RuntimeException("商品ID不能为空");
+        }
+
+        ProductDetailDoc existing = productDetailRepository.findByProductId(productId)
+                .orElse(new ProductDetailDoc());
+
+        existing.setProductId(productId);
+        if (StringUtils.hasText(detail.getDetailHtml())) {
+            existing.setDetailHtml(detail.getDetailHtml());
+        }
+        if (detail.getImages() != null) {
+            existing.setImages(detail.getImages());
+        }
+        if (StringUtils.hasText(detail.getParameters())) {
+            existing.setParameters(detail.getParameters());
+        }
+        if (StringUtils.hasText(detail.getExcludedRegions())) {
+            existing.setExcludedRegions(detail.getExcludedRegions());
+        }
+        if (StringUtils.hasText(detail.getDeliveryRegions())) {
+            existing.setDeliveryRegions(detail.getDeliveryRegions());
+        }
+        if (StringUtils.hasText(detail.getDeliveryMode())) {
+            existing.setDeliveryMode(detail.getDeliveryMode());
+        }
+
+        existing.setUpdateTime(LocalDateTime.now());
+        productDetailRepository.save(existing);
+    }
+
     private Product convertToEntity(ProductDTO.SaveRequest request) {
         Product product = new Product();
         product.setSku(request.getSku());
@@ -315,14 +362,6 @@ public class AdminProductService extends ServiceImpl<ProductDao, Product> {
         product.setWeight(request.getWeight());
         product.setStatus(request.getStatus() != null ? request.getStatus() : 0);
         product.setMainImage(request.getMainImage());
-        if (request.getImages() != null) {
-            product.setImages(JSON.toJSONString(request.getImages()));
-        }
-        product.setDescription(request.getDescription());
-        product.setParameters(request.getParameters());
-        if (request.getDeliveryRegions() != null) {
-            product.setDeliveryRegions(JSON.toJSONString(request.getDeliveryRegions()));
-        }
         return product;
     }
 }

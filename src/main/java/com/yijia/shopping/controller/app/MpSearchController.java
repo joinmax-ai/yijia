@@ -43,10 +43,7 @@ public class MpSearchController {
 
         // 关键词搜索
         if (keyword != null && !keyword.trim().isEmpty()) {
-            wrapper.and(w -> w
-                    .like(Product::getName, keyword)
-                    .or()
-                    .like(Product::getDescription, keyword));
+            wrapper.like(Product::getName, keyword);
         }
 
         // 分类筛选

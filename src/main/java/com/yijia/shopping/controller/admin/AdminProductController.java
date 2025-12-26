@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.admin.Product;
 import com.yijia.shopping.entity.h5.dto.ProductDTO;
+import com.yijia.shopping.entity.mongo.ProductDetailDoc;
 import com.yijia.shopping.service.admin.AdminProductService;
 import com.yijia.shopping.service.h5.ProductRecommendService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -133,6 +134,22 @@ public class AdminProductController {
         if (error != null) {
             return Result.fail(error);
         }
+        return Result.success(null);
+    }
+
+    @GetMapping("/detail/{productId}")
+    @Operation(summary = "获取商品详情(Mongo)")
+    @SaCheckPermission("product:list")
+    public Result<ProductDetailDoc> getDetail(@PathVariable Long productId) {
+        return Result.success(productService.getProductDetail(productId));
+    }
+
+    @PostMapping("/detail/update")
+    @Operation(summary = "更新商品详情(Mongo)")
+    @SaCheckPermission("product:edit")
+    @Log(title = "更新商品详情", type = LogType.UPDATE)
+    public Result<Void> updateDetail(@RequestBody ProductDetailDoc detail) {
+        productService.updateProductDetail(detail.getProductId(), detail);
         return Result.success(null);
     }
 

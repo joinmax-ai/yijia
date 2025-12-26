@@ -76,7 +76,9 @@ public class HomeController {
                     new LambdaQueryWrapper<Category>()
                             .and(w -> w.isNull(Category::getParentCode)
                                     .or()
-                                    .eq(Category::getParentCode, ""))
+                                    .eq(Category::getParentCode, "")
+                                    .or()
+                                    .eq(Category::getParentCode, "0"))
                             .orderByAsc(Category::getLevel));
         }, CACHE_EXPIRE);
         result.put("categories", categories);

@@ -32,10 +32,12 @@ public class H5CategoryController {
             // 查询指定父分类下的子分类
             wrapper.eq(Category::getParentCode, parentCode);
         } else {
-            // 查询顶级分类（parentCode为null或空字符串）
+            // 查询顶级分类（parentCode为null或空字符串或"0"）
             wrapper.and(w -> w.isNull(Category::getParentCode)
                     .or()
-                    .eq(Category::getParentCode, ""));
+                    .eq(Category::getParentCode, "")
+                    .or()
+                    .eq(Category::getParentCode, "0"));
         }
 
         wrapper.orderByAsc(Category::getCode);

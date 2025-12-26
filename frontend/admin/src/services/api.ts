@@ -18,6 +18,10 @@ export const productApi = {
   // 设置推荐
   recommend: (id: number, recommend: number) =>
     request.put(`/admin/product/${id}/recommend`, { recommend }) as Promise<any>,
+  // 获取详情(Mongo)
+  getDetail: (id: number) => request.get(`/admin/product/detail/${id}`) as Promise<any>,
+  // 更新详情(Mongo)
+  updateDetail: (data: any) => request.post('/admin/product/detail/update', data) as Promise<any>,
 };
 
 // 分类API

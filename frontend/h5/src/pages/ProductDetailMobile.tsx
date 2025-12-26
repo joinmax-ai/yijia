@@ -140,31 +140,49 @@ const ProductDetail = () => {
             <div style={{ 
                 position: 'fixed', 
                 bottom: 0, 
+                left: 0,
+                right: 0,
                 width: '100%', 
                 maxWidth: 500, 
+                margin: '0 auto',
                 background: 'rgba(255,255,255,0.95)', 
                 backdropFilter: 'blur(10px)',
                 borderTop: '1px solid #eee', 
                 display: 'flex', 
-                padding: '8px 16px',
+                alignItems: 'center',
+                padding: '8px 12px',
+                paddingBottom: 'calc(8px + env(safe-area-inset-bottom))',
                 boxSizing: 'border-box',
-                boxShadow: '0 -2px 10px rgba(0,0,0,0.03)'
+                boxShadow: '0 -2px 10px rgba(0,0,0,0.03)',
+                zIndex: 100
             }}>
-                <div style={{ display: 'flex', marginRight: 16, alignItems: 'center' }}>
-                    <div style={{ textAlign: 'center', marginRight: 20, fontSize: 10, color: '#666' }}>
-                         <MessageOutline fontSize={22} />
+                <div style={{ display: 'flex', alignItems: 'center', marginRight: 12 }}>
+                    <div style={{ textAlign: 'center', marginRight: 16, fontSize: 10, color: '#666', cursor: 'pointer' }}>
+                         <MessageOutline fontSize={20} />
                          <div>客服</div>
                     </div>
-                    <div style={{ textAlign: 'center', fontSize: 10, color: '#666', position: 'relative' }} onClick={() => navigate('/cart')}>
-                         <ShopbagOutline fontSize={22} />
+                    <div style={{ textAlign: 'center', fontSize: 10, color: '#666', position: 'relative', cursor: 'pointer' }} onClick={() => navigate('/cart')}>
+                         <ShopbagOutline fontSize={20} />
                          <div>购物车</div>
                     </div>
                 </div>
-                <div style={{ flex: 1, display: 'flex', gap: 10 }}>
-                    <Button block shape='rounded' color='warning' onClick={() => setVisible(true)} style={{ fontWeight: 600 }}>
+                <div style={{ flex: 1, display: 'flex', gap: 8 }}>
+                    <Button 
+                        block 
+                        shape='rounded' 
+                        color='warning' 
+                        onClick={() => setVisible(true)} 
+                        style={{ fontWeight: 600, fontSize: 14, height: 40 }}
+                    >
                         加入购物车
                     </Button>
-                    <Button block shape='rounded' color='primary' onClick={() => navigate('/order/confirm')} style={{ background: 'var(--primary-color)', fontWeight: 600 }}>
+                    <Button 
+                        block 
+                        shape='rounded' 
+                        color='primary' 
+                        onClick={() => navigate('/order/confirm')} 
+                        style={{ background: 'var(--primary-color)', fontWeight: 600, fontSize: 14, height: 40 }}
+                    >
                         立即购买
                     </Button>
                 </div>

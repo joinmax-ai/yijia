@@ -33,4 +33,10 @@ public class Category extends BaseEntity {
 
     /** 分类图标URL */
     private String icon;
+
+    /** 排序 */
+    private Integer sort;
+
+    /** 状态：0禁用 1启用 */
+    private Integer status;
 }

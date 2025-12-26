@@ -86,7 +86,6 @@ public class GovProductController {
         result.put("stock", product.getStock());
         result.put("status", product.getStatus());
         result.put("mainImage", product.getMainImage());
-        result.put("description", product.getDescription());
 
         return GovResult.success(result);
     }

@@ -204,6 +204,8 @@ CREATE TABLE IF NOT EXISTS `t_category` (
     `level` INT DEFAULT 1 COMMENT '层级',
     `has_child` TINYINT(1) DEFAULT 0 COMMENT '是否有子级',
     `icon` VARCHAR(500) DEFAULT NULL COMMENT '分类图标URL',
+    `sort` INT DEFAULT 0 COMMENT '排序',
+    `status` TINYINT DEFAULT 1 COMMENT '状态：0禁用 1启用',
     `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
@@ -339,10 +341,6 @@ CREATE TABLE IF NOT EXISTS `t_product` (
     `weight` DECIMAL(10,3) DEFAULT 0.000 COMMENT '重量(kg)',
     `status` TINYINT DEFAULT 1 COMMENT '状态：1上架 0下架',
     `main_image` VARCHAR(500) DEFAULT NULL COMMENT '主图URL',
-    `images` TEXT COMMENT '图片URL列表(JSON)',
-    `description` TEXT COMMENT '商品描述(HTML)',
-    `parameters` TEXT COMMENT '技术参数(JSON)',
-    `delivery_regions` TEXT COMMENT '可配送地区代码(JSON)',
     `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
@@ -420,7 +418,9 @@ CREATE TABLE IF NOT EXISTS `t_cart_item` (
     `quantity` INT DEFAULT 1 COMMENT '数量',
     `main_image` VARCHAR(500) DEFAULT NULL COMMENT '商品主图',
     `checked` TINYINT DEFAULT 1 COMMENT '是否选中：0否 1是',
+    `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
     `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_member_sku` (`member_id`, `sku`),
@@ -441,7 +441,9 @@ CREATE TABLE IF NOT EXISTS `t_member_address` (
     `district_name` VARCHAR(50) DEFAULT NULL COMMENT '区县名称',
     `address` VARCHAR(200) NOT NULL COMMENT '详细地址',
     `is_default` TINYINT DEFAULT 0 COMMENT '是否默认地址：0否 1是',
+    `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
     `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
     KEY `idx_member_id` (`member_id`)
@@ -484,7 +486,9 @@ CREATE TABLE IF NOT EXISTS `t_return_apply` (
     `logistics_no` VARCHAR(50) DEFAULT NULL COMMENT '物流单号',
     `handle_time` DATETIME DEFAULT NULL COMMENT '处理时间',
     `handle_note` VARCHAR(500) DEFAULT NULL COMMENT '处理备注',
+    `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',
     `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
     KEY `idx_member_id` (`member_id`),
@@ -915,7 +919,9 @@ INSERT INTO `sys_user` (`id`, `username`, `password`, `nickname`, `status`) VALU
 -- 关联用户和角色
 INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES (1, 1);
 
--- 初始化系统菜单
+-- 初始化前端会员用户 (密码是123456，BCrypt加密，与admin一致)
+INSERT INTO `t_member` (`id`, `username`, `password`, `nickname`, `phone`, `status`) VALUES
+(1, 'test', '$2a$10$mn20RGwCmc5zFwNzbyCBF.MmzU2vFPzwb7hW3uHEJfvihODjiMIIK', '测试用户', '13800138000', 1);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `menu_name`, `menu_type`, `path`, `component`, `perms`, `icon`, `sort`, `visible`, `status`) VALUES
 -- ========== 系统管理 ==========
 (1, 0, '系统管理', 'M', '/system', NULL, NULL, 'setting', 8, 1, 1),

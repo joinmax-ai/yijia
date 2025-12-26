@@ -4,6 +4,8 @@ import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutli
 import type { ColumnsType } from 'antd/es/table';
 import { productApi, categoryApi, brandApi } from '../../services/api';
 import ImageUpload from '../../components/ImageUpload';
+import MultiImageUpload from '../../components/MultiImageUpload';
+import KeyValueEditor from '../../components/KeyValueEditor';
 import RichTextEditor from '../../components/RichTextEditor';
 import { motion } from 'framer-motion';
 
@@ -35,6 +37,12 @@ const ProductList = () => {
   const [brands, setBrands] = useState<any[]>([]);
   const [form] = Form.useForm();
   const [searchForm] = Form.useForm();
+  
+  // 详情编辑
+  const [detailVisible, setDetailVisible] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const [detailForm] = Form.useForm();
   
   // 搜索条件
   const [searchParams, setSearchParams] = useState<{
@@ -147,6 +155,48 @@ const ProductList = () => {
     fetchData();
   };
 
+  const handleDetail = async (record: Product) => {
+      setDetailId(record.id);
+      setDetailVisible(true);
+      setDetailLoading(true);
+      try {
+          const res: any = await productApi.getDetail(record.id);
+          if (res.success) {
+              const data = res.result || {};
+              // Ensure images is array
+              if (data.images && typeof data.images === 'string') {
+                  // If backend returns JSON string (legacy), parse it. But backend is updated?
+                  // Mongo stores List<String>.
+              }
+              detailForm.setFieldsValue(data);
+          }
+      } catch (e) {
+          console.error(e);
+      }
+      setDetailLoading(false);
+  };
+
+  const handleDetailSubmit = async () => {
+      try {
+          const values = await detailForm.validateFields();
+          setDetailLoading(true);
+          const res: any = await productApi.updateDetail({
+              productId: detailId,
+              ...values
+          });
+          if (res.success) {
+              message.success('详情更新成功');
+              setDetailVisible(false);
+          } else {
+              message.error(res.desc || '更新失败');
+          }
+      } catch (e) {
+          console.error(e);
+      } finally {
+          setDetailLoading(false);
+      }
+  };
+
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
@@ -241,6 +291,9 @@ const ProductList = () => {
         <Space>
           <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
             编辑
+          </Button>
+          <Button type="link" onClick={() => handleDetail(record)}>
+            详情
           </Button>
           <Button type="link" danger icon={<DeleteOutlined />} onClick={() => handleDelete(record.id)}>
             删除
@@ -395,10 +448,51 @@ const ProductList = () => {
                 )}
               </Form.List>
             </div>
-            <Form.Item name="description" label="商品描述">
-               <RichTextEditor />
-            </Form.Item>
           </Form>
+        </Modal>
+
+        <Modal
+            title="编辑商品详情"
+            open={detailVisible}
+            onOk={handleDetailSubmit}
+            onCancel={() => setDetailVisible(false)}
+            confirmLoading={detailLoading}
+            width={1000}
+            maskClosable={false}
+        >
+            <Form form={detailForm} layout="vertical">
+                <Form.Item name="images" label="商品相册(移动端轮播图)">
+                    <MultiImageUpload maxCount={10} />
+                </Form.Item>
+                <Form.Item name="parameters" label="技术参数">
+                    <KeyValueEditor />
+                </Form.Item>
+                <Form.Item name="detailHtml" label="商品图文详情">
+                    <RichTextEditor />
+                </Form.Item>
+                <Form.Item name="deliveryMode" label="配送模式" initialValue="exclude">
+                    <Select>
+                        <Select.Option value="exclude">排除模式（不配送到以下地区）</Select.Option>
+                        <Select.Option value="include">限定模式（仅配送到以下地区）</Select.Option>
+                    </Select>
+                </Form.Item>
+                <Form.Item
+                    noStyle
+                    shouldUpdate={(prev, cur) => prev.deliveryMode !== cur.deliveryMode}
+                >
+                    {({ getFieldValue }) => 
+                        getFieldValue('deliveryMode') === 'exclude' ? (
+                            <Form.Item name="excludedRegions" label="不配送区域" help="新疆、西藏等偏远地区">
+                                <Input.TextArea rows={2} placeholder="例如：新疆, 西藏, 港澳台" />
+                            </Form.Item>
+                        ) : (
+                            <Form.Item name="deliveryRegions" label="可配送区域" help="仅配送到这些地区">
+                                <Input.TextArea rows={2} placeholder="例如：北京, 上海, 广东" />
+                            </Form.Item>
+                        )
+                    }
+                </Form.Item>
+            </Form>
         </Modal>
       </Card>
     </motion.div>

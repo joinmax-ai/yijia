@@ -149,12 +149,14 @@ public class AdminCategoryController {
      * 构建树形结构
      */
     private List<CategoryTreeNode> buildTree(List<Category> all) {
+        // 子节点分组（排除根节点：parent_code为null/空/0的）
         Map<String, List<Category>> childMap = all.stream()
-                .filter(c -> StringUtils.hasText(c.getParentCode()))
+                .filter(c -> StringUtils.hasText(c.getParentCode()) && !"0".equals(c.getParentCode()))
                 .collect(Collectors.groupingBy(Category::getParentCode));
 
+        // 获取根节点（parent_code为null/空/0的）
         return all.stream()
-                .filter(c -> !StringUtils.hasText(c.getParentCode()))
+                .filter(c -> !StringUtils.hasText(c.getParentCode()) || "0".equals(c.getParentCode()))
                 .map(c -> buildNode(c, childMap))
                 .collect(Collectors.toList());
     }

@@ -67,16 +67,4 @@ public class Product extends BaseEntity {
 
     /** 主图URL */
     private String mainImage;
-
-    /** 图片URL列表(JSON) */
-    private String images;
-
-    /** 商品描述(HTML) */
-    private String description;
-
-    /** 款术参JSON) */
-    private String parameters;
-
-    /** 可配送地区代(JSON) */
-    private String deliveryRegions;
 }

@@ -1,34 +1,58 @@
 import { Form, Input, Button, NavBar, Toast } from 'antd-mobile';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { login } from '../api/auth';
+import { useState } from 'react';
 
 const LoginMobile = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
+    const [loading, setLoading] = useState(false);
+    const [form] = Form.useForm();
 
-    const onFinish = async (values: { username: string; password: string }) => {
+    const handleLogin = async () => {
         try {
+            const values = await form.validateFields();
+            setLoading(true);
             const res = await login(values) as any;
+            console.log('Login response:', res);
+            
             if (res && res.tokenValue) {
+                console.log('Saving token:', res.tokenValue);
                 localStorage.setItem('token', res.tokenValue);
-                 Toast.show({
+                
+                // 确保 token 已存储
+                const savedToken = localStorage.getItem('token');
+                console.log('Saved token:', savedToken);
+                
+                Toast.show({
                     icon: 'success',
                     content: '登录成功',
                 });
-                const redirect = searchParams.get('redirect');
-                if (redirect) {
-                    window.location.href = decodeURIComponent(redirect);
-                } else {
-                    navigate('/');
-                }
+                
+                // 延迟一下再跳转，确保存储完成
+                setTimeout(() => {
+                    const redirect = searchParams.get('redirect');
+                    if (redirect) {
+                        window.location.href = decodeURIComponent(redirect);
+                    } else {
+                        navigate('/');
+                    }
+                }, 100);
             } else {
-                 Toast.show({
+                console.log('Login failed, no tokenValue in response');
+                Toast.show({
                     icon: 'fail',
-                    content: '登录失败: 无Token',
+                    content: res?.message || '登录失败',
                 });
             }
-        } catch (error) {
-            console.error(error);
+        } catch (error: any) {
+            console.error('Login error:', error);
+            Toast.show({
+                icon: 'fail',
+                content: error?.message || '登录失败',
+            });
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -40,13 +64,8 @@ const LoginMobile = () => {
                      <h2 style={{ color: '#ff4400' }}>易佳商城</h2>
                 </div>
                 <Form
+                    form={form}
                     layout='horizontal'
-                    onFinish={onFinish}
-                    footer={
-                        <Button block type='submit' color='primary' size='large'>
-                            登录
-                        </Button>
-                    }
                 >
                     <Form.Item
                         name='username'
@@ -63,6 +82,16 @@ const LoginMobile = () => {
                         <Input placeholder='请输入密码' type='password' />
                     </Form.Item>
                 </Form>
+                <Button 
+                    block 
+                    color='primary' 
+                    size='large' 
+                    loading={loading}
+                    onClick={handleLogin}
+                    style={{ marginTop: 20 }}
+                >
+                    登录
+                </Button>
                 <div style={{ textAlign: 'center', marginTop: 20, color: '#666' }}>
                     还没有账号？<span style={{ color: '#ff4400' }} onClick={() => navigate('/register')}>立即注册</span>
                 </div>

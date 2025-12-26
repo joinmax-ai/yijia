@@ -59,8 +59,6 @@ public class ProductController {
         result.put("stock", product.getStock());
         result.put("status", product.getStatus());
         result.put("mainImage", product.getMainImage());
-        result.put("images", JSON.parseArray(product.getImages()));
-        result.put("description", product.getDescription());
         return Result.success(result);
     }
 
