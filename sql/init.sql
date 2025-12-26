@@ -341,6 +341,7 @@ CREATE TABLE IF NOT EXISTS `t_product` (
     `weight` DECIMAL(10,3) DEFAULT 0.000 COMMENT '重量(kg)',
     `status` TINYINT DEFAULT 1 COMMENT '状态：1上架 0下架',
     `main_image` VARCHAR(500) DEFAULT NULL COMMENT '主图URL',
+    `description` VARCHAR(500) DEFAULT NULL COMMENT '商品简介/描述',
     `create_by` VARCHAR(64) DEFAULT NULL COMMENT '创建人',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_by` VARCHAR(64) DEFAULT NULL COMMENT '更新人',

@@ -38,14 +38,57 @@ public class ProductDetailController {
     private final ProductDao productDao;
 
     @GetMapping("/detail/{productId}")
-    @Operation(summary = "商品详情(MongoDB)")
-    public Result<ProductDetailDoc> detail(@PathVariable Long productId) {
+    @Operation(summary = "商品详情")
+    public Result<Map<String, Object>> detail(@PathVariable Long productId) {
         // 记录浏览行为
         Long memberId = StpUtil.isLogin() ? StpUtil.getLoginIdAsLong() : null;
         behaviorService.recordView(memberId, productId, null, null);
 
-        ProductDetailDoc detail = productDetailService.getDetail(productId);
-        return Result.success(detail);
+        // 获取MySQL中的商品基本信息
+        Product product = productDao.selectById(productId);
+        if (product == null) {
+            return Result.fail("商品不存在");
+        }
+
+        // 获取MongoDB中的商品详情（图文详情、参数等）
+        ProductDetailDoc detailDoc = productDetailService.getDetail(productId);
+
+        // 合并数据返回
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", product.getId());
+        result.put("sku", product.getSku());
+        result.put("name", product.getName());
+        result.put("brandId", product.getBrandId());
+        result.put("brandName", product.getBrandName());
+        result.put("model", product.getModel());
+        result.put("categoryCode", product.getCategoryCode());
+        result.put("categoryName", product.getCategoryName());
+        result.put("price", product.getPrice());
+        result.put("marketPrice", product.getMarketPrice());
+        result.put("originalPrice", product.getMarketPrice()); // 兼容前端字段
+        result.put("stock", product.getStock());
+        result.put("unit", product.getUnit());
+        result.put("mainImage", product.getMainImage());
+        result.put("status", product.getStatus());
+        result.put("description", product.getDescription());
+
+        // 添加MongoDB详情
+        if (detailDoc != null) {
+            result.put("images", detailDoc.getImages());
+            result.put("detailHtml", detailDoc.getDetailHtml());
+            result.put("parameters", detailDoc.getParameters());
+            result.put("deliveryMode", detailDoc.getDeliveryMode());
+            result.put("excludedRegions", detailDoc.getExcludedRegions());
+        } else {
+            // 如果没有MongoDB详情，使用mainImage作为图片列表
+            result.put("images",
+                    product.getMainImage() != null ? java.util.Collections.singletonList(product.getMainImage())
+                            : java.util.Collections.emptyList());
+            result.put("detailHtml", "");
+            result.put("parameters", "{}");
+        }
+
+        return Result.success(result);
     }
 
     @GetMapping("/reviews/{productId}")

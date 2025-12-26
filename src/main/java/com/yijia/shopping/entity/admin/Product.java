@@ -67,4 +67,7 @@ public class Product extends BaseEntity {
 
     /** 主图URL */
     private String mainImage;
+
+    /** 商品简介/描述 */
+    private String description;
 }

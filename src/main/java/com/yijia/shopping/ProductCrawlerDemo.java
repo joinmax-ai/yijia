@@ -310,6 +310,7 @@ public class ProductCrawlerDemo {
             product.setWeight(BigDecimal.valueOf(0.5 + random.nextDouble() * 10).setScale(2, RoundingMode.HALF_UP));
             product.setStatus(1);
             product.setMainImage(generatePlaceholderImage(product.getSku()));
+            product.setDescription("优质正品 " + brandName + " " + category.getName() + "，品质保证，全国联保，售后无忧");
             product.setCreateTime(LocalDateTime.now());
             product.setUpdateTime(LocalDateTime.now());
 
