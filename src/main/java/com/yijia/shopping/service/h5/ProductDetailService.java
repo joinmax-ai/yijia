@@ -4,6 +4,7 @@ import com.yijia.shopping.dao.h5.mongo.ProductDetailRepository;
 import com.yijia.shopping.dao.h5.mongo.ProductReviewRepository;
 import com.yijia.shopping.entity.mongo.ProductDetailDoc;
 import com.yijia.shopping.entity.mongo.ProductReviewDoc;
+import com.yijia.shopping.common.model.MongoPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -57,9 +58,13 @@ public class ProductDetailService {
     /**
      * 获取商品评论列表
      */
-    public Page<ProductReviewDoc> getReviews(Long productId, int pageNo, int pageSize) {
+    /**
+     * 获取商品评论列表
+     */
+    public MongoPage<ProductReviewDoc> getReviews(Long productId, int pageNo, int pageSize) {
         PageRequest pageRequest = PageRequest.of(pageNo - 1, pageSize, Sort.by(Sort.Direction.DESC, "createTime"));
-        return reviewRepository.findByProductId(productId, pageRequest);
+        Page<ProductReviewDoc> page = reviewRepository.findByProductId(productId, pageRequest);
+        return new MongoPage<>(page.getContent(), page.getPageable(), page.getTotalElements());
     }
 
     /**

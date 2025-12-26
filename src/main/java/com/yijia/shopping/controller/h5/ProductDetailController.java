@@ -1,6 +1,9 @@
 package com.yijia.shopping.controller.h5;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.yijia.shopping.common.model.MongoPage;
+import com.yijia.shopping.common.model.MpPage;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.entity.admin.Product;
@@ -13,7 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -52,7 +55,7 @@ public class ProductDetailController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
 
-        Page<ProductReviewDoc> page = productDetailService.getReviews(productId, pageNo, pageSize);
+        MongoPage<ProductReviewDoc> page = productDetailService.getReviews(productId, pageNo, pageSize);
         Map<String, Object> stats = productDetailService.getReviewStats(productId);
 
         Map<String, Object> result = new HashMap<>();
@@ -119,6 +122,44 @@ public class ProductDetailController {
         private List<String> images;
         private String videoUrl;
         private Boolean anonymous;
+    }
+
+    @GetMapping("/list")
+    @Operation(summary = "商品列表")
+    public Result<MpPage<Product>> list(
+            @RequestParam(required = false) String categoryCode,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") Integer pageNo,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+
+        MpPage<Product> page = new MpPage<>(pageNo, pageSize);
+        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
+
+        if (StringUtils.hasText(categoryCode)) {
+            wrapper.eq(Product::getCategoryCode, categoryCode);
+        }
+
+        if (StringUtils.hasText(keyword)) {
+            wrapper.and(w -> w.like(Product::getName, keyword)
+                    .or()
+                    .like(Product::getDescription, keyword));
+        }
+
+        wrapper.eq(Product::getStatus, 1); // 上架商品
+        wrapper.orderByDesc(Product::getCreateTime)
+                .orderByDesc(Product::getId);
+
+        productDao.selectPage(page, wrapper);
+        return Result.success(page);
+    }
+
+    @GetMapping("/search")
+    @Operation(summary = "搜索商品")
+    public Result<MpPage<Product>> search(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "1") Integer pageNo,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return list(null, keyword, pageNo, pageSize);
     }
 
     @GetMapping("/recommend/similar/{productId}")
