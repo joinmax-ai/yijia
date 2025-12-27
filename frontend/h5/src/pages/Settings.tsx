@@ -87,7 +87,7 @@ const Settings = () => {
             修改密码
           </List.Item>
           <List.Item 
-            onClick={() => Toast.show('功能开发中')}
+            onClick={() => navigate('/phone/bind')}
             arrow
           >
             绑定手机号

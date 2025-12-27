@@ -24,6 +24,7 @@ import ProfileEdit from './pages/ProfileEdit';
 import HelpCenter from './pages/HelpCenter';
 import Settings from './pages/Settings';
 import ChangePassword from './pages/ChangePassword';
+import BindPhone from './pages/BindPhone';
 import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
@@ -88,6 +89,7 @@ function App() {
           <Route path="/help" element={<HelpCenter />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/password/change" element={<ChangePassword />} />
+          <Route path="/phone/bind" element={<BindPhone />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

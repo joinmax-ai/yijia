@@ -60,10 +60,10 @@ const LoginPC = () => {
                         margin: '0 auto 16px',
                         boxShadow: '0 4px 12px rgba(255,68,0,0.3)'
                     }}>
-                        <span style={{ fontSize: 28, color: '#fff', fontWeight: 'bold' }}>易</span>
+                        <span style={{ fontSize: 28, color: '#fff', fontWeight: 'bold' }}>商城</span>
                     </div>
                     <Title level={3} style={{ marginBottom: 8 }}>欢迎回来</Title>
-                    <Text type="secondary">登录易佳商城，享受购物乐趣</Text>
+                    <Text type="secondary">登录商城，享受购物乐趣</Text>
                 </div>
 
                 {/* Login Form */}

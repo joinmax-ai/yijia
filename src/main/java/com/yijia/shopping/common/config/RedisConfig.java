@@ -57,4 +57,16 @@ public class RedisConfig {
 
         return template;
     }
+
+    /**
+     * Redis消息监听容器
+     * 用于监听Key过期事件
+     */
+    @Bean
+    public org.springframework.data.redis.listener.RedisMessageListenerContainer redisMessageListenerContainer(
+            RedisConnectionFactory connectionFactory) {
+        org.springframework.data.redis.listener.RedisMessageListenerContainer container = new org.springframework.data.redis.listener.RedisMessageListenerContainer();
+        container.setConnectionFactory(connectionFactory);
+        return container;
+    }
 }
