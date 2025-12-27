@@ -2,12 +2,12 @@ package com.yijia.shopping.service.gov;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.common.util.SignUtils;
 import cn.hutool.crypto.digest.DigestUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 政府卖场API客户端服务
@@ -30,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 public class MallApiService {
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String MALL_TOKEN_KEY = "mall:api:token";
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -52,7 +51,8 @@ public class MallApiService {
      */
     public String getToken() {
         // 先从缓存获取
-        String cachedToken = (String) redisTemplate.opsForValue().get(MALL_TOKEN_KEY);
+        Object cachedTokenObj = redisUtil.get(MALL_TOKEN_KEY);
+        String cachedToken = cachedTokenObj != null ? cachedTokenObj.toString() : null;
         if (cachedToken != null) {
             return cachedToken;
         }
@@ -77,7 +77,7 @@ public class MallApiService {
                 int expiresIn = result.getIntValue("expires_in");
 
                 // 缓存Token，提前30分钟过期
-                redisTemplate.opsForValue().set(MALL_TOKEN_KEY, token, expiresIn - 1800, TimeUnit.SECONDS);
+                redisUtil.set(MALL_TOKEN_KEY, token, expiresIn - 1800);
                 log.info("获取电子卖场Token成功");
                 return token;
             } else {

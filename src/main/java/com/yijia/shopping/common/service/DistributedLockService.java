@@ -1,14 +1,12 @@
 package com.yijia.shopping.common.service;
 
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
@@ -20,7 +18,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class DistributedLockService {
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String LOCK_PREFIX = "distributed_lock:";
     private static final long DEFAULT_LOCK_TIMEOUT = 10; // 默认锁超时时款
@@ -44,10 +42,7 @@ public class DistributedLockService {
         String key = LOCK_PREFIX + lockKey;
         String value = UUID.randomUUID().toString();
 
-        Boolean success = redisTemplate.opsForValue()
-                .setIfAbsent(key, value, lockTimeout, TimeUnit.SECONDS);
-
-        if (Boolean.TRUE.equals(success)) {
+        if (redisUtil.setIfAbsent(key, value, lockTimeout)) {
             return value;
         }
         return null;
@@ -67,10 +62,7 @@ public class DistributedLockService {
         long startTime = System.currentTimeMillis();
 
         while (System.currentTimeMillis() - startTime < waitTimeout) {
-            Boolean success = redisTemplate.opsForValue()
-                    .setIfAbsent(key, value, lockTimeout, TimeUnit.SECONDS);
-
-            if (Boolean.TRUE.equals(success)) {
+            if (redisUtil.setIfAbsent(key, value, lockTimeout)) {
                 return value;
             }
 
@@ -93,9 +85,10 @@ public class DistributedLockService {
      * @return 是否成功释放
      */
     public boolean unlock(String lockKey, String lockValue) {
+        if (lockValue == null)
+            return false;
         String key = LOCK_PREFIX + lockKey;
-        DefaultRedisScript<Long> script = new DefaultRedisScript<>(UNLOCK_SCRIPT, Long.class);
-        Long result = redisTemplate.execute(script, Collections.singletonList(key), lockValue);
+        Long result = redisUtil.executeScript(UNLOCK_SCRIPT, Long.class, Collections.singletonList(key), lockValue);
         return result != null && result == 1;
     }
 
@@ -122,7 +115,7 @@ public class DistributedLockService {
     public <T> T executeWithLock(String lockKey, long lockTimeout, long waitTimeout, Supplier<T> supplier) {
         String lockValue = tryLockWithWait(lockKey, lockTimeout, waitTimeout);
         if (lockValue == null) {
-            throw new RuntimeException("获取锁失 " + lockKey);
+            throw new RuntimeException("获取锁失败: " + lockKey);
         }
 
         try {

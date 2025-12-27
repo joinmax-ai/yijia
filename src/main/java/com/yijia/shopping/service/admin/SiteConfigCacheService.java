@@ -1,12 +1,10 @@
 package com.yijia.shopping.service.admin;
 
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.entity.common.SiteConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-
-import java.util.concurrent.TimeUnit;
 
 /**
  * 网站配置缓存服务
@@ -17,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 public class SiteConfigCacheService {
 
     private final SysConfigService sysConfigService;
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String SITE_CONFIG_KEY = "site:config";
     private static final long CACHE_EXPIRE_HOURS = 24; // 缓存24小时
@@ -27,7 +25,7 @@ public class SiteConfigCacheService {
      */
     public SiteConfig getSiteConfig() {
         // 1. 先从缓存获取
-        Object cached = redisTemplate.opsForValue().get(SITE_CONFIG_KEY);
+        Object cached = redisUtil.get(SITE_CONFIG_KEY);
         if (cached instanceof SiteConfig) {
             log.debug("从缓存获取网站配置");
             return (SiteConfig) cached;
@@ -38,7 +36,7 @@ public class SiteConfigCacheService {
         SiteConfig config = loadFromDatabase();
 
         // 3. 存入缓存
-        redisTemplate.opsForValue().set(SITE_CONFIG_KEY, config, CACHE_EXPIRE_HOURS, TimeUnit.HOURS);
+        redisUtil.set(SITE_CONFIG_KEY, config, CACHE_EXPIRE_HOURS * 3600);
 
         return config;
     }
@@ -95,7 +93,7 @@ public class SiteConfigCacheService {
      */
     public void refreshCache() {
         log.info("刷新网站配置缓存");
-        redisTemplate.delete(SITE_CONFIG_KEY);
+        redisUtil.delete(SITE_CONFIG_KEY);
         getSiteConfig(); // 重新加载并缓存
     }
 
@@ -104,6 +102,6 @@ public class SiteConfigCacheService {
      */
     public void clearCache() {
         log.info("清除网站配置缓存");
-        redisTemplate.delete(SITE_CONFIG_KEY);
+        redisUtil.delete(SITE_CONFIG_KEY);
     }
 }

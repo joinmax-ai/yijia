@@ -2,14 +2,15 @@ package com.yijia.shopping.common.service;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PostConstruct;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
@@ -27,7 +28,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class TwoLevelCacheService {
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
     private final DistributedLockService lockService;
 
     // 空值标记
@@ -102,7 +103,9 @@ public class TwoLevelCacheService {
         }
 
         // 2. 再查Redis缓存 (L2)
-        String redisValue = redisTemplate.opsForValue().get(key);
+        Object redisObj = redisUtil.get(key);
+        String redisValue = redisObj != null ? redisObj.toString() : null;
+
         if (redisValue != null) {
             if (NULL_VALUE.equals(redisValue)) {
                 // 回填本地缓存在
@@ -130,13 +133,13 @@ public class TwoLevelCacheService {
             if (value != null) {
                 // 写入Redis (L2) - 使用随机过期时间防雪崩
                 long randomTtl = randomizeTtl(redisTtlSeconds);
-                redisTemplate.opsForValue().set(key, value, randomTtl, TimeUnit.SECONDS);
+                redisUtil.set(key, value, randomTtl);
                 // 写入本地缓存 (L1)
                 localCache.put(key, value);
                 log.debug("数据加载并缓 {}", key);
             } else {
                 // 缓存空防止穿
-                redisTemplate.opsForValue().set(key, NULL_VALUE, 60, TimeUnit.SECONDS);
+                redisUtil.set(key, NULL_VALUE, 60);
                 localCache.put(key, NULL_VALUE);
                 log.debug("缓存空1款 {}", key);
             }
@@ -159,10 +162,10 @@ public class TwoLevelCacheService {
         Cache<String, String> localCache = cacheMap.getOrDefault(cacheType, defaultCache);
 
         if (value == null) {
-            redisTemplate.opsForValue().set(key, NULL_VALUE, 60, TimeUnit.SECONDS);
+            redisUtil.set(key, NULL_VALUE, 60);
             localCache.put(key, NULL_VALUE);
         } else {
-            redisTemplate.opsForValue().set(key, value, redisTtlSeconds, TimeUnit.SECONDS);
+            redisUtil.set(key, value, redisTtlSeconds);
             localCache.put(key, value);
         }
     }
@@ -187,7 +190,9 @@ public class TwoLevelCacheService {
         }
 
         // 再查Redis
-        String redisValue = redisTemplate.opsForValue().get(key);
+        Object redisObj = redisUtil.get(key);
+        String redisValue = redisObj != null ? redisObj.toString() : null;
+
         if (redisValue != null) {
             localCache.put(key, redisValue);
             return NULL_VALUE.equals(redisValue) ? null : redisValue;
@@ -234,7 +239,7 @@ public class TwoLevelCacheService {
     public void delete(String key, String cacheType) {
         Cache<String, String> localCache = cacheMap.getOrDefault(cacheType, defaultCache);
         localCache.invalidate(key);
-        redisTemplate.delete(key);
+        redisUtil.delete(key);
         log.debug("删除缓存: {}", key);
     }
 
@@ -306,7 +311,7 @@ public class TwoLevelCacheService {
      * 添加元素Redis Set
      */
     public void addToSet(String key, String value) {
-        redisTemplate.opsForSet().add(key, value);
+        redisUtil.sAdd(key, value);
         log.debug("添加到Set: {} -> {}", key, value);
     }
 
@@ -314,31 +319,32 @@ public class TwoLevelCacheService {
      * Redis Set 移除元素
      */
     public void removeFromSet(String key, String value) {
-        redisTemplate.opsForSet().remove(key, value);
+        redisUtil.sRemove(key, value);
         log.debug("从Set移除: {} -> {}", key, value);
     }
 
     /**
      * 获取 Redis Set 款有成
      */
-    public java.util.Set<String> getSetMembers(String key) {
-        var members = redisTemplate.opsForSet().members(key);
-        return members != null ? members : java.util.Collections.emptySet();
+    public Set<String> getSetMembers(String key) {
+        Set<Object> members = redisUtil.sMembers(key);
+        if (members == null) {
+            return java.util.Collections.emptySet();
+        }
+        return members.stream().map(Object::toString).collect(java.util.stream.Collectors.toSet());
     }
 
     /**
      * 检查元素是否在 Redis Set
      */
     public boolean isSetMember(String key, String value) {
-        Boolean result = redisTemplate.opsForSet().isMember(key, value);
-        return result != null && result;
+        return redisUtil.sIsMember(key, value);
     }
 
     /**
      * 获取 Redis Set 大小
      */
     public long getSetSize(String key) {
-        Long size = redisTemplate.opsForSet().size(key);
-        return size != null ? size : 0;
+        return redisUtil.sSize(key);
     }
 }

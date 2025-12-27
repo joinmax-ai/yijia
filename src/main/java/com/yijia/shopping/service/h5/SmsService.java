@@ -1,5 +1,6 @@
 package com.yijia.shopping.service.h5;
 
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.entity.common.SiteConfig;
 import com.yijia.shopping.entity.mongo.SmsRecordDoc;
 import com.yijia.shopping.service.admin.SiteConfigCacheService;
@@ -10,13 +11,11 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 短信服务（模拟）
@@ -30,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 public class SmsService {
 
     private final MongoTemplate mongoTemplate;
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
     private final SiteConfigCacheService siteConfigCacheService;
 
     // 短信类型
@@ -98,11 +97,11 @@ public class SmsService {
 
         // 保存验证码到Redis，用于快速验证
         String codeKey = SMS_CODE_KEY_PREFIX + phone + ":" + type;
-        redisTemplate.opsForValue().set(codeKey, code, expireSeconds, TimeUnit.SECONDS);
+        redisUtil.set(codeKey, code, expireSeconds);
 
         // 保存记录ID到Redis，过期时自动触发状态更新
         String recordKey = SMS_RECORD_KEY_PREFIX + record.getId();
-        redisTemplate.opsForValue().set(recordKey, record.getId(), expireSeconds, TimeUnit.SECONDS);
+        redisUtil.set(recordKey, record.getId(), expireSeconds);
 
         log.info("【模拟短信】手机号: {}, 验证码: {}, 有效期: {}秒", phone, code, expireSeconds);
 
@@ -115,11 +114,12 @@ public class SmsService {
     public boolean verifyCode(String phone, String code, Integer type) {
         // 先从Redis验证（快速）
         String codeKey = SMS_CODE_KEY_PREFIX + phone + ":" + type;
-        String savedCode = redisTemplate.opsForValue().get(codeKey);
+        Object savedCodeObj = redisUtil.get(codeKey);
+        String savedCode = savedCodeObj != null ? savedCodeObj.toString() : null;
 
         if (savedCode != null && savedCode.equals(code)) {
             // 验证成功，删除Redis中的验证码
-            redisTemplate.delete(codeKey);
+            redisUtil.delete(codeKey);
 
             // 更新MongoDB中的状态
             Query query = new Query(Criteria.where("phone").is(phone)

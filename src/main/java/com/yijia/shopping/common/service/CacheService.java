@@ -1,13 +1,12 @@
 package com.yijia.shopping.common.service;
 
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Random;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
+
 import java.util.function.Supplier;
 
 /**
@@ -19,7 +18,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class CacheService {
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
     private final DistributedLockService lockService;
 
     private static final Random RANDOM = new Random();
@@ -40,7 +39,8 @@ public class CacheService {
      */
     public String getOrLoad(String key, long ttlSeconds, Supplier<String> loader) {
         // 1. 先查缓存在
-        String cached = redisTemplate.opsForValue().get(key);
+        Object cachedObj = redisUtil.get(key);
+        String cached = cachedObj != null ? cachedObj.toString() : null;
 
         // 2. 如果是空值标记，说明数据不存在（防止穿）
         if (NULL_VALUE.equals(cached)) {
@@ -56,7 +56,9 @@ public class CacheService {
         String lockKey = "cache_lock:" + key;
         return lockService.executeWithLock(lockKey, () -> {
             // 双重款
-            String doubleCheck = redisTemplate.opsForValue().get(key);
+            Object doubleCheckObj = redisUtil.get(key);
+            String doubleCheck = doubleCheckObj != null ? doubleCheckObj.toString() : null;
+
             if (doubleCheck != null) {
                 return NULL_VALUE.equals(doubleCheck) ? null : doubleCheck;
             }
@@ -67,10 +69,10 @@ public class CacheService {
             if (value != null) {
                 // 数据存在，使用随机过期时间防止雪
                 long actualTtl = addRandomOffset(ttlSeconds);
-                redisTemplate.opsForValue().set(key, value, actualTtl, TimeUnit.SECONDS);
+                redisUtil.set(key, value, actualTtl);
             } else {
                 // 数据不存在，缓存空防止穿
-                redisTemplate.opsForValue().set(key, NULL_VALUE, NULL_VALUE_TTL, TimeUnit.SECONDS);
+                redisUtil.set(key, NULL_VALUE, NULL_VALUE_TTL);
             }
 
             return value;
@@ -84,10 +86,10 @@ public class CacheService {
     public void set(String key, String value, long ttlSeconds) {
         if (value == null) {
             // 缓存空防止穿
-            redisTemplate.opsForValue().set(key, NULL_VALUE, NULL_VALUE_TTL, TimeUnit.SECONDS);
+            redisUtil.set(key, NULL_VALUE, NULL_VALUE_TTL);
         } else {
             long actualTtl = addRandomOffset(ttlSeconds);
-            redisTemplate.opsForValue().set(key, value, actualTtl, TimeUnit.SECONDS);
+            redisUtil.set(key, value, actualTtl);
         }
     }
 
@@ -95,14 +97,16 @@ public class CacheService {
      * 直接设置缓存（固定过期时间）
      */
     public void setFixed(String key, String value, long ttlSeconds) {
-        redisTemplate.opsForValue().set(key, value, ttlSeconds, TimeUnit.SECONDS);
+        redisUtil.set(key, value, ttlSeconds);
     }
 
     /**
      * 获取缓存在
      */
     public String get(String key) {
-        String value = redisTemplate.opsForValue().get(key);
+        Object valueObj = redisUtil.get(key);
+        String value = valueObj != null ? valueObj.toString() : null;
+
         if (NULL_VALUE.equals(value)) {
             return null;
         }
@@ -113,32 +117,28 @@ public class CacheService {
      * 删除缓存在
      */
     public void delete(String key) {
-        redisTemplate.delete(key);
+        redisUtil.delete(key);
     }
 
     /**
      * 批量删除缓存在
      */
     public void deleteByPattern(String pattern) {
-        Set<String> keys = redisTemplate.keys(pattern);
-        if (keys != null && !keys.isEmpty()) {
-            redisTemplate.delete(keys);
-        }
+        redisUtil.deletePattern(pattern);
     }
 
     /**
      * 判断key是否存在
      */
     public boolean hasKey(String key) {
-        Boolean exists = redisTemplate.hasKey(key);
-        return exists != null && exists;
+        return redisUtil.hasKey(key);
     }
 
     /**
      * 刷新过期时间隔
      */
     public void expire(String key, long ttlSeconds) {
-        redisTemplate.expire(key, ttlSeconds, TimeUnit.SECONDS);
+        redisUtil.setExpire(key, ttlSeconds);
     }
 
     /**
@@ -169,7 +169,7 @@ public class CacheService {
             return "category:list";
         }
 
-        /** 分类树缓*/
+        /** 分类树缓 */
         public static String categoryTree() {
             return "category:tree";
         }
@@ -222,9 +222,9 @@ public class CacheService {
         public static final long TWO_HOURS = 7200;
         /** 12小时 */
         public static final long TWELVE_HOURS = 43200;
-        /** 1*/
+        /** 1 */
         public static final long ONE_DAY = 86400;
-        /** 7*/
+        /** 7 */
         public static final long ONE_WEEK = 604800;
     }
 }

@@ -2,11 +2,11 @@ package com.yijia.shopping.common.service;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -16,7 +16,6 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 微信小程序服务
@@ -32,7 +31,7 @@ public class WechatMiniService {
     @Value("${wechat.mini.app-secret:}")
     private String appSecret;
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
     private final RestTemplate restTemplate = new RestTemplate();
 
     // 缓存key前缀
@@ -69,7 +68,7 @@ public class WechatMiniService {
 
             // 缓存session_key用于后续解密
             String cacheKey = SESSION_KEY_PREFIX + openId;
-            redisTemplate.opsForValue().set(cacheKey, sessionKey, SESSION_EXPIRE_HOURS, TimeUnit.HOURS);
+            redisUtil.set(cacheKey, sessionKey, SESSION_EXPIRE_HOURS * 3600);
 
             LoginResult result = new LoginResult();
             result.setSuccess(true);
@@ -171,7 +170,8 @@ public class WechatMiniService {
      */
     private String getAccessToken() {
         String cacheKey = "wechat:access_token:" + appId;
-        String token = redisTemplate.opsForValue().get(cacheKey);
+        Object tokenObj = redisUtil.get(cacheKey);
+        String token = tokenObj != null ? tokenObj.toString() : null;
         if (token != null) {
             return token;
         }
@@ -187,7 +187,7 @@ public class WechatMiniService {
         int expiresIn = json.getIntValue("expires_in");
 
         // 缓存access_token，提分钟过期
-        redisTemplate.opsForValue().set(cacheKey, token, expiresIn - 300, TimeUnit.SECONDS);
+        redisUtil.set(cacheKey, token, expiresIn - 300);
 
         return token;
     }
@@ -197,7 +197,8 @@ public class WechatMiniService {
      */
     private String getSessionKey(String openId) {
         String cacheKey = SESSION_KEY_PREFIX + openId;
-        return redisTemplate.opsForValue().get(cacheKey);
+        Object val = redisUtil.get(cacheKey);
+        return val != null ? val.toString() : null;
     }
 
     /**

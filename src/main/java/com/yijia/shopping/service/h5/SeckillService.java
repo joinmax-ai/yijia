@@ -2,6 +2,7 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.service.DistributedLockService;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.SeckillActivityDao;
 import com.yijia.shopping.dao.h5.SeckillOrderDao;
 import com.yijia.shopping.dao.h5.SeckillProductDao;
@@ -11,7 +12,6 @@ import com.yijia.shopping.entity.admin.SeckillProduct;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +20,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 秒杀服务
@@ -33,7 +32,7 @@ public class SeckillService {
     private final SeckillActivityDao activityDao;
     private final SeckillProductDao productDao;
     private final SeckillOrderDao orderDao;
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
     private final DistributedLockService lockService;
 
     // Redis Key前缀
@@ -52,7 +51,7 @@ public class SeckillService {
 
         for (SeckillProduct product : products) {
             String stockKey = SECKILL_STOCK_KEY + product.getId();
-            redisTemplate.opsForValue().set(stockKey, String.valueOf(product.getStock()), 24, TimeUnit.HOURS);
+            redisUtil.set(stockKey, product.getStock(), 24 * 3600);
             log.info("预热秒杀库存: productId={}, stock={}", product.getId(), product.getStock());
         }
     }
@@ -102,7 +101,8 @@ public class SeckillService {
         // 从Redis获取实现时库存在
         for (SeckillProduct product : products) {
             String stockKey = SECKILL_STOCK_KEY + product.getId();
-            String stock = redisTemplate.opsForValue().get(stockKey);
+            Object stockObj = redisUtil.get(stockKey);
+            String stock = stockObj != null ? stockObj.toString() : null;
             if (stock != null) {
                 product.setStock(Integer.parseInt(stock));
             }
@@ -149,22 +149,23 @@ public class SeckillService {
         // 3. 检查限制
         if (product.getLimitCount() > 0) {
             String memberKey = SECKILL_MEMBER_KEY + seckillProductId + ":" + memberId;
-            String purchased = redisTemplate.opsForValue().get(memberKey);
+            Object purchasedObj = redisUtil.get(memberKey);
+            String purchased = purchasedObj != null ? purchasedObj.toString() : null;
             int alreadyPurchased = purchased != null ? Integer.parseInt(purchased) : 0;
             if (alreadyPurchased + quantity > product.getLimitCount()) {
                 result.setSuccess(false);
-                result.setMessage("超出限购数量，您已购 + alreadyPurchased + ");
+                result.setMessage("超出限购数量，您已购 " + alreadyPurchased);
                 return result;
             }
         }
 
         // 4. Redis扣减库存（原子操作）
         String stockKey = SECKILL_STOCK_KEY + seckillProductId;
-        Long remaining = redisTemplate.opsForValue().decrement(stockKey, quantity);
+        long remaining = redisUtil.decrement(stockKey, quantity);
 
-        if (remaining == null || remaining < 0) {
+        if (remaining < 0) {
             // 库存不足，回
-            redisTemplate.opsForValue().increment(stockKey, quantity);
+            redisUtil.increment(stockKey, quantity);
             result.setSuccess(false);
             result.setMessage("库存不足");
             return result;
@@ -191,8 +192,8 @@ public class SeckillService {
         // 6. 更新购买记录
         if (product.getLimitCount() > 0) {
             String memberKey = SECKILL_MEMBER_KEY + seckillProductId + ":" + memberId;
-            redisTemplate.opsForValue().increment(memberKey, quantity);
-            redisTemplate.expire(memberKey, 24, TimeUnit.HOURS);
+            redisUtil.increment(memberKey, quantity);
+            redisUtil.setExpire(memberKey, 24 * 3600);
         }
 
         // 7. 更新数据库库存和款量（异步更新或定时同步）
@@ -221,13 +222,13 @@ public class SeckillService {
 
         // 恢复库存在
         String stockKey = SECKILL_STOCK_KEY + order.getSeckillProductId();
-        redisTemplate.opsForValue().increment(stockKey, order.getQuantity());
+        redisUtil.increment(stockKey, order.getQuantity());
 
         // 恢复购买限制
         SeckillProduct product = productDao.selectById(order.getSeckillProductId());
         if (product != null && product.getLimitCount() > 0) {
             String memberKey = SECKILL_MEMBER_KEY + order.getSeckillProductId() + ":" + order.getMemberId();
-            redisTemplate.opsForValue().decrement(memberKey, order.getQuantity());
+            redisUtil.decrement(memberKey, order.getQuantity());
         }
 
         // 更新订单状态,

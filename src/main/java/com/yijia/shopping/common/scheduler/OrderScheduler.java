@@ -1,6 +1,7 @@
 package com.yijia.shopping.common.scheduler;
 
 import com.yijia.shopping.common.service.MessageService;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.OrderItemDao;
 import com.yijia.shopping.dao.h5.ProductSkuDao;
@@ -9,7 +10,6 @@ import com.yijia.shopping.entity.h5.Order;
 import com.yijia.shopping.entity.h5.OrderItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +17,7 @@ import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 订单定时任务 - 使用Redis延迟队列实现现精确超时取消
@@ -30,7 +31,7 @@ public class OrderScheduler {
     private final OrderItemDao orderItemDao;
     private final ProductSkuDao productSkuDao;
     private final MessageService messageService;
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String STOCK_KEY = "product:stock:";
 
@@ -46,7 +47,7 @@ public class OrderScheduler {
      */
     public void addToDelayQueue(String orderId) {
         long expireTime = System.currentTimeMillis() + ORDER_TIMEOUT_MS;
-        redisTemplate.opsForZSet().add(ORDER_DELAY_QUEUE, orderId, expireTime);
+        redisUtil.zAdd(ORDER_DELAY_QUEUE, orderId, expireTime);
         log.info("订单加入延迟队列: orderId={}, expireTime={}", orderId, expireTime);
     }
 
@@ -55,7 +56,7 @@ public class OrderScheduler {
      * 支付成功时调用此方法
      */
     public void removeFromDelayQueue(String orderId) {
-        redisTemplate.opsForZSet().remove(ORDER_DELAY_QUEUE, orderId);
+        redisUtil.zRemove(ORDER_DELAY_QUEUE, orderId);
         log.info("订单移出延迟队列: orderId={}", orderId);
     }
 
@@ -68,18 +69,21 @@ public class OrderScheduler {
         long now = System.currentTimeMillis();
 
         // 获取款有已到期的订单（score <= now
-        Set<String> expiredOrders = redisTemplate.opsForZSet()
-                .rangeByScore(ORDER_DELAY_QUEUE, 0, now);
+        Set<Object> expiredOrdersObj = redisUtil.zRangeByScore(ORDER_DELAY_QUEUE, 0, now);
 
-        if (expiredOrders == null || expiredOrders.isEmpty()) {
+        if (expiredOrdersObj == null || expiredOrdersObj.isEmpty()) {
             return;
         }
+
+        Set<String> expiredOrders = expiredOrdersObj.stream()
+                .map(Object::toString)
+                .collect(Collectors.toSet());
 
         for (String orderId : expiredOrders) {
             try {
                 // 先从队列移除，防止重复处
-                Long removed = redisTemplate.opsForZSet().remove(ORDER_DELAY_QUEUE, orderId);
-                if (removed != null && removed > 0) {
+                long removed = redisUtil.zRemove(ORDER_DELAY_QUEUE, orderId);
+                if (removed > 0) {
                     cancelTimeoutOrder(orderId);
                 }
             } catch (Exception e) {
@@ -130,7 +134,7 @@ public class OrderScheduler {
         for (OrderItem item : items) {
             // 恢复Redis库存在
             String stockKey = STOCK_KEY + item.getSku();
-            redisTemplate.opsForValue().increment(stockKey, item.getQuantity());
+            redisUtil.increment(stockKey, item.getQuantity());
 
             // 恢复数据库库存
             ProductSku sku = productSkuDao.selectById(item.getSku());

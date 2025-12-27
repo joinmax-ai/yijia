@@ -1,11 +1,11 @@
 package com.yijia.shopping.common.scheduler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.CouponDao;
 import com.yijia.shopping.entity.admin.Coupon;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 优惠券定时任- 使用Redis ZSet实现现精确过期款
@@ -31,7 +32,7 @@ import java.util.Set;
 public class CouponScheduler {
 
     private final CouponDao couponDao;
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     // Redis延迟队列Key（使用ZSet，score为过期时间戳
     private static final String COUPON_EXPIRE_QUEUE = "coupon:expire:queue";
@@ -45,7 +46,7 @@ public class CouponScheduler {
             return;
         }
         long expireTimestamp = endTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-        redisTemplate.opsForZSet().add(COUPON_EXPIRE_QUEUE, String.valueOf(couponId), expireTimestamp);
+        redisUtil.zAdd(COUPON_EXPIRE_QUEUE, String.valueOf(couponId), expireTimestamp);
         log.info("优惠券加入过期监控队 couponId={}, expireTime={}", couponId, endTime);
     }
 
@@ -54,7 +55,7 @@ public class CouponScheduler {
      * 删除优惠券或手动禁用时调
      */
     public void removeFromExpireQueue(Long couponId) {
-        redisTemplate.opsForZSet().remove(COUPON_EXPIRE_QUEUE, String.valueOf(couponId));
+        redisUtil.zRemove(COUPON_EXPIRE_QUEUE, String.valueOf(couponId));
         log.info("优惠券移出过期监控队 couponId={}", couponId);
     }
 
@@ -66,12 +67,15 @@ public class CouponScheduler {
         long now = System.currentTimeMillis();
 
         // 获取款有已过期的优惠券（score <= now
-        Set<String> expiredCoupons = redisTemplate.opsForZSet()
-                .rangeByScore(COUPON_EXPIRE_QUEUE, 0, now);
+        Set<Object> expiredCouponsObj = redisUtil.zRangeByScore(COUPON_EXPIRE_QUEUE, 0, now);
 
-        if (expiredCoupons == null || expiredCoupons.isEmpty()) {
+        if (expiredCouponsObj == null || expiredCouponsObj.isEmpty()) {
             return;
         }
+
+        Set<String> expiredCoupons = expiredCouponsObj.stream()
+                .map(Object::toString)
+                .collect(Collectors.toSet());
 
         log.info("款测到 {} 个优惠券已过期，款始处..", expiredCoupons.size());
 
@@ -79,8 +83,8 @@ public class CouponScheduler {
             try {
                 Long couponId = Long.parseLong(couponIdStr);
                 // 先从队列移除，防止重复处
-                Long removed = redisTemplate.opsForZSet().remove(COUPON_EXPIRE_QUEUE, couponIdStr);
-                if (removed != null && removed > 0) {
+                long removed = redisUtil.zRemove(COUPON_EXPIRE_QUEUE, couponIdStr);
+                if (removed > 0) {
                     expireCoupon(couponId);
                 }
             } catch (Exception e) {
@@ -124,7 +128,7 @@ public class CouponScheduler {
 
         try {
             // 清空旧队列（确保与数据库同步
-            redisTemplate.delete(COUPON_EXPIRE_QUEUE);
+            redisUtil.delete(COUPON_EXPIRE_QUEUE);
 
             // 查询款有启用用状态的优惠
             List<Coupon> activeCoupons = couponDao.selectList(

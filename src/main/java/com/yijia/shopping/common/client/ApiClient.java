@@ -2,11 +2,11 @@ package com.yijia.shopping.common.client;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.common.util.SignUtils;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class ApiClient {
 
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisUtil redisUtil;
     private final OkHttpClient httpClient = new OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
@@ -51,8 +51,8 @@ public class ApiClient {
     private static final String TOKEN_KEY = "mall:access_token";
     private static final MediaType FORM = MediaType.parse("application/x-www-form-urlencoded");
 
-    public ApiClient(RedisTemplate<String, Object> redisTemplate) {
-        this.redisTemplate = redisTemplate;
+    public ApiClient(RedisUtil redisUtil) {
+        this.redisUtil = redisUtil;
     }
 
     // ==================== Getters for Config ====================
@@ -80,7 +80,7 @@ public class ApiClient {
      */
     public String getAccessToken() {
         // 先从Redis获取
-        Object cached = redisTemplate.opsForValue().get(TOKEN_KEY);
+        Object cached = redisUtil.get(TOKEN_KEY);
         if (cached != null) {
             return cached.toString();
         }
@@ -110,7 +110,7 @@ public class ApiClient {
                 Integer expiresIn = result.getInteger("expires_in");
 
                 // 缓存Token（提前30分钟过期
-                redisTemplate.opsForValue().set(TOKEN_KEY, token, expiresIn - 1800, TimeUnit.SECONDS);
+                redisUtil.set(TOKEN_KEY, token, expiresIn - 1800);
                 return token;
             } else {
                 log.error("获取Token失败: {}", json.getString("desc"));

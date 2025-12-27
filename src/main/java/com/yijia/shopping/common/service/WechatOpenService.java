@@ -3,9 +3,10 @@ package com.yijia.shopping.common.service;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.yijia.shopping.common.util.RedisUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
@@ -13,13 +14,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 微信款放平台服务（网页扫码登录
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class WechatOpenService {
 
     @Value("${wechat.open.app-id:}")
@@ -31,14 +32,10 @@ public class WechatOpenService {
     @Value("${wechat.open.redirect-uri:}")
     private String redirectUri;
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String STATE_KEY = "wechat:login:state:";
     private static final int STATE_EXPIRE_SECONDS = 300; // 5分钟
-
-    public WechatOpenService(StringRedisTemplate redisTemplate) {
-        this.redisTemplate = redisTemplate;
-    }
 
     /**
      * 生成微信扫码登录URL
@@ -48,7 +45,7 @@ public class WechatOpenService {
     public Map<String, String> getLoginUrl() {
         // 生成防CSRF的state
         String state = UUID.randomUUID().toString().replace("-", "");
-        redisTemplate.opsForValue().set(STATE_KEY + state, "pending", STATE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        redisUtil.set(STATE_KEY + state, "pending", STATE_EXPIRE_SECONDS);
 
         String url = "https://open.weixin.qq.com/connect/qrconnect" +
                 "appid=" + appId +
@@ -68,9 +65,10 @@ public class WechatOpenService {
      * 验证state是否有效
      */
     public boolean verifyState(String state) {
-        String value = redisTemplate.opsForValue().get(STATE_KEY + state);
+        Object valueObj = redisUtil.get(STATE_KEY + state);
+        String value = valueObj != null ? valueObj.toString() : null;
         if (value != null) {
-            redisTemplate.delete(STATE_KEY + state);
+            redisUtil.delete(STATE_KEY + state);
             return true;
         }
         return false;

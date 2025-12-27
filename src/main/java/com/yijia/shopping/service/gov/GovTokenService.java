@@ -1,13 +1,12 @@
 package com.yijia.shopping.service.gov;
 
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 政府对接Token服务
@@ -18,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class GovTokenService {
 
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String GOV_TOKEN_PREFIX = "gov:token:";
     private static final int TOKEN_EXPIRE_HOURS = 12; // 12小时有效期
@@ -44,7 +43,7 @@ public class GovTokenService {
      */
     public String generateGovToken(String appKey) {
         String token = "gov_" + UUID.randomUUID().toString().replace("-", "");
-        redisTemplate.opsForValue().set(GOV_TOKEN_PREFIX + token, appKey, TOKEN_EXPIRE_HOURS, TimeUnit.HOURS);
+        redisUtil.set(GOV_TOKEN_PREFIX + token, appKey, TOKEN_EXPIRE_HOURS * 3600L);
         log.info("生成政府平台访问令牌: appKey={}", appKey);
         return token;
     }
@@ -56,7 +55,7 @@ public class GovTokenService {
         if (token == null || token.isEmpty()) {
             return false;
         }
-        return redisTemplate.opsForValue().get(GOV_TOKEN_PREFIX + token) != null;
+        return redisUtil.get(GOV_TOKEN_PREFIX + token) != null;
     }
 
     /**

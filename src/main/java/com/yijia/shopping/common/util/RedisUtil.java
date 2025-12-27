@@ -3,6 +3,7 @@ package com.yijia.shopping.common.util;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -154,6 +155,24 @@ public class RedisUtil {
             return true;
         } catch (Exception e) {
             log.error("设置缓存失败: key={}, time={}", key, time, e);
+            return false;
+        }
+    }
+
+    /**
+     * 如果不存在则设置（SETNX）
+     *
+     * @param key   键
+     * @param value 值
+     * @param time  时间(秒)
+     * @return true设置成功 false设置失败(已存在)
+     */
+    public boolean setIfAbsent(String key, Object value, long time) {
+        try {
+            Boolean result = redisTemplate.opsForValue().setIfAbsent(key, value, time, TimeUnit.SECONDS);
+            return result != null && result;
+        } catch (Exception e) {
+            log.error("setIfAbsent失败: key={}, time={}", key, time, e);
             return false;
         }
     }
@@ -727,6 +746,25 @@ public class RedisUtil {
             return redisTemplate.opsForZSet().score(key, value);
         } catch (Exception e) {
             log.error("获取ZSet分数失败: key={}", key, e);
+            return null;
+        }
+    }
+
+    /**
+     * 执行Lua脚本
+     *
+     * @param script     Lua脚本
+     * @param returnType 返回类型
+     * @param keys       键列表
+     * @param args       参数
+     * @return 执行结果
+     */
+    public <T> T executeScript(String script, Class<T> returnType, List<String> keys, Object... args) {
+        try {
+            DefaultRedisScript<T> redisScript = new DefaultRedisScript<>(script, returnType);
+            return redisTemplate.execute(redisScript, keys, args);
+        } catch (Exception e) {
+            log.error("执行Lua脚本失败", e);
             return null;
         }
     }

@@ -2,18 +2,17 @@ package com.yijia.shopping.common.aspect;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Method;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 防重复提交切
@@ -25,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class NoRepeatSubmitAspect {
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String LOCK_PREFIX = "repeat_submit:";
 
@@ -34,10 +33,9 @@ public class NoRepeatSubmitAspect {
         String lockKey = buildLockKey(point, noRepeatSubmit);
 
         // 尝试获取
-        Boolean success = redisTemplate.opsForValue()
-                .setIfAbsent(lockKey, "1", noRepeatSubmit.lockTime(), TimeUnit.SECONDS);
+        boolean success = redisUtil.setIfAbsent(lockKey, "1", noRepeatSubmit.lockTime());
 
-        if (Boolean.FALSE.equals(success)) {
+        if (!success) {
             log.warn("重复提交被拦 key: {}", lockKey);
             throw new RuntimeException(noRepeatSubmit.message());
         }

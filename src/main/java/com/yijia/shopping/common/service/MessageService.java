@@ -2,11 +2,11 @@ package com.yijia.shopping.common.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.MessageDao;
 import com.yijia.shopping.entity.admin.Message;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 public class MessageService {
 
     private final MessageDao messageDao;
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String UNREAD_COUNT_KEY = "message:unread:";
 
@@ -109,13 +109,14 @@ public class MessageService {
      * 获取未读消息
      */
     public int getUnreadCount(Long memberId) {
-        String countStr = redisTemplate.opsForValue().get(UNREAD_COUNT_KEY + memberId);
+        Object countObj = redisUtil.get(UNREAD_COUNT_KEY + memberId);
+        String countStr = countObj != null ? countObj.toString() : null;
         if (countStr != null) {
             return Integer.parseInt(countStr);
         }
 
         int count = messageDao.countUnread(memberId);
-        redisTemplate.opsForValue().set(UNREAD_COUNT_KEY + memberId, String.valueOf(count));
+        redisUtil.set(UNREAD_COUNT_KEY + memberId, String.valueOf(count));
         return count;
     }
 
@@ -137,7 +138,7 @@ public class MessageService {
      */
     public void markAllAsRead(Long memberId) {
         messageDao.markAllRead(memberId);
-        redisTemplate.delete(UNREAD_COUNT_KEY + memberId);
+        redisUtil.delete(UNREAD_COUNT_KEY + memberId);
     }
 
     /**
@@ -152,17 +153,17 @@ public class MessageService {
 
     private void incrementUnreadCount(Long memberId) {
         String key = UNREAD_COUNT_KEY + memberId;
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
-            redisTemplate.opsForValue().increment(key);
+        if (redisUtil.hasKey(key)) {
+            redisUtil.increment(key, 1);
         }
     }
 
     private void decrementUnreadCount(Long memberId) {
         String key = UNREAD_COUNT_KEY + memberId;
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
-            Long count = redisTemplate.opsForValue().decrement(key);
-            if (count != null && count < 0) {
-                redisTemplate.opsForValue().set(key, "0");
+        if (redisUtil.hasKey(key)) {
+            long count = redisUtil.decrement(key, 1);
+            if (count < 0) {
+                redisUtil.set(key, "0");
             }
         }
     }

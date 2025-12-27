@@ -1,9 +1,8 @@
 package com.yijia.shopping.common.service;
 
+import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -17,7 +16,7 @@ import java.util.Collections;
 @RequiredArgsConstructor
 public class StockService {
 
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
     private final DistributedLockService lockService;
 
     private static final String STOCK_PREFIX = "product_stock:";
@@ -46,9 +45,15 @@ public class StockService {
      * @param sku   商品SKU
      * @param stock 库存数量
      */
+    /**
+     * 初始化商品库存到Redis
+     * 
+     * @param sku   商品SKU
+     * @param stock 库存数量
+     */
     public void initStock(String sku, int stock) {
         String key = STOCK_PREFIX + sku;
-        redisTemplate.opsForValue().set(key, String.valueOf(stock));
+        redisUtil.set(key, stock);
         log.info("初始化库 sku: {}, stock: {}", sku, stock);
     }
 
@@ -60,7 +65,8 @@ public class StockService {
      */
     public Integer getStock(String sku) {
         String key = STOCK_PREFIX + sku;
-        String stock = redisTemplate.opsForValue().get(key);
+        Object stockObj = redisUtil.get(key);
+        String stock = stockObj != null ? stockObj.toString() : null;
         return stock != null ? Integer.parseInt(stock) : null;
     }
 
@@ -73,8 +79,8 @@ public class StockService {
      */
     public Object[] deductStock(String sku, int quantity) {
         String key = STOCK_PREFIX + sku;
-        DefaultRedisScript<Long> script = new DefaultRedisScript<>(DEDUCT_STOCK_SCRIPT, Long.class);
-        Long result = redisTemplate.execute(script, Collections.singletonList(key), String.valueOf(quantity));
+        Long result = redisUtil.executeScript(DEDUCT_STOCK_SCRIPT, Long.class, Collections.singletonList(key),
+                quantity);
 
         if (result == null || result == -2) {
             log.warn("扣减库存失败: 库存不存在 sku: {}", sku);
@@ -82,6 +88,8 @@ public class StockService {
         }
 
         if (result == -1) {
+            // Check if it's genuinely insufficient stock by re-reading or just trust the
+            // script return
             log.warn("扣减库存失败: 库存不足, sku: {}, quantity: {}", sku, quantity);
             return new Object[] { "库存不足", null };
         }
@@ -99,9 +107,8 @@ public class StockService {
      */
     public int increaseStock(String sku, int quantity) {
         String key = STOCK_PREFIX + sku;
-        DefaultRedisScript<Long> script = new DefaultRedisScript<>(INCREASE_STOCK_SCRIPT, Long.class);
-        Long result = redisTemplate.execute(script, Collections.singletonList(key), String.valueOf(quantity));
-
+        Long result = redisUtil.executeScript(INCREASE_STOCK_SCRIPT, Long.class, Collections.singletonList(key),
+                quantity);
         log.info("增加库存成功, sku: {}, quantity: {}, total: {}", sku, quantity, result);
         return result != null ? result.intValue() : quantity;
     }

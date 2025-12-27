@@ -4,6 +4,7 @@ import cn.hutool.core.util.XmlUtil;
 import com.yijia.shopping.common.service.AlipayService;
 import com.yijia.shopping.common.service.MessageService;
 import com.yijia.shopping.common.service.WechatPayService;
+import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.OrderItemDao;
 import com.yijia.shopping.dao.h5.ProductSkuDao;
@@ -12,7 +13,6 @@ import com.yijia.shopping.entity.h5.OrderItem;
 import com.yijia.shopping.entity.admin.ProductSku;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,7 +36,7 @@ public class PayNotifyController {
     private final OrderItemDao orderItemDao;
     private final ProductSkuDao productSkuDao;
     private final MessageService messageService;
-    private final StringRedisTemplate redisTemplate;
+    private final RedisUtil redisUtil;
 
     private static final String STOCK_KEY = "product:stock:";
 
@@ -321,7 +321,7 @@ public class PayNotifyController {
         List<OrderItem> items = orderItemDao.selectByOrderId(orderId);
         for (OrderItem item : items) {
             String stockKey = STOCK_KEY + item.getSku();
-            redisTemplate.opsForValue().increment(stockKey, item.getQuantity());
+            redisUtil.increment(stockKey, item.getQuantity());
 
             ProductSku sku = productSkuDao.selectById(item.getSku());
             if (sku != null) {
