@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Avatar, List, Grid, Button, Toast } from 'antd-mobile';
+import { Avatar, List, Grid, Button } from 'antd-mobile';
 import { 
   PayCircleOutline, 
   ReceivePaymentOutline, 
@@ -159,7 +159,7 @@ const UserMobile = () => {
                   <List.Item prefix={<EnvironmentOutline color='var(--primary-color)' />} onClick={() => navigate('/address/list')}>收货地址</List.Item>
                   <List.Item prefix={<ContentOutline color='var(--primary-color)' />} onClick={() => navigate('/chat-list')}>客服消息</List.Item>
                   <List.Item prefix={<ContentOutline color='var(--primary-color)' />} onClick={() => navigate('/help')}>帮助中心</List.Item>
-                  <List.Item prefix={<SetOutline color='var(--primary-color)' />} onClick={() => Toast.show('功能开发中')}>设置</List.Item>
+                  <List.Item prefix={<SetOutline color='var(--primary-color)' />} onClick={() => navigate('/settings')}>设置</List.Item>
               </List>
           </div>
           

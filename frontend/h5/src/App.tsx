@@ -22,6 +22,7 @@ import Chat from './pages/Chat';
 import ChatList from './pages/ChatList';
 import ProfileEdit from './pages/ProfileEdit';
 import HelpCenter from './pages/HelpCenter';
+import Settings from './pages/Settings';
 import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
@@ -84,6 +85,7 @@ function App() {
           <Route path="/chat-list" element={<ChatList />} />
           <Route path="/profile/edit" element={<ProfileEdit />} />
           <Route path="/help" element={<HelpCenter />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
