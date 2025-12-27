@@ -1,5 +1,8 @@
 package com.yijia.shopping.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import com.yijia.shopping.common.annotation.Log;
+import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.mongo.SmsRecordDoc;
 import com.yijia.shopping.service.h5.SmsService;
@@ -18,6 +21,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/admin/sms")
 @RequiredArgsConstructor
+@SaCheckLogin
 @Tag(name = "后台-短信记录", description = "短信记录管理接口")
 public class AdminSmsController {
 
@@ -25,6 +29,7 @@ public class AdminSmsController {
 
     @GetMapping("/records")
     @Operation(summary = "获取短信记录列表")
+    @Log(title = "查询短信记录", type = LogType.QUERY)
     public Result<Map<String, Object>> getRecords(
             @RequestParam(required = false) String phone,
             @RequestParam(required = false) Integer type,

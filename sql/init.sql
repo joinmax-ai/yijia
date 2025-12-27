@@ -1024,7 +1024,8 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `menu_name`, `menu_type`, `path`, `co
 (104, 103, '删除日志', 'F', NULL, NULL, 'monitor:log:delete', NULL, 1, 1, 1),
 (105, 103, '清空日志', 'F', NULL, NULL, 'monitor:log:clear', NULL, 2, 1, 1),
 (106, 100, '缓存管理', 'C', '/monitor/cache', 'monitor/cache/index', 'monitor:cache:list', 'database', 3, 1, 1),
-(107, 106, '刷新缓存', 'F', NULL, NULL, 'monitor:cache:refresh', NULL, 1, 1, 1);
+(107, 106, '刷新缓存', 'F', NULL, NULL, 'monitor:cache:refresh', NULL, 1, 1, 1),
+(108, 100, '短信记录', 'C', '/monitor/sms', 'monitor/sms/index', 'monitor:sms:list', 'message', 4, 1, 1);
 
 -- 为超级管理员角色分配所有菜单权限
 DELETE FROM `sys_role_menu` WHERE `role_id` = 1;
@@ -1044,6 +1045,8 @@ INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_t
 -- ========== 注意：搜索记录存储在MongoDB中 ==========
 -- 表名：search_history（搜索记录）
 -- 表名：hot_keywords（热搜词统计）
+-- 表名：sms_record（短信验证码记录）
 -- 使用Redis缓存热搜词，提高查询性能
+-- 使用Redis缓存验证码，自动过期更新状态
 
 -- ========== 补充索引已移至各表CREATE TABLE定义中 ==========
