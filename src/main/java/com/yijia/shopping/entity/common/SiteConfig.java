@@ -31,4 +31,10 @@ public class SiteConfig implements Serializable {
 
     /** 客服邮箱 */
     private String serviceEmail;
+
+    /** 验证码有效期（秒） */
+    private Integer smsCodeExpireSeconds;
+
+    /** 验证码发送间隔（秒） */
+    private Integer smsCodeIntervalSeconds;
 }

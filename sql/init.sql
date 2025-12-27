@@ -1040,7 +1040,9 @@ INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_t
 ('版权信息', 'site.copyright', 'Copyright © 2024 All Rights Reserved.', 1, '网站底部版权信息'),
 ('ICP备案号', 'site.icp', '', 1, '网站ICP备案号'),
 ('客服电话', 'site.service.phone', '', 1, '客服联系电话'),
-('客服邮箱', 'site.service.email', '', 1, '客服联系邮箱');
+('客服邮箱', 'site.service.email', '', 1, '客服联系邮箱'),
+('验证码有效期', 'sms.code.expire.seconds', '300', 1, '短信验证码有效期（秒），默认300秒即5分钟'),
+('验证码发送间隔', 'sms.code.interval.seconds', '60', 1, '短信验证码发送间隔（秒），默认60秒');
 
 -- ========== 注意：搜索记录存储在MongoDB中 ==========
 -- 表名：search_history（搜索记录）

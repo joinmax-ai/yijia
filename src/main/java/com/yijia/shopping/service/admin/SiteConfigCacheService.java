@@ -57,6 +57,10 @@ public class SiteConfigCacheService {
         config.setServicePhone(getConfigValue("site.service.phone", ""));
         config.setServiceEmail(getConfigValue("site.service.email", ""));
 
+        // SMS 配置
+        config.setSmsCodeExpireSeconds(getIntConfigValue("sms.code.expire.seconds", 300)); // 默认5分钟
+        config.setSmsCodeIntervalSeconds(getIntConfigValue("sms.code.interval.seconds", 60)); // 默认1分钟
+
         return config;
     }
 
@@ -67,6 +71,21 @@ public class SiteConfigCacheService {
         String value = sysConfigService.getConfigValue(key);
         if (value != null && !value.isEmpty()) {
             return value;
+        }
+        return defaultValue;
+    }
+
+    /**
+     * 获取整数配置值
+     */
+    private Integer getIntConfigValue(String key, Integer defaultValue) {
+        String value = sysConfigService.getConfigValue(key);
+        if (value != null && !value.isEmpty()) {
+            try {
+                return Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                return defaultValue;
+            }
         }
         return defaultValue;
     }

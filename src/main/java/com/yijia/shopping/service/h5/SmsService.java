@@ -1,6 +1,8 @@
 package com.yijia.shopping.service.h5;
 
+import com.yijia.shopping.entity.common.SiteConfig;
 import com.yijia.shopping.entity.mongo.SmsRecordDoc;
+import com.yijia.shopping.service.admin.SiteConfigCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -20,6 +22,7 @@ import java.util.concurrent.TimeUnit;
  * 短信服务（模拟）
  * 不实际发送短信，仅保存到MongoDB
  * 使用Redis实现验证码过期自动更新状态
+ * 验证码有效期和发送间隔从系统配置读取
  */
 @Slf4j
 @Service
@@ -28,6 +31,7 @@ public class SmsService {
 
     private final MongoTemplate mongoTemplate;
     private final StringRedisTemplate redisTemplate;
+    private final SiteConfigCacheService siteConfigCacheService;
 
     // 短信类型
     public static final int TYPE_REGISTER = 1;
@@ -44,18 +48,39 @@ public class SmsService {
     private static final String SMS_CODE_KEY_PREFIX = "sms:code:";
     private static final String SMS_RECORD_KEY_PREFIX = "sms:record:";
 
-    // 验证码有效期（秒）
-    private static final int CODE_EXPIRE_SECONDS = 300; // 5分钟
+    // 默认值
+    private static final int DEFAULT_CODE_EXPIRE_SECONDS = 300; // 5分钟
+    private static final int DEFAULT_CODE_INTERVAL_SECONDS = 60; // 1分钟
+
+    /**
+     * 获取验证码有效期（秒）
+     */
+    private int getCodeExpireSeconds() {
+        SiteConfig config = siteConfigCacheService.getSiteConfig();
+        return config.getSmsCodeExpireSeconds() != null ? config.getSmsCodeExpireSeconds()
+                : DEFAULT_CODE_EXPIRE_SECONDS;
+    }
+
+    /**
+     * 获取验证码发送间隔（秒）
+     */
+    private int getCodeIntervalSeconds() {
+        SiteConfig config = siteConfigCacheService.getSiteConfig();
+        return config.getSmsCodeIntervalSeconds() != null ? config.getSmsCodeIntervalSeconds()
+                : DEFAULT_CODE_INTERVAL_SECONDS;
+    }
 
     /**
      * 发送验证码（模拟）
      */
     public String sendCode(String phone, Integer type, Long memberId, String ip) {
+        int expireSeconds = getCodeExpireSeconds();
+
         // 生成6位验证码
         String code = generateCode();
 
         // 构建短信内容
-        String content = buildContent(code, type);
+        String content = buildContent(code, type, expireSeconds);
 
         // 保存记录到MongoDB
         SmsRecordDoc record = new SmsRecordDoc();
@@ -67,19 +92,19 @@ public class SmsService {
         record.setMemberId(memberId);
         record.setIp(ip);
         record.setCreateTime(LocalDateTime.now());
-        record.setExpireTime(LocalDateTime.now().plusSeconds(CODE_EXPIRE_SECONDS));
+        record.setExpireTime(LocalDateTime.now().plusSeconds(expireSeconds));
 
         mongoTemplate.save(record);
 
         // 保存验证码到Redis，用于快速验证
         String codeKey = SMS_CODE_KEY_PREFIX + phone + ":" + type;
-        redisTemplate.opsForValue().set(codeKey, code, CODE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(codeKey, code, expireSeconds, TimeUnit.SECONDS);
 
         // 保存记录ID到Redis，过期时自动触发状态更新
         String recordKey = SMS_RECORD_KEY_PREFIX + record.getId();
-        redisTemplate.opsForValue().set(recordKey, record.getId(), CODE_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(recordKey, record.getId(), expireSeconds, TimeUnit.SECONDS);
 
-        log.info("【模拟短信】手机号: {}, 验证码: {}, 内容: {}", phone, code, content);
+        log.info("【模拟短信】手机号: {}, 验证码: {}, 有效期: {}秒", phone, code, expireSeconds);
 
         return code;
     }
@@ -115,12 +140,13 @@ public class SmsService {
     }
 
     /**
-     * 检查发送频率限制（1分钟内不能重复发送）
+     * 检查发送频率限制
      */
     public boolean canSend(String phone) {
-        LocalDateTime oneMinuteAgo = LocalDateTime.now().minusMinutes(1);
+        int intervalSeconds = getCodeIntervalSeconds();
+        LocalDateTime intervalAgo = LocalDateTime.now().minusSeconds(intervalSeconds);
         Query query = new Query(Criteria.where("phone").is(phone)
-                .and("createTime").gt(oneMinuteAgo));
+                .and("createTime").gt(intervalAgo));
 
         return !mongoTemplate.exists(query, SmsRecordDoc.class);
     }
@@ -183,7 +209,7 @@ public class SmsService {
     /**
      * 构建短信内容
      */
-    private String buildContent(String code, Integer type) {
+    private String buildContent(String code, Integer type, int expireSeconds) {
         String action;
         switch (type) {
             case TYPE_REGISTER:
@@ -201,6 +227,7 @@ public class SmsService {
             default:
                 action = "验证";
         }
-        return String.format("【宜家商城】您的%s验证码是：%s，5分钟内有效。如非本人操作，请忽略此短信。", action, code);
+        int expireMinutes = expireSeconds / 60;
+        return String.format("【宜家商城】您的%s验证码是：%s，%d分钟内有效。如非本人操作，请忽略此短信。", action, code, expireMinutes);
     }
 }
