@@ -81,7 +81,7 @@ const Settings = () => {
             个人信息
           </List.Item>
           <List.Item 
-            onClick={() => Toast.show('功能开发中')}
+            onClick={() => navigate('/password/change')}
             arrow
           >
             修改密码
