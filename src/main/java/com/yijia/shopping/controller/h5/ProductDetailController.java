@@ -6,7 +6,7 @@ import com.yijia.shopping.common.model.MongoPage;
 import com.yijia.shopping.common.model.MpPage;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.ProductDao;
-import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.h5.Product;
 import com.yijia.shopping.entity.mongo.ProductDetailDoc;
 import com.yijia.shopping.entity.mongo.ProductReviewDoc;
 import com.yijia.shopping.service.h5.ProductDetailService;

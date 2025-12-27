@@ -1,7 +1,7 @@
 <template>
   <view class="login-page">
     <view class="logo-section">
-      <text class="logo-text">宜家商城</text>
+      <text class="logo-text">商城</text>
       <text class="logo-desc">品质生活，从这里开始</text>
     </view>
 

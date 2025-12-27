@@ -1,0 +1,253 @@
+/* 骨架屏基础样式 */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  border-radius: 4px;
+}
+
+.skeleton-animated {
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+.skeleton-round {
+  border-radius: 999px;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 文本骨架屏 */
+.skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-text-row {
+  height: 16px;
+}
+
+/* 头像骨架屏 */
+.skeleton-avatar {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* 图片骨架屏 */
+.skeleton-image {
+  border-radius: 8px;
+}
+
+/* 卡片骨架屏 */
+.skeleton-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.skeleton-card-image {
+  width: 100%;
+  height: 160px;
+}
+
+.skeleton-card-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-card-title {
+  height: 18px;
+  width: 80%;
+}
+
+.skeleton-card-desc {
+  height: 14px;
+  width: 60%;
+}
+
+.skeleton-card-price {
+  height: 20px;
+  width: 40%;
+}
+
+/* 列表项骨架屏 */
+.skeleton-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.skeleton-list-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.skeleton-list-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-list-title {
+  height: 16px;
+  width: 60%;
+}
+
+.skeleton-list-desc {
+  height: 14px;
+  width: 40%;
+}
+
+/* 商品骨架屏 */
+.skeleton-product {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.skeleton-product-image {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.skeleton-product-info {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skeleton-product-title {
+  height: 16px;
+  width: 90%;
+}
+
+.skeleton-product-subtitle {
+  height: 14px;
+  width: 60%;
+}
+
+.skeleton-product-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.skeleton-product-price {
+  height: 20px;
+  width: 60px;
+}
+
+.skeleton-product-btn {
+  height: 28px;
+  width: 28px;
+  border-radius: 50%;
+}
+
+/* 商品列表骨架屏 */
+.skeleton-product-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+/* 首页骨架屏 */
+.skeleton-home {
+  padding: 12px;
+}
+
+.skeleton-home-nav {
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 0;
+  margin: 12px 0;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.skeleton-home-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.skeleton-home-section {
+  margin-top: 16px;
+}
+
+/* 商品详情骨架屏 */
+.skeleton-product-detail {
+  background: #fff;
+}
+
+.skeleton-product-detail-info {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 订单列表骨架屏 */
+.skeleton-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.skeleton-order-item {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.skeleton-order-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.skeleton-order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f5f5f5;
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .skeleton {
+    background: linear-gradient(90deg, #2a2a2a 25%, #333 50%, #2a2a2a 75%);
+    background-size: 200% 100%;
+  }
+
+  .skeleton-card,
+  .skeleton-list-item,
+  .skeleton-product,
+  .skeleton-home-nav,
+  .skeleton-order-item,
+  .skeleton-product-detail {
+    background: #1a1a1a;
+  }
+}

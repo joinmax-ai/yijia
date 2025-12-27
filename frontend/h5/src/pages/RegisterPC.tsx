@@ -34,7 +34,7 @@ const RegisterPC = () => {
             paddingTop: 80 
         }}>
             <div style={{ marginBottom: 40, textAlign: 'center' }}>
-                 <div style={{ fontSize: 48, fontWeight: 'bold', color: '#ff4400', fontFamily: 'Arial' }}>易佳商城</div>
+                 <div style={{ fontSize: 48, fontWeight: 'bold', color: '#ff4400', fontFamily: 'Arial' }}>商城</div>
                  <Text type="secondary" style={{ fontSize: 18 }}>连接你我，购享生活</Text>
             </div>
             

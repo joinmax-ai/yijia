@@ -142,7 +142,7 @@ public class AddressService {
         // 清除其他默认
         clearDefaultAddress(memberId);
 
-        // 设置新默认
+        // 设置新默?
         address.setIsDefault(1);
         address.setUpdateTime(LocalDateTime.now());
         addressDao.updateById(address);
@@ -150,7 +150,7 @@ public class AddressService {
     }
 
     /**
-     * 清除会员的默认地款标记
+     * 清除会员的默认地款标?
      */
     private void clearDefaultAddress(Long memberId) {
         List<MemberAddress> defaults = addressDao.selectList(

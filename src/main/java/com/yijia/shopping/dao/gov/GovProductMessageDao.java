@@ -1,13 +1,13 @@
 package com.yijia.shopping.dao.gov;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yijia.shopping.entity.admin.ProductMessage;
+import com.yijia.shopping.entity.admin.SysProductMessage;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 政府商品变更消息DAO
  */
 @Mapper
-public interface GovProductMessageDao extends BaseMapper<ProductMessage> {
+public interface GovProductMessageDao extends BaseMapper<SysProductMessage> {
 
 }

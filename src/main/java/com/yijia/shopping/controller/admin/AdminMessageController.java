@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.MessageService;
-import com.yijia.shopping.dao.h5.MessageDao;
-import com.yijia.shopping.entity.admin.Message;
+import com.yijia.shopping.dao.admin.SysMessageDao;
+import com.yijia.shopping.entity.admin.SysMessage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
@@ -29,7 +29,7 @@ import java.util.Map;
 @SaCheckPermission("content:message:list")
 public class AdminMessageController {
 
-    private final MessageDao messageDao;
+    private final SysMessageDao sysMessageDao;
     private final MessageService messageService;
 
     @GetMapping("/list")
@@ -41,21 +41,21 @@ public class AdminMessageController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        Page<Message> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<Message> wrapper = new LambdaQueryWrapper<>();
+        Page<SysMessage> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysMessage> wrapper = new LambdaQueryWrapper<>();
 
         if (keyword != null && !keyword.isEmpty()) {
-            wrapper.like(Message::getTitle, keyword);
+            wrapper.like(SysMessage::getTitle, keyword);
         }
         if (type != null && !type.isEmpty()) {
-            wrapper.eq(Message::getType, type);
+            wrapper.eq(SysMessage::getType, type);
         }
         if (receiverId != null) {
-            wrapper.eq(Message::getReceiverId, receiverId);
+            wrapper.eq(SysMessage::getReceiverId, receiverId);
         }
-        wrapper.orderByDesc(Message::getSendTime);
+        wrapper.orderByDesc(SysMessage::getSendTime);
 
-        messageDao.selectPage(page, wrapper);
+        sysMessageDao.selectPage(page, wrapper);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -93,7 +93,7 @@ public class AdminMessageController {
     @Operation(summary = "删除消息")
     @Log(title = "删除消息", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        messageDao.deleteById(id);
+        sysMessageDao.deleteById(id);
         return Result.success(null);
     }
 

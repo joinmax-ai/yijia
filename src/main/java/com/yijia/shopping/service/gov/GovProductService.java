@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.dao.gov.GovProductDao;
 import com.yijia.shopping.dao.gov.GovProductMessageDao;
-import com.yijia.shopping.entity.admin.Product;
-import com.yijia.shopping.entity.admin.ProductMessage;
+import com.yijia.shopping.entity.admin.SysProduct;
+import com.yijia.shopping.entity.admin.SysProductMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,35 +32,35 @@ public class GovProductService {
     /**
      * 根据SKU获取商品
      */
-    public Product getBySku(String sku) {
-        return govProductDao.selectOne(new LambdaQueryWrapper<Product>().eq(Product::getSku, sku));
+    public SysProduct getBySku(String sku) {
+        return govProductDao.selectOne(new LambdaQueryWrapper<SysProduct>().eq(SysProduct::getSku, sku));
     }
 
     /**
      * 获取商品变更消息
      */
-    public List<ProductMessage> getMessages(Long lastId, Integer pageSize) {
+    public List<SysProductMessage> getMessages(Long lastId, Integer pageSize) {
         return govProductMessageDao.selectList(
-                new LambdaQueryWrapper<ProductMessage>()
-                        .gt(ProductMessage::getId, lastId)
-                        .orderByAsc(ProductMessage::getId)
+                new LambdaQueryWrapper<SysProductMessage>()
+                        .gt(SysProductMessage::getId, lastId)
+                        .orderByAsc(SysProductMessage::getId)
                         .last("LIMIT " + pageSize));
     }
 
     /**
      * 分页查询商品列表
      */
-    public Page<Product> listProducts(String categoryCode, Integer status, Integer pageNo, Integer pageSize) {
-        Page<Product> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
+    public Page<SysProduct> listProducts(String categoryCode, Integer status, Integer pageNo, Integer pageSize) {
+        Page<SysProduct> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysProduct> wrapper = new LambdaQueryWrapper<>();
 
         if (categoryCode != null && !categoryCode.isEmpty()) {
-            wrapper.eq(Product::getCategoryCode, categoryCode);
+            wrapper.eq(SysProduct::getCategoryCode, categoryCode);
         }
         if (status != null) {
-            wrapper.eq(Product::getStatus, status);
+            wrapper.eq(SysProduct::getStatus, status);
         }
-        wrapper.orderByDesc(Product::getUpdateTime);
+        wrapper.orderByDesc(SysProduct::getUpdateTime);
 
         return govProductDao.selectPage(page, wrapper);
     }
@@ -69,7 +69,7 @@ public class GovProductService {
      * 记录商品变更消息
      */
     public void recordProductMessage(String sku, Integer type, String beforeData, String afterData) {
-        ProductMessage message = new ProductMessage();
+        SysProductMessage message = new SysProductMessage();
         message.setProductCode(sku);
         message.setChangeType(type);
         message.setBeforeData(beforeData);

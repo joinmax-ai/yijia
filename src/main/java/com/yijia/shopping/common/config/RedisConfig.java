@@ -4,14 +4,17 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+import com.yijia.shopping.common.listener.CacheInvalidationListener;
+import com.yijia.shopping.common.service.CacheInvalidationPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.listener.ChannelTopic;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import com.yijia.shopping.common.config.CacheProperties;
 
 /**
  * Redis配置
@@ -60,13 +63,20 @@ public class RedisConfig {
 
     /**
      * Redis消息监听容器
-     * 用于监听Key过期事件
+     * 用于监听Key过期事件和缓存失效广播
      */
     @Bean
-    public org.springframework.data.redis.listener.RedisMessageListenerContainer redisMessageListenerContainer(
-            RedisConnectionFactory connectionFactory) {
-        org.springframework.data.redis.listener.RedisMessageListenerContainer container = new org.springframework.data.redis.listener.RedisMessageListenerContainer();
+    public RedisMessageListenerContainer redisMessageListenerContainer(
+            RedisConnectionFactory connectionFactory,
+            CacheInvalidationListener cacheInvalidationListener) {
+        RedisMessageListenerContainer container = new RedisMessageListenerContainer();
         container.setConnectionFactory(connectionFactory);
+
+        // 订阅缓存失效频道
+        container.addMessageListener(
+                cacheInvalidationListener,
+                new ChannelTopic(CacheInvalidationPublisher.CACHE_INVALIDATION_CHANNEL));
+
         return container;
     }
 }

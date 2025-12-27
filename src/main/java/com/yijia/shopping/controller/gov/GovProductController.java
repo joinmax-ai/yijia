@@ -1,11 +1,11 @@
 package com.yijia.shopping.controller.gov;
 
-import com.alibaba.fastjson2.JSON;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.enums.ErrorCode;
 import com.yijia.shopping.common.model.GovResult;
-import com.yijia.shopping.entity.admin.Product;
-import com.yijia.shopping.entity.admin.ProductMessage;
+import com.yijia.shopping.entity.admin.SysProduct;
+import com.yijia.shopping.entity.admin.SysProductMessage;
 import com.yijia.shopping.service.gov.GovProductService;
 import com.yijia.shopping.service.gov.GovTokenService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,7 +46,7 @@ public class GovProductController {
         if (pageSize > 500)
             pageSize = 500;
 
-        List<ProductMessage> messages = govProductService.getMessages(lastId, pageSize);
+        List<SysProductMessage> messages = govProductService.getMessages(lastId, pageSize);
 
         Map<String, Object> result = new HashMap<>();
         result.put("messages", messages);
@@ -72,7 +72,7 @@ public class GovProductController {
             return GovResult.fail(ErrorCode.TOKEN_INVALID);
         }
 
-        Product product = govProductService.getBySku(sku);
+        SysProduct product = govProductService.getBySku(sku);
         if (product == null) {
             return GovResult.fail(ErrorCode.PRODUCT_NOT_FOUND);
         }
@@ -108,10 +108,10 @@ public class GovProductController {
             return GovResult.fail(ErrorCode.TOKEN_INVALID);
         }
 
-        Page<Product> page = govProductService.listProducts(categoryCode, status, pageNo, pageSize);
+        Page<SysProduct> page = govProductService.listProducts(categoryCode, status, pageNo, pageSize);
 
         List<Map<String, Object>> list = new ArrayList<>();
-        for (Product p : page.getRecords()) {
+        for (SysProduct p : page.getRecords()) {
             Map<String, Object> item = new HashMap<>();
             item.put("sku", p.getSku());
             item.put("name", p.getName());
@@ -154,7 +154,7 @@ public class GovProductController {
 
         List<Map<String, Object>> items = new ArrayList<>();
         for (String sku : skuArray) {
-            Product product = govProductService.getBySku(sku.trim());
+            SysProduct product = govProductService.getBySku(sku.trim());
             Map<String, Object> item = new HashMap<>();
             item.put("sku", sku.trim());
 

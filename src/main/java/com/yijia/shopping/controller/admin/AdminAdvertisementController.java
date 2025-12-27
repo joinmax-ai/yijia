@@ -4,8 +4,8 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.dao.h5.AdvertisementDao;
-import com.yijia.shopping.entity.admin.Advertisement;
+import com.yijia.shopping.dao.admin.SysAdvertisementDao;
+import com.yijia.shopping.entity.admin.SysAdvertisement;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
@@ -30,7 +30,7 @@ import java.util.Map;
 @SaCheckPermission("marketing:ad:list")
 public class AdminAdvertisementController {
 
-    private final AdvertisementDao advertisementDao;
+    private final SysAdvertisementDao sysAdvertisementDao;
 
     @GetMapping("/list")
     @Operation(summary = "广告列表")
@@ -40,18 +40,18 @@ public class AdminAdvertisementController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        Page<Advertisement> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<Advertisement> wrapper = new LambdaQueryWrapper<>();
+        Page<SysAdvertisement> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysAdvertisement> wrapper = new LambdaQueryWrapper<>();
 
         if (StringUtils.hasText(position)) {
-            wrapper.eq(Advertisement::getPosition, position);
+            wrapper.eq(SysAdvertisement::getPosition, position);
         }
         if (status != null) {
-            wrapper.eq(Advertisement::getStatus, status);
+            wrapper.eq(SysAdvertisement::getStatus, status);
         }
 
-        wrapper.orderByAsc(Advertisement::getSort).orderByDesc(Advertisement::getCreateTime);
-        advertisementDao.selectPage(page, wrapper);
+        wrapper.orderByAsc(SysAdvertisement::getSort).orderByDesc(SysAdvertisement::getCreateTime);
+        sysAdvertisementDao.selectPage(page, wrapper);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -63,8 +63,8 @@ public class AdminAdvertisementController {
 
     @GetMapping("/{id}")
     @Operation(summary = "广告详情")
-    public Result<Advertisement> detail(@PathVariable Long id) {
-        Advertisement ad = advertisementDao.selectById(id);
+    public Result<SysAdvertisement> detail(@PathVariable Long id) {
+        SysAdvertisement ad = sysAdvertisementDao.selectById(id);
         if (ad == null) {
             return Result.fail("广告不存在");
         }
@@ -74,8 +74,8 @@ public class AdminAdvertisementController {
     @PostMapping
     @Operation(summary = "新增广告")
     @Log(title = "新增广告", type = LogType.CREATE)
-    public Result<Advertisement> create(@RequestBody AdvertisementRequest request) {
-        Advertisement ad = new Advertisement();
+    public Result<SysAdvertisement> create(@RequestBody AdvertisementRequest request) {
+        SysAdvertisement ad = new SysAdvertisement();
         ad.setName(request.getName());
         ad.setPosition(request.getPosition());
         ad.setImage(request.getImage());
@@ -88,7 +88,7 @@ public class AdminAdvertisementController {
         ad.setEndTime(request.getEndTime());
         ad.setCreateTime(LocalDateTime.now());
         ad.setUpdateTime(LocalDateTime.now());
-        advertisementDao.insert(ad);
+        sysAdvertisementDao.insert(ad);
 
         return Result.success(ad);
     }
@@ -96,8 +96,8 @@ public class AdminAdvertisementController {
     @PutMapping
     @Operation(summary = "修改广告")
     @Log(title = "修改广告", type = LogType.UPDATE)
-    public Result<Advertisement> update(@RequestBody AdvertisementRequest request) {
-        Advertisement ad = advertisementDao.selectById(request.getId());
+    public Result<SysAdvertisement> update(@RequestBody AdvertisementRequest request) {
+        SysAdvertisement ad = sysAdvertisementDao.selectById(request.getId());
         if (ad == null) {
             return Result.fail("广告不存在");
         }
@@ -113,7 +113,7 @@ public class AdminAdvertisementController {
         ad.setStartTime(request.getStartTime());
         ad.setEndTime(request.getEndTime());
         ad.setUpdateTime(LocalDateTime.now());
-        advertisementDao.updateById(ad);
+        sysAdvertisementDao.updateById(ad);
 
         return Result.success(ad);
     }
@@ -122,7 +122,7 @@ public class AdminAdvertisementController {
     @Operation(summary = "删除广告")
     @Log(title = "删除广告", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        advertisementDao.deleteById(id);
+        sysAdvertisementDao.deleteById(id);
         return Result.success(null);
     }
 
@@ -130,7 +130,7 @@ public class AdminAdvertisementController {
     @Operation(summary = "批量删除广告")
     @Log(title = "批量删除广告", type = LogType.DELETE)
     public Result<Void> batchDelete(@RequestBody List<Long> ids) {
-        advertisementDao.deleteBatchIds(ids);
+        sysAdvertisementDao.deleteBatchIds(ids);
         return Result.success(null);
     }
 

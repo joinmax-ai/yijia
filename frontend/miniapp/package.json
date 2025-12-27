@@ -1,7 +1,7 @@
 {
   "name": "yijia-miniapp",
   "version": "1.0.0",
-  "description": "宜家商城微信小程序",
+  "description": "商城微信小程序",
   "main": "index.js",
   "scripts": {
     "dev:mp-weixin": "uni -p mp-weixin",

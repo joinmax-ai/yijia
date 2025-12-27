@@ -3,7 +3,7 @@ package com.yijia.shopping.service.h5;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.service.TwoLevelCacheService;
 import com.yijia.shopping.dao.h5.ProductDao;
-import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.h5.Product;
 import com.yijia.shopping.entity.mongo.HotKeywordDoc;
 import com.yijia.shopping.entity.mongo.SearchHistoryDoc;
 import lombok.RequiredArgsConstructor;
@@ -158,3 +158,4 @@ public class HotSearchService {
         log.info("热搜词缓存已刷新");
     }
 }
+

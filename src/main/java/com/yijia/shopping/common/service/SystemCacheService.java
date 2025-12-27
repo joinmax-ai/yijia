@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.dao.admin.SysConfigDao;
 import com.yijia.shopping.dao.h5.CategoryDao;
 import com.yijia.shopping.entity.admin.SysConfig;
-import com.yijia.shopping.entity.admin.Category;
+import com.yijia.shopping.entity.h5.Category;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

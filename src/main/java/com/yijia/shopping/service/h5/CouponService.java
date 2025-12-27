@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.dao.h5.CouponDao;
 import com.yijia.shopping.dao.h5.MemberCouponDao;
-import com.yijia.shopping.entity.admin.Coupon;
+import com.yijia.shopping.entity.h5.Coupon;
 import com.yijia.shopping.entity.h5.MemberCoupon;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -72,7 +72,7 @@ public class CouponService {
             return new Object[] { "优惠券已领完", null };
         }
 
-        // 检查个人限制
+        // 检查个人限领
         Long userReceiveCount = memberCouponDao.selectCount(
                 new LambdaQueryWrapper<MemberCoupon>()
                         .eq(MemberCoupon::getMemberId, memberId)
@@ -97,7 +97,7 @@ public class CouponService {
     }
 
     /**
-     * 获取我的优惠
+     * 获取我的优惠券
      */
     public Page<MemberCoupon> getMyCoupons(Long memberId, Integer status, Integer pageNo, Integer pageSize) {
         Page<MemberCoupon> page = new Page<>(pageNo, pageSize);
@@ -121,18 +121,18 @@ public class CouponService {
     }
 
     /**
-     * 获取可用于订单的优惠
+     * 获取可用于订单的优惠券
      */
     public List<MemberCoupon> getUsableCoupons(Long memberId, BigDecimal orderAmount) {
         LocalDateTime now = LocalDateTime.now();
 
-        // 获取未使用的优惠
+        // 获取未使用的优惠券
         List<MemberCoupon> memberCoupons = memberCouponDao.selectList(
                 new LambdaQueryWrapper<MemberCoupon>()
                         .eq(MemberCoupon::getMemberId, memberId)
                         .eq(MemberCoupon::getStatus, 0));
 
-        // 过滤可使用的优惠
+        // 过滤可使用的优惠券
         return memberCoupons.stream()
                 .filter(mc -> {
                     Coupon coupon = couponDao.selectById(mc.getCouponId());
@@ -140,7 +140,7 @@ public class CouponService {
                         return false;
                     mc.setCoupon(coupon);
 
-                    // 检查时
+                    // 检查时间
                     if (now.isBefore(coupon.getStartTime()) || now.isAfter(coupon.getEndTime())) {
                         return false;
                     }

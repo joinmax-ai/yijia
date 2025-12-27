@@ -10,7 +10,7 @@ import com.yijia.shopping.dao.h5.OrderItemDao;
 import com.yijia.shopping.dao.h5.ProductSkuDao;
 import com.yijia.shopping.entity.h5.Order;
 import com.yijia.shopping.entity.h5.OrderItem;
-import com.yijia.shopping.entity.admin.ProductSku;
+import com.yijia.shopping.entity.h5.ProductSku;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;

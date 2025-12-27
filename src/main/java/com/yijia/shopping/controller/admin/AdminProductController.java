@@ -3,10 +3,10 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.admin.SysProduct;
 import com.yijia.shopping.entity.h5.dto.ProductDTO;
 import com.yijia.shopping.entity.mongo.ProductDetailDoc;
-import com.yijia.shopping.service.admin.AdminProductService;
+import com.yijia.shopping.service.admin.SysProductService;
 import com.yijia.shopping.service.h5.ProductRecommendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,14 +28,14 @@ import java.util.Map;
 @Tag(name = "后台-商品管理", description = "商品管理相关接口")
 public class AdminProductController {
 
-    private final AdminProductService productService;
+    private final SysProductService productService;
     private final ProductRecommendService recommendService;
 
     @GetMapping("/list")
     @Operation(summary = "商品列表")
     @SaCheckPermission("product:list")
     public Result<Map<String, Object>> list(ProductDTO.QueryRequest query) {
-        Page<Product> page = productService.queryProducts(query);
+        Page<SysProduct> page = productService.queryProducts(query);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -48,39 +48,39 @@ public class AdminProductController {
     @GetMapping("/{id}")
     @Operation(summary = "商品详情")
     @SaCheckPermission("product:list")
-    public Result<Product> detail(@PathVariable Long id) {
+    public Result<SysProduct> detail(@PathVariable Long id) {
         Object[] result = productService.getProductById(id);
         String error = (String) result[0];
         if (error != null) {
             return Result.fail(error);
         }
-        return Result.success((Product) result[1]);
+        return Result.success((SysProduct) result[1]);
     }
 
     @PostMapping
     @Operation(summary = "新增商品")
     @SaCheckPermission("product:add")
     @Log(title = "新增商品", type = LogType.CREATE)
-    public Result<Product> create(@RequestBody ProductDTO.SaveRequest request) {
+    public Result<SysProduct> create(@RequestBody ProductDTO.SaveRequest request) {
         Object[] result = productService.createProduct(request);
         String error = (String) result[0];
         if (error != null) {
             return Result.fail(error);
         }
-        return Result.success((Product) result[1]);
+        return Result.success((SysProduct) result[1]);
     }
 
     @PutMapping
     @Operation(summary = "修改商品")
     @SaCheckPermission("product:edit")
     @Log(title = "修改商品", type = LogType.UPDATE)
-    public Result<Product> update(@RequestBody ProductDTO.SaveRequest request) {
+    public Result<SysProduct> update(@RequestBody ProductDTO.SaveRequest request) {
         Object[] result = productService.updateProduct(request);
         String error = (String) result[0];
         if (error != null) {
             return Result.fail(error);
         }
-        return Result.success((Product) result[1]);
+        return Result.success((SysProduct) result[1]);
     }
 
     @DeleteMapping("/{id}")

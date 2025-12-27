@@ -3,7 +3,7 @@ package com.yijia.shopping.controller.h5;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.CategoryDao;
-import com.yijia.shopping.entity.admin.Category;
+import com.yijia.shopping.entity.h5.Category;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

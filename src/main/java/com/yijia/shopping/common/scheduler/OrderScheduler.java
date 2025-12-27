@@ -5,7 +5,7 @@ import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.OrderItemDao;
 import com.yijia.shopping.dao.h5.ProductSkuDao;
-import com.yijia.shopping.entity.admin.ProductSku;
+import com.yijia.shopping.entity.h5.ProductSku;
 import com.yijia.shopping.entity.h5.Order;
 import com.yijia.shopping.entity.h5.OrderItem;
 import lombok.RequiredArgsConstructor;

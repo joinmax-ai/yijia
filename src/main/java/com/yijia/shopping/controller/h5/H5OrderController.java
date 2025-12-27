@@ -6,7 +6,7 @@ import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.LogisticsService;
 import com.yijia.shopping.dao.h5.OrderDao;
-import com.yijia.shopping.entity.admin.Coupon;
+import com.yijia.shopping.entity.h5.Coupon;
 import com.yijia.shopping.entity.h5.Order;
 import com.yijia.shopping.entity.h5.dto.OrderDTO;
 import com.yijia.shopping.service.h5.CouponService;

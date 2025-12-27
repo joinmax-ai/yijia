@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.h5.Order;
 import com.yijia.shopping.entity.admin.dto.AdminOrderDTO;
-import com.yijia.shopping.service.admin.AdminOrderService;
-import com.yijia.shopping.service.admin.OrderExportService;
+import com.yijia.shopping.service.admin.SysOrderService;
+import com.yijia.shopping.service.admin.SysOrderExportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +30,8 @@ import java.util.Map;
 @SaCheckPermission("order:list")
 public class AdminOrderController {
 
-    private final AdminOrderService orderService;
-    private final OrderExportService orderExportService;
+    private final SysOrderService orderService;
+    private final SysOrderExportService orderExportService;
 
     @GetMapping("/list")
     @Operation(summary = "订单列表")

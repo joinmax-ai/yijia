@@ -36,3 +36,4 @@ public class MemberService extends ServiceImpl<MemberDao, Member> {
         return result;
     }
 }
+

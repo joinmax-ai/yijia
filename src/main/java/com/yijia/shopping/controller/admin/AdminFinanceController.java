@@ -3,8 +3,8 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.admin.FinanceRecord;
-import com.yijia.shopping.service.admin.FinanceService;
+import com.yijia.shopping.entity.admin.SysFinanceRecord;
+import com.yijia.shopping.service.admin.SysFinanceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
@@ -33,7 +33,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @SaCheckPermission("finance:record:list")
 public class AdminFinanceController {
 
-    private final FinanceService financeService;
+    private final SysFinanceService financeService;
 
     @GetMapping("/list")
     @Operation(summary = "财务流水列表")
@@ -46,7 +46,7 @@ public class AdminFinanceController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        Page<FinanceRecord> page = financeService.queryRecords(
+        Page<SysFinanceRecord> page = financeService.queryRecords(
                 type, status, startDate, endDate, keyword, pageNo, pageSize);
 
         Map<String, Object> result = new HashMap<>();
@@ -59,15 +59,15 @@ public class AdminFinanceController {
 
     @GetMapping("/{id}")
     @Operation(summary = "流水详情")
-    public Result<FinanceRecord> detail(@PathVariable Long id) {
+    public Result<SysFinanceRecord> detail(@PathVariable Long id) {
         return Result.success(financeService.getRecordById(id));
     }
 
     @PostMapping("/income")
     @Operation(summary = "创建收入记录")
     @Log(title = "创建收入记录", type = LogType.CREATE)
-    public Result<FinanceRecord> createIncome(@RequestBody IncomeRequest request) {
-        FinanceRecord record = financeService.createIncomeRecord(
+    public Result<SysFinanceRecord> createIncome(@RequestBody IncomeRequest request) {
+        SysFinanceRecord record = financeService.createIncomeRecord(
                 request.getOrderId(), request.getAmount(), request.getRemark());
         return Result.success(record);
     }
@@ -75,8 +75,8 @@ public class AdminFinanceController {
     @PostMapping("/expense")
     @Operation(summary = "创建支出记录")
     @Log(title = "创建支出记录", type = LogType.CREATE)
-    public Result<FinanceRecord> createExpense(@RequestBody ExpenseRequest request) {
-        FinanceRecord record = financeService.createExpenseRecord(
+    public Result<SysFinanceRecord> createExpense(@RequestBody ExpenseRequest request) {
+        SysFinanceRecord record = financeService.createExpenseRecord(
                 request.getAmount(), request.getRemark(), request.getOperator());
         return Result.success(record);
     }
@@ -120,8 +120,8 @@ public class AdminFinanceController {
             @RequestParam(required = false) String endDate,
             HttpServletResponse response) throws IOException {
         // 查询数据
-        Page<FinanceRecord> page = financeService.queryRecords(type, null, startDate, endDate, null, 1, 10000);
-        List<FinanceRecord> records = page.getRecords();
+        Page<SysFinanceRecord> page = financeService.queryRecords(type, null, startDate, endDate, null, 1, 10000);
+        List<SysFinanceRecord> records = page.getRecords();
 
         // 设置响应
         response.setContentType("application/vnd.ms-excel");
@@ -133,8 +133,8 @@ public class AdminFinanceController {
         // 写入CSV
         StringBuilder sb = new StringBuilder();
         sb.append("流水号,流水类型,金额,余额,支付方式,关联订单,状态,操作人,操作时间\n");
-        for (FinanceRecord r : records) {
-            String typeStr = r.getType() == 1 ? "收入" : r.getType() == 2 ? "支出" : "款款";
+        for (SysFinanceRecord r : records) {
+            String typeStr = r.getType() == 1 ? "收入" : r.getType() == 2 ? "支出" : "退款";
             String statusStr = r.getStatus() == 0 ? "待确认" : r.getStatus() == 1 ? "已确认" : "已取消";
             String payMethodStr = r.getPayMethod() == null ? ""
                     : r.getPayMethod() == 1 ? "支付宝"

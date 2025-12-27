@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.dao.h5.CartItemDao;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.entity.h5.CartItem;
-import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.h5.Product;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

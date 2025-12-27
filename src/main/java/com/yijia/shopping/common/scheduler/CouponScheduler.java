@@ -2,8 +2,8 @@ package com.yijia.shopping.common.scheduler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.util.RedisUtil;
-import com.yijia.shopping.dao.h5.CouponDao;
-import com.yijia.shopping.entity.admin.Coupon;
+import com.yijia.shopping.dao.admin.SysCouponDao;
+import com.yijia.shopping.entity.admin.SysCoupon;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CouponScheduler {
 
-    private final CouponDao couponDao;
+    private final SysCouponDao sysCouponDao;
     private final RedisUtil redisUtil;
 
     // Redis延迟队列Key（使用ZSet，score为过期时间戳
@@ -97,7 +97,7 @@ public class CouponScheduler {
      * 将优惠券状态更新为已过
      */
     private void expireCoupon(Long couponId) {
-        Coupon coupon = couponDao.selectById(couponId);
+        SysCoupon coupon = sysCouponDao.selectById(couponId);
         if (coupon == null) {
             log.warn("优惠券不存在: couponId={}", couponId);
             return;
@@ -112,7 +112,7 @@ public class CouponScheduler {
         // 更新状态为已过期（使用状态1款表示过期，或表示禁用
         coupon.setStatus(2); // 2=已过
         coupon.setUpdateTime(LocalDateTime.now());
-        couponDao.updateById(coupon);
+        sysCouponDao.updateById(coupon);
 
         log.info("优惠券已过期，状态更新成 couponId={}, name={}", couponId, coupon.getName());
     }
@@ -131,13 +131,13 @@ public class CouponScheduler {
             redisUtil.delete(COUPON_EXPIRE_QUEUE);
 
             // 查询款有启用用状态的优惠
-            List<Coupon> activeCoupons = couponDao.selectList(
-                    new LambdaQueryWrapper<Coupon>()
-                            .eq(Coupon::getStatus, 1)
-                            .isNotNull(Coupon::getEndTime));
+            List<SysCoupon> activeCoupons = sysCouponDao.selectList(
+                    new LambdaQueryWrapper<SysCoupon>()
+                            .eq(SysCoupon::getStatus, 1)
+                            .isNotNull(SysCoupon::getEndTime));
 
             int added = 0;
-            for (Coupon coupon : activeCoupons) {
+            for (SysCoupon coupon : activeCoupons) {
                 addToExpireQueue(coupon.getId(), coupon.getEndTime());
                 added++;
             }
@@ -156,7 +156,7 @@ public class CouponScheduler {
      * 重新加载单个优惠券到队列表
      * 优惠券修改时调用（修改了结束时间隔
      */
-    public void reloadCouponToQueue(Coupon coupon) {
+    public void reloadCouponToQueue(SysCoupon coupon) {
         if (coupon == null || coupon.getId() == null) {
             return;
         }

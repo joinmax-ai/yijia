@@ -3,7 +3,7 @@ package com.yijia.shopping.entity.h5;
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.yijia.shopping.common.entity.BaseEntity;
-import com.yijia.shopping.entity.admin.Coupon;
+import com.yijia.shopping.entity.h5.Coupon;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

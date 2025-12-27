@@ -4,8 +4,8 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.dao.h5.BrandDao;
-import com.yijia.shopping.entity.admin.Brand;
+import com.yijia.shopping.dao.admin.SysBrandDao;
+import com.yijia.shopping.entity.admin.SysBrand;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
@@ -29,7 +29,7 @@ import java.util.Map;
 @Tag(name = "后台-品牌管理", description = "商品品牌管理")
 public class AdminBrandController {
 
-    private final BrandDao brandDao;
+    private final SysBrandDao sysBrandDao;
 
     @GetMapping("/list")
     @Operation(summary = "品牌列表")
@@ -40,18 +40,18 @@ public class AdminBrandController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        Page<Brand> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<Brand> wrapper = new LambdaQueryWrapper<>();
+        Page<SysBrand> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysBrand> wrapper = new LambdaQueryWrapper<>();
 
         if (StringUtils.hasText(keyword)) {
-            wrapper.like(Brand::getName, keyword);
+            wrapper.like(SysBrand::getName, keyword);
         }
         if (status != null) {
-            wrapper.eq(Brand::getStatus, status);
+            wrapper.eq(SysBrand::getStatus, status);
         }
 
-        wrapper.orderByAsc(Brand::getSort).orderByDesc(Brand::getCreateTime);
-        brandDao.selectPage(page, wrapper);
+        wrapper.orderByAsc(SysBrand::getSort).orderByDesc(SysBrand::getCreateTime);
+        sysBrandDao.selectPage(page, wrapper);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -64,19 +64,19 @@ public class AdminBrandController {
     @GetMapping("/all")
     @Operation(summary = "全部品牌（下拉选择用）")
     @SaCheckPermission("product:brand:list")
-    public Result<List<Brand>> all() {
-        List<Brand> brands = brandDao.selectList(
-                new LambdaQueryWrapper<Brand>()
-                        .eq(Brand::getStatus, 1)
-                        .orderByAsc(Brand::getSort));
+    public Result<List<SysBrand>> all() {
+        List<SysBrand> brands = sysBrandDao.selectList(
+                new LambdaQueryWrapper<SysBrand>()
+                        .eq(SysBrand::getStatus, 1)
+                        .orderByAsc(SysBrand::getSort));
         return Result.success(brands);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "品牌详情")
     @SaCheckPermission("product:brand:list")
-    public Result<Brand> detail(@PathVariable Long id) {
-        Brand brand = brandDao.selectById(id);
+    public Result<SysBrand> detail(@PathVariable Long id) {
+        SysBrand brand = sysBrandDao.selectById(id);
         if (brand == null) {
             return Result.fail("品牌不存在");
         }
@@ -87,8 +87,8 @@ public class AdminBrandController {
     @Operation(summary = "新增品牌")
     @SaCheckPermission("product:brand:add")
     @Log(title = "新增品牌", type = LogType.CREATE)
-    public Result<Brand> create(@RequestBody BrandRequest request) {
-        Brand brand = new Brand();
+    public Result<SysBrand> create(@RequestBody BrandRequest request) {
+        SysBrand brand = new SysBrand();
         brand.setName(request.getName());
         brand.setLogo(request.getLogo());
         brand.setFirstLetter(request.getFirstLetter());
@@ -96,7 +96,7 @@ public class AdminBrandController {
         brand.setStatus(request.getStatus() != null ? request.getStatus() : 1);
         brand.setCreateTime(LocalDateTime.now());
         brand.setUpdateTime(LocalDateTime.now());
-        brandDao.insert(brand);
+        sysBrandDao.insert(brand);
 
         return Result.success(brand);
     }
@@ -105,8 +105,8 @@ public class AdminBrandController {
     @Operation(summary = "修改品牌")
     @SaCheckPermission("product:brand:edit")
     @Log(title = "修改品牌", type = LogType.UPDATE)
-    public Result<Brand> update(@RequestBody BrandRequest request) {
-        Brand brand = brandDao.selectById(request.getId());
+    public Result<SysBrand> update(@RequestBody BrandRequest request) {
+        SysBrand brand = sysBrandDao.selectById(request.getId());
         if (brand == null) {
             return Result.fail("品牌不存在");
         }
@@ -117,7 +117,7 @@ public class AdminBrandController {
         brand.setSort(request.getSort());
         brand.setStatus(request.getStatus());
         brand.setUpdateTime(LocalDateTime.now());
-        brandDao.updateById(brand);
+        sysBrandDao.updateById(brand);
 
         return Result.success(brand);
     }
@@ -127,7 +127,7 @@ public class AdminBrandController {
     @SaCheckPermission("product:brand:delete")
     @Log(title = "删除品牌", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        brandDao.deleteById(id);
+        sysBrandDao.deleteById(id);
         return Result.success(null);
     }
 
@@ -136,7 +136,7 @@ public class AdminBrandController {
     @SaCheckPermission("product:brand:delete")
     @Log(title = "批量删除品牌", type = LogType.DELETE)
     public Result<Void> batchDelete(@RequestBody List<Long> ids) {
-        brandDao.deleteBatchIds(ids);
+        sysBrandDao.deleteBatchIds(ids);
         return Result.success(null);
     }
 

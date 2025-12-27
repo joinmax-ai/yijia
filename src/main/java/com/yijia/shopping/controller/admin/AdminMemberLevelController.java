@@ -3,8 +3,8 @@ package com.yijia.shopping.controller.admin;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.dao.h5.MemberLevelDao;
-import com.yijia.shopping.entity.admin.MemberLevel;
+import com.yijia.shopping.dao.admin.SysMemberLevelDao;
+import com.yijia.shopping.entity.admin.SysMemberLevel;
 import com.yijia.shopping.service.h5.MemberLevelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +26,7 @@ import java.util.Map;
 @Tag(name = "后台-会员等级", description = "会员等级管理")
 public class AdminMemberLevelController {
 
-    private final MemberLevelDao memberLevelDao;
+    private final SysMemberLevelDao sysMemberLevelDao;
     private final MemberLevelService memberLevelService;
 
     @GetMapping("/list")
@@ -36,15 +36,15 @@ public class AdminMemberLevelController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        Page<MemberLevel> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<MemberLevel> wrapper = new LambdaQueryWrapper<>();
+        Page<SysMemberLevel> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysMemberLevel> wrapper = new LambdaQueryWrapper<>();
 
         if (keyword != null && !keyword.isEmpty()) {
-            wrapper.like(MemberLevel::getName, keyword);
+            wrapper.like(SysMemberLevel::getName, keyword);
         }
-        wrapper.orderByAsc(MemberLevel::getSort);
+        wrapper.orderByAsc(SysMemberLevel::getSort);
 
-        memberLevelDao.selectPage(page, wrapper);
+        sysMemberLevelDao.selectPage(page, wrapper);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -56,17 +56,17 @@ public class AdminMemberLevelController {
 
     @GetMapping("/{id}")
     @Operation(summary = "等级详情")
-    public Result<MemberLevel> detail(@PathVariable Long id) {
-        return Result.success(memberLevelDao.selectById(id));
+    public Result<SysMemberLevel> detail(@PathVariable Long id) {
+        return Result.success(sysMemberLevelDao.selectById(id));
     }
 
     @PostMapping
     @Operation(summary = "创建等级")
     @Log(title = "创建会员等级", type = LogType.CREATE)
-    public Result<MemberLevel> create(@RequestBody MemberLevel level) {
+    public Result<SysMemberLevel> create(@RequestBody SysMemberLevel level) {
         level.setCreateTime(LocalDateTime.now());
         level.setUpdateTime(LocalDateTime.now());
-        memberLevelDao.insert(level);
+        sysMemberLevelDao.insert(level);
         memberLevelService.clearCache();
         return Result.success(level);
     }
@@ -74,9 +74,9 @@ public class AdminMemberLevelController {
     @PutMapping
     @Operation(summary = "修改等级")
     @Log(title = "修改会员等级", type = LogType.UPDATE)
-    public Result<MemberLevel> update(@RequestBody MemberLevel level) {
+    public Result<SysMemberLevel> update(@RequestBody SysMemberLevel level) {
         level.setUpdateTime(LocalDateTime.now());
-        memberLevelDao.updateById(level);
+        sysMemberLevelDao.updateById(level);
         memberLevelService.clearCache();
         return Result.success(level);
     }
@@ -85,20 +85,20 @@ public class AdminMemberLevelController {
     @Operation(summary = "删除等级")
     @Log(title = "删除会员等级", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        memberLevelDao.deleteById(id);
+        sysMemberLevelDao.deleteById(id);
         memberLevelService.clearCache();
         return Result.success(null);
     }
 
     @PutMapping("/{id}/status")
-    @Operation(summary = "修改状态,")
-    @Log(title = "修改等级状态,, type = LogType.UPDATE")
+    @Operation(summary = "修改状态")
+    @Log(title = "修改等级状态", type = LogType.UPDATE)
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
-        MemberLevel level = memberLevelDao.selectById(id);
+        SysMemberLevel level = sysMemberLevelDao.selectById(id);
         if (level != null) {
             level.setStatus(status);
             level.setUpdateTime(LocalDateTime.now());
-            memberLevelDao.updateById(level);
+            sysMemberLevelDao.updateById(level);
             memberLevelService.clearCache();
         }
         return Result.success(null);

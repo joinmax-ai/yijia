@@ -1,10 +1,10 @@
 package com.yijia.shopping.controller.admin;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpAdminUtil;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.client.ApiClient;
-import com.yijia.shopping.common.enums.ErrorCode;
+
 import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.UserCacheService;
@@ -56,8 +56,8 @@ public class AdminAuthController {
             return Result.fail("账号已禁用");
         }
 
-        // Sa-Token login
-        StpUtil.login(user.getId());
+        // Sa-Token Admin 登录
+        StpAdminUtil.login(user.getId());
 
         // Update login info
         user.setLoginTime(LocalDateTime.now());
@@ -69,8 +69,8 @@ public class AdminAuthController {
         userCacheService.addOnlineAdminUser(user.getId());
 
         Map<String, Object> tokenInfo = new HashMap<>();
-        tokenInfo.put("tokenName", StpUtil.getTokenName());
-        tokenInfo.put("tokenValue", StpUtil.getTokenValue());
+        tokenInfo.put("tokenName", StpAdminUtil.getTokenName());
+        tokenInfo.put("tokenValue", StpAdminUtil.getTokenValue());
 
         return Result.success(tokenInfo);
     }
@@ -78,11 +78,11 @@ public class AdminAuthController {
     @GetMapping("/info")
     @Operation(summary = "获取当前登录用户信息")
     public Result<Map<String, Object>> getInfo() {
-        if (!StpUtil.isLogin()) {
+        if (!StpAdminUtil.isLogin()) {
             return Result.fail("未登录");
         }
 
-        Long userId = StpUtil.getLoginIdAsLong();
+        Long userId = StpAdminUtil.getLoginIdAsLong();
         SysUser user = sysUserService.getById(userId);
         if (user == null) {
             return Result.fail("用户不存在");
@@ -140,12 +140,12 @@ public class AdminAuthController {
     @PostMapping("/logout")
     @Operation(summary = "后台登出")
     public Result<Void> logout() {
-        if (StpUtil.isLogin()) {
-            long userId = StpUtil.getLoginIdAsLong();
+        if (StpAdminUtil.isLogin()) {
+            long userId = StpAdminUtil.getLoginIdAsLong();
             userCacheService.removeOnlineAdminUser(userId);
             userCacheService.clearAdminUserCache(userId);
         }
-        StpUtil.logout();
+        StpAdminUtil.logout();
         return Result.success(null);
     }
 

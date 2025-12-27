@@ -4,15 +4,14 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.dao.h5.*;
-import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.h5.Product;
 import com.yijia.shopping.entity.h5.Member;
 import com.yijia.shopping.entity.h5.Order;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import com.yijia.shopping.common.annotation.Log;
-import com.yijia.shopping.common.enums.LogType;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

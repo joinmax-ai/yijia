@@ -6,9 +6,9 @@ import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.h5.SeckillActivityDao;
 import com.yijia.shopping.dao.h5.SeckillOrderDao;
 import com.yijia.shopping.dao.h5.SeckillProductDao;
-import com.yijia.shopping.entity.admin.SeckillActivity;
+import com.yijia.shopping.entity.h5.SeckillActivity;
 import com.yijia.shopping.entity.h5.SeckillOrder;
-import com.yijia.shopping.entity.admin.SeckillProduct;
+import com.yijia.shopping.entity.h5.SeckillProduct;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,16 +57,16 @@ public class SeckillService {
     }
 
     /**
-     * 定时预热即将款始的活动
+     * 定时预热即将开始的活动
      */
-    @Scheduled(fixedRate = 60000) // 每分钟检
+    @Scheduled(fixedRate = 60000) // 每分钟检查
     public void scheduleWarmup() {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime later = now.plusMinutes(5);
 
         List<SeckillActivity> activities = activityDao.selectList(
                 new LambdaQueryWrapper<SeckillActivity>()
-                        .eq(SeckillActivity::getStatus, 0) // 未开
+                        .eq(SeckillActivity::getStatus, 0) // 未开始
                         .le(SeckillActivity::getStartTime, later)
                         .ge(SeckillActivity::getStartTime, now));
 
@@ -89,7 +89,7 @@ public class SeckillService {
     }
 
     /**
-     * 获取活动的秒款商品
+     * 获取活动的秒杀商品
      */
     public List<SeckillProduct> getActivityProducts(Long activityId) {
         List<SeckillProduct> products = productDao.selectList(
@@ -98,7 +98,7 @@ public class SeckillService {
                         .eq(SeckillProduct::getStatus, 1)
                         .orderByAsc(SeckillProduct::getSort));
 
-        // 从Redis获取实现时库存在
+        // 从Redis获取实时库存
         for (SeckillProduct product : products) {
             String stockKey = SECKILL_STOCK_KEY + product.getId();
             Object stockObj = redisUtil.get(stockKey);
@@ -126,7 +126,7 @@ public class SeckillService {
             return result;
         }
 
-        // 2. 检查活动状
+        // 2. 检查活动状态
         SeckillActivity activity = activityDao.selectById(product.getActivityId());
         if (activity == null) {
             result.setSuccess(false);
@@ -146,7 +146,7 @@ public class SeckillService {
             return result;
         }
 
-        // 3. 检查限制
+        // 3. 检查限购
         if (product.getLimitCount() > 0) {
             String memberKey = SECKILL_MEMBER_KEY + seckillProductId + ":" + memberId;
             Object purchasedObj = redisUtil.get(memberKey);
@@ -164,7 +164,7 @@ public class SeckillService {
         long remaining = redisUtil.decrement(stockKey, quantity);
 
         if (remaining < 0) {
-            // 库存不足，回
+            // 库存不足，回补
             redisUtil.increment(stockKey, quantity);
             result.setSuccess(false);
             result.setMessage("库存不足");
@@ -185,7 +185,7 @@ public class SeckillService {
         order.setSeckillPrice(product.getSeckillPrice());
         order.setQuantity(quantity);
         order.setPayAmount(product.getSeckillPrice().multiply(new BigDecimal(quantity)));
-        order.setStatus(0); // 待支
+        order.setStatus(0); // 待支付
         order.setCreateTime(LocalDateTime.now());
         orderDao.insert(order);
 
@@ -196,7 +196,7 @@ public class SeckillService {
             redisUtil.setExpire(memberKey, 24 * 3600);
         }
 
-        // 7. 更新数据库库存和款量（异步更新或定时同步）
+        // 7. 更新数据库库存和销量（异步更新或定时同步）
         product.setStock(product.getStock() - quantity);
         product.setSoldCount(product.getSoldCount() + quantity);
         productDao.updateById(product);
@@ -209,7 +209,7 @@ public class SeckillService {
     }
 
     /**
-     * 取消秒杀订单（未支付超时
+     * 取消秒杀订单（未支付超时）
      */
     @Transactional
     public void cancelOrder(String orderId) {
@@ -220,7 +220,7 @@ public class SeckillService {
             return;
         }
 
-        // 恢复库存在
+        // 恢复库存
         String stockKey = SECKILL_STOCK_KEY + order.getSeckillProductId();
         redisUtil.increment(stockKey, order.getQuantity());
 
@@ -231,8 +231,8 @@ public class SeckillService {
             redisUtil.decrement(memberKey, order.getQuantity());
         }
 
-        // 更新订单状态,
-        order.setStatus(2); // 已取
+        // 更新订单状态
+        order.setStatus(2); // 已取消
         orderDao.updateById(order);
 
         // 恢复数据库库存

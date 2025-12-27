@@ -71,7 +71,7 @@ const LoginMobile = () => {
             <NavBar backArrow={false}>账号登录</NavBar>
             <div style={{ padding: 20, paddingTop: 60 }}>
                 <div style={{ textAlign: 'center', marginBottom: 40 }}>
-                     <h2 style={{ color: '#ff4400' }}>易佳商城</h2>
+                     <h2 style={{ color: '#ff4400' }}>商城</h2>
                 </div>
                 <Form
                     form={form}

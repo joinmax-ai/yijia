@@ -306,3 +306,4 @@ public class H5OrderService {
         return "EC" + timestamp + String.format("%04d", sequence);
     }
 }
+

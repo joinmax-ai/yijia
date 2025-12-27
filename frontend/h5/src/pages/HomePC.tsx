@@ -64,7 +64,7 @@ const Home = () => {
                   <Avatar size={64} icon={<UserOutlined />} src={token ? undefined : ''} style={{ marginBottom: 16, backgroundColor: '#ff4400' }} />
                   <div>
                       <Title level={5}>Hi! {token ? 'User' : '你好'}</Title>
-                      <Text type="secondary">欢迎来到易佳商城</Text>
+                      <Text type="secondary">欢迎来到商城</Text>
                   </div>
                   <div style={{ marginTop: 24, display: 'flex', gap: 12, justifyContent: 'center' }}>
                       {token ? (

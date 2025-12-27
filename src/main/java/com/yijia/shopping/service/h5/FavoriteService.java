@@ -3,7 +3,7 @@ package com.yijia.shopping.service.h5;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.dao.h5.MemberFavoriteMapper;
-import com.yijia.shopping.entity.admin.Product;
+import com.yijia.shopping.entity.h5.Product;
 import com.yijia.shopping.entity.h5.MemberFavorite;
 import com.yijia.shopping.dao.h5.ProductDao;
 import lombok.RequiredArgsConstructor;
@@ -124,3 +124,4 @@ public class FavoriteService {
         return count != null ? count : 0;
     }
 }
+

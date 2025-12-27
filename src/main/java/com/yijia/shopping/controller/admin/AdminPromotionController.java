@@ -4,8 +4,8 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.dao.h5.PromotionDao;
-import com.yijia.shopping.entity.admin.Promotion;
+import com.yijia.shopping.dao.admin.SysPromotionDao;
+import com.yijia.shopping.entity.admin.SysPromotion;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ import java.util.Map;
 @SaCheckPermission("marketing:promotion:list")
 public class AdminPromotionController {
 
-    private final PromotionDao promotionDao;
+    private final SysPromotionDao sysPromotionDao;
 
     @GetMapping("/list")
     @Operation(summary = "活动列表")
@@ -38,21 +38,21 @@ public class AdminPromotionController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
 
-        Page<Promotion> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<Promotion> wrapper = new LambdaQueryWrapper<>();
+        Page<SysPromotion> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysPromotion> wrapper = new LambdaQueryWrapper<>();
 
         if (keyword != null && !keyword.isEmpty()) {
-            wrapper.like(Promotion::getName, keyword);
+            wrapper.like(SysPromotion::getName, keyword);
         }
         if (type != null && !type.isEmpty()) {
-            wrapper.eq(Promotion::getType, type);
+            wrapper.eq(SysPromotion::getType, type);
         }
         if (status != null) {
-            wrapper.eq(Promotion::getStatus, status);
+            wrapper.eq(SysPromotion::getStatus, status);
         }
-        wrapper.orderByDesc(Promotion::getCreateTime);
+        wrapper.orderByDesc(SysPromotion::getCreateTime);
 
-        promotionDao.selectPage(page, wrapper);
+        sysPromotionDao.selectPage(page, wrapper);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -64,27 +64,27 @@ public class AdminPromotionController {
 
     @GetMapping("/{id}")
     @Operation(summary = "活动详情")
-    public Result<Promotion> detail(@PathVariable Long id) {
-        return Result.success(promotionDao.selectById(id));
+    public Result<SysPromotion> detail(@PathVariable Long id) {
+        return Result.success(sysPromotionDao.selectById(id));
     }
 
     @PostMapping
     @Operation(summary = "创建活动")
     @Log(title = "创建促销活动", type = LogType.CREATE)
-    public Result<Promotion> create(@RequestBody Promotion promotion) {
+    public Result<SysPromotion> create(@RequestBody SysPromotion promotion) {
         promotion.setUsedCount(0);
         promotion.setCreateTime(LocalDateTime.now());
         promotion.setUpdateTime(LocalDateTime.now());
-        promotionDao.insert(promotion);
+        sysPromotionDao.insert(promotion);
         return Result.success(promotion);
     }
 
     @PutMapping
     @Operation(summary = "修改活动")
     @Log(title = "修改促销活动", type = LogType.UPDATE)
-    public Result<Promotion> update(@RequestBody Promotion promotion) {
+    public Result<SysPromotion> update(@RequestBody SysPromotion promotion) {
         promotion.setUpdateTime(LocalDateTime.now());
-        promotionDao.updateById(promotion);
+        sysPromotionDao.updateById(promotion);
         return Result.success(promotion);
     }
 
@@ -92,7 +92,7 @@ public class AdminPromotionController {
     @Operation(summary = "删除活动")
     @Log(title = "删除促销活动", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        promotionDao.deleteById(id);
+        sysPromotionDao.deleteById(id);
         return Result.success(null);
     }
 
@@ -100,11 +100,11 @@ public class AdminPromotionController {
     @Operation(summary = "修改状态")
     @Log(title = "修改促销状态", type = LogType.UPDATE)
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
-        Promotion promotion = promotionDao.selectById(id);
+        SysPromotion promotion = sysPromotionDao.selectById(id);
         if (promotion != null) {
             promotion.setStatus(status);
             promotion.setUpdateTime(LocalDateTime.now());
-            promotionDao.updateById(promotion);
+            sysPromotionDao.updateById(promotion);
         }
         return Result.success(null);
     }

@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.scheduler.CouponScheduler;
-import com.yijia.shopping.dao.h5.CouponDao;
-import com.yijia.shopping.entity.admin.Coupon;
+import com.yijia.shopping.dao.admin.SysCouponDao;
+import com.yijia.shopping.entity.admin.SysCoupon;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
@@ -32,7 +32,7 @@ import java.util.Map;
 @SaCheckPermission("marketing:coupon:list")
 public class AdminCouponController {
 
-    private final CouponDao couponDao;
+    private final SysCouponDao sysCouponDao;
     private final CouponScheduler couponScheduler;
 
     @GetMapping("/list")
@@ -44,21 +44,21 @@ public class AdminCouponController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        Page<Coupon> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<Coupon> wrapper = new LambdaQueryWrapper<>();
+        Page<SysCoupon> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysCoupon> wrapper = new LambdaQueryWrapper<>();
 
         if (StringUtils.hasText(keyword)) {
-            wrapper.like(Coupon::getName, keyword);
+            wrapper.like(SysCoupon::getName, keyword);
         }
         if (status != null) {
-            wrapper.eq(Coupon::getStatus, status);
+            wrapper.eq(SysCoupon::getStatus, status);
         }
         if (type != null) {
-            wrapper.eq(Coupon::getType, type);
+            wrapper.eq(SysCoupon::getType, type);
         }
 
-        wrapper.orderByDesc(Coupon::getCreateTime);
-        couponDao.selectPage(page, wrapper);
+        wrapper.orderByDesc(SysCoupon::getCreateTime);
+        sysCouponDao.selectPage(page, wrapper);
 
         Map<String, Object> result = new HashMap<>();
         result.put("records", page.getRecords());
@@ -70,8 +70,8 @@ public class AdminCouponController {
 
     @GetMapping("/{id}")
     @Operation(summary = "优惠券详情")
-    public Result<Coupon> detail(@PathVariable Long id) {
-        Coupon coupon = couponDao.selectById(id);
+    public Result<SysCoupon> detail(@PathVariable Long id) {
+        SysCoupon coupon = sysCouponDao.selectById(id);
         if (coupon == null) {
             return Result.fail("优惠券不存在");
         }
@@ -81,8 +81,8 @@ public class AdminCouponController {
     @PostMapping
     @Operation(summary = "新增优惠券")
     @Log(title = "新增优惠券", type = LogType.CREATE)
-    public Result<Coupon> create(@RequestBody CouponRequest request) {
-        Coupon coupon = new Coupon();
+    public Result<SysCoupon> create(@RequestBody CouponRequest request) {
+        SysCoupon coupon = new SysCoupon();
         coupon.setName(request.getName());
         coupon.setType(request.getType());
         coupon.setAmount(request.getAmount());
@@ -96,7 +96,7 @@ public class AdminCouponController {
         coupon.setStatus(request.getStatus() != null ? request.getStatus() : 1);
         coupon.setCreateTime(LocalDateTime.now());
         coupon.setUpdateTime(LocalDateTime.now());
-        couponDao.insert(coupon);
+        sysCouponDao.insert(coupon);
 
         // 将优惠券加入过期监控队列
         if (coupon.getStatus() == 1 && coupon.getEndTime() != null) {
@@ -109,8 +109,8 @@ public class AdminCouponController {
     @PutMapping
     @Operation(summary = "修改优惠券")
     @Log(title = "修改优惠券", type = LogType.UPDATE)
-    public Result<Coupon> update(@RequestBody CouponRequest request) {
-        Coupon coupon = couponDao.selectById(request.getId());
+    public Result<SysCoupon> update(@RequestBody CouponRequest request) {
+        SysCoupon coupon = sysCouponDao.selectById(request.getId());
         if (coupon == null) {
             return Result.fail("优惠券不存在");
         }
@@ -125,7 +125,7 @@ public class AdminCouponController {
         coupon.setPerLimit(request.getPerLimit());
         coupon.setStatus(request.getStatus());
         coupon.setUpdateTime(LocalDateTime.now());
-        couponDao.updateById(coupon);
+        sysCouponDao.updateById(coupon);
 
         // 更新过期监控队列
         couponScheduler.reloadCouponToQueue(coupon);
@@ -137,7 +137,7 @@ public class AdminCouponController {
     @Operation(summary = "删除优惠券")
     @Log(title = "删除优惠券", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
-        couponDao.deleteById(id);
+        sysCouponDao.deleteById(id);
         // 从过期监控队列移除
         couponScheduler.removeFromExpireQueue(id);
         return Result.success(null);
@@ -147,7 +147,7 @@ public class AdminCouponController {
     @Operation(summary = "批量删除优惠券")
     @Log(title = "批量删除优惠券", type = LogType.DELETE)
     public Result<Void> batchDelete(@RequestBody List<Long> ids) {
-        couponDao.deleteBatchIds(ids);
+        sysCouponDao.deleteBatchIds(ids);
         // 从过期监控队列移除
         ids.forEach(couponScheduler::removeFromExpireQueue);
         return Result.success(null);

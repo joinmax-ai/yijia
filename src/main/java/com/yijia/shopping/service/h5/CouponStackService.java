@@ -1,6 +1,6 @@
 package com.yijia.shopping.service.h5;
 
-import com.yijia.shopping.entity.admin.Coupon;
+import com.yijia.shopping.entity.h5.Coupon;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -328,3 +328,4 @@ public class CouponStackService {
         return result;
     }
 }
+

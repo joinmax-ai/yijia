@@ -4,10 +4,10 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.dao.h5.SeckillActivityDao;
-import com.yijia.shopping.dao.h5.SeckillProductDao;
-import com.yijia.shopping.entity.admin.SeckillActivity;
-import com.yijia.shopping.entity.admin.SeckillProduct;
+import com.yijia.shopping.dao.admin.SysSeckillActivityDao;
+import com.yijia.shopping.dao.admin.SysSeckillProductDao;
+import com.yijia.shopping.entity.admin.SysSeckillActivity;
+import com.yijia.shopping.entity.admin.SysSeckillProduct;
 import com.yijia.shopping.service.h5.SeckillService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,8 +31,8 @@ import java.util.Map;
 @SaCheckPermission("marketing:seckill:list")
 public class AdminSeckillController {
 
-    private final SeckillActivityDao activityDao;
-    private final SeckillProductDao productDao;
+    private final SysSeckillActivityDao activityDao;
+    private final SysSeckillProductDao productDao;
     private final SeckillService seckillService;
 
     // ========== 活动管理 ==========
@@ -45,16 +45,16 @@ public class AdminSeckillController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
 
-        Page<SeckillActivity> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<SeckillActivity> wrapper = new LambdaQueryWrapper<>();
+        Page<SysSeckillActivity> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysSeckillActivity> wrapper = new LambdaQueryWrapper<>();
 
         if (keyword != null && !keyword.isEmpty()) {
-            wrapper.like(SeckillActivity::getName, keyword);
+            wrapper.like(SysSeckillActivity::getName, keyword);
         }
         if (status != null) {
-            wrapper.eq(SeckillActivity::getStatus, status);
+            wrapper.eq(SysSeckillActivity::getStatus, status);
         }
-        wrapper.orderByDesc(SeckillActivity::getCreateTime);
+        wrapper.orderByDesc(SysSeckillActivity::getCreateTime);
 
         activityDao.selectPage(page, wrapper);
 
@@ -68,15 +68,15 @@ public class AdminSeckillController {
 
     @GetMapping("/activity/{id}")
     @Operation(summary = "活动详情")
-    public Result<SeckillActivity> activityDetail(@PathVariable Long id) {
+    public Result<SysSeckillActivity> activityDetail(@PathVariable Long id) {
         return Result.success(activityDao.selectById(id));
     }
 
     @PostMapping("/activity")
     @Operation(summary = "创建活动")
     @Log(title = "创建秒杀活动", type = LogType.CREATE)
-    public Result<SeckillActivity> createActivity(@RequestBody SeckillActivity activity) {
-        activity.setStatus(0); // 默认未开
+    public Result<SysSeckillActivity> createActivity(@RequestBody SysSeckillActivity activity) {
+        activity.setStatus(0); // 默认未开始
         activity.setCreateTime(LocalDateTime.now());
         activity.setUpdateTime(LocalDateTime.now());
         activityDao.insert(activity);
@@ -86,7 +86,7 @@ public class AdminSeckillController {
     @PutMapping("/activity")
     @Operation(summary = "修改活动")
     @Log(title = "修改秒杀活动", type = LogType.UPDATE)
-    public Result<SeckillActivity> updateActivity(@RequestBody SeckillActivity activity) {
+    public Result<SysSeckillActivity> updateActivity(@RequestBody SysSeckillActivity activity) {
         activity.setUpdateTime(LocalDateTime.now());
         activityDao.updateById(activity);
         return Result.success(activity);
@@ -96,9 +96,9 @@ public class AdminSeckillController {
     @Operation(summary = "删除活动")
     @Log(title = "删除秒杀活动", type = LogType.DELETE)
     public Result<Void> deleteActivity(@PathVariable Long id) {
-        // 删除关联的商
+        // 删除关联的商品
         productDao.delete(
-                new LambdaQueryWrapper<SeckillProduct>().eq(SeckillProduct::getActivityId, id));
+                new LambdaQueryWrapper<SysSeckillProduct>().eq(SysSeckillProduct::getActivityId, id));
         activityDao.deleteById(id);
         return Result.success(null);
     }
@@ -107,13 +107,13 @@ public class AdminSeckillController {
     @Operation(summary = "修改活动状态")
     @Log(title = "修改秒杀活动状态", type = LogType.UPDATE)
     public Result<Void> updateActivityStatus(@PathVariable Long id, @RequestParam Integer status) {
-        SeckillActivity activity = activityDao.selectById(id);
+        SysSeckillActivity activity = activityDao.selectById(id);
         if (activity != null) {
             activity.setStatus(status);
             activity.setUpdateTime(LocalDateTime.now());
             activityDao.updateById(activity);
 
-            // 启用动活动时预热库存
+            // 启用活动时预热库存
             if (status == 1) {
                 seckillService.warmupStock(id);
             }
@@ -133,18 +133,18 @@ public class AdminSeckillController {
 
     @GetMapping("/product/list/{activityId}")
     @Operation(summary = "活动商品列表")
-    public Result<List<SeckillProduct>> productList(@PathVariable Long activityId) {
-        List<SeckillProduct> list = productDao.selectList(
-                new LambdaQueryWrapper<SeckillProduct>()
-                        .eq(SeckillProduct::getActivityId, activityId)
-                        .orderByAsc(SeckillProduct::getSort));
+    public Result<List<SysSeckillProduct>> productList(@PathVariable Long activityId) {
+        List<SysSeckillProduct> list = productDao.selectList(
+                new LambdaQueryWrapper<SysSeckillProduct>()
+                        .eq(SysSeckillProduct::getActivityId, activityId)
+                        .orderByAsc(SysSeckillProduct::getSort));
         return Result.success(list);
     }
 
     @PostMapping("/product")
     @Operation(summary = "添加秒杀商品")
     @Log(title = "添加秒杀商品", type = LogType.CREATE)
-    public Result<SeckillProduct> createProduct(@RequestBody SeckillProduct product) {
+    public Result<SysSeckillProduct> createProduct(@RequestBody SysSeckillProduct product) {
         product.setSoldCount(0);
         product.setCreateTime(LocalDateTime.now());
         product.setUpdateTime(LocalDateTime.now());
@@ -155,7 +155,7 @@ public class AdminSeckillController {
     @PutMapping("/product")
     @Operation(summary = "修改秒杀商品")
     @Log(title = "修改秒杀商品", type = LogType.UPDATE)
-    public Result<SeckillProduct> updateProduct(@RequestBody SeckillProduct product) {
+    public Result<SysSeckillProduct> updateProduct(@RequestBody SysSeckillProduct product) {
         product.setUpdateTime(LocalDateTime.now());
         productDao.updateById(product);
         return Result.success(product);
@@ -173,7 +173,7 @@ public class AdminSeckillController {
     @Operation(summary = "修改商品状态")
     @Log(title = "修改秒杀商品状态", type = LogType.UPDATE)
     public Result<Void> updateProductStatus(@PathVariable Long id, @RequestParam Integer status) {
-        SeckillProduct product = productDao.selectById(id);
+        SysSeckillProduct product = productDao.selectById(id);
         if (product != null) {
             product.setStatus(status);
             product.setUpdateTime(LocalDateTime.now());

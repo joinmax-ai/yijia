@@ -7,7 +7,7 @@ import com.yijia.shopping.common.service.TwoLevelCacheService;
 import com.yijia.shopping.dao.h5.MemberDao;
 import com.yijia.shopping.dao.h5.MemberLevelDao;
 import com.yijia.shopping.entity.h5.Member;
-import com.yijia.shopping.entity.admin.MemberLevel;
+import com.yijia.shopping.entity.h5.MemberLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ public class MemberLevelService {
     private static final long CACHE_TTL = 3600; // 1小时
 
     /**
-     * 获取款有会员等
+     * 获取所有会员等级
      */
     public List<MemberLevel> getAllLevels() {
         String cached = cacheService.getOrLoad(CACHE_ALL_LEVELS, CACHE_TTL, "long", () -> {
@@ -47,7 +47,7 @@ public class MemberLevelService {
     }
 
     /**
-     * 根据成长值获取对应等
+     * 根据成长值获取对应等级
      */
     public MemberLevel getLevelByGrowthValue(Integer growthValue) {
         return memberLevelDao.findLevelByGrowthValue(growthValue);
@@ -66,7 +66,7 @@ public class MemberLevelService {
     }
 
     /**
-     * 增加成长
+     * 增加成长值
      */
     @Transactional
     public void addGrowthValue(Long memberId, int growth, String source) {
@@ -81,7 +81,7 @@ public class MemberLevelService {
         member.setGrowthValue(newGrowth);
         memberDao.updateById(member);
 
-        // 检查是否升
+        // 检查是否升级
         MemberLevel oldLevel = getLevelByGrowthValue(oldGrowth);
         MemberLevel newLevel = getLevelByGrowthValue(newGrowth);
 
@@ -117,7 +117,7 @@ public class MemberLevelService {
     }
 
     /**
-     * 检查是否免
+     * 检查是否免邮
      */
     public boolean checkFreeShipping(Long memberId, BigDecimal orderAmount) {
         MemberLevel level = getMemberLevel(memberId);
@@ -144,7 +144,7 @@ public class MemberLevelService {
     }
 
     /**
-     * 清除等级缓存在
+     * 清除等级缓存
      */
     public void clearCache() {
         cacheService.delete(CACHE_ALL_LEVELS, "long");

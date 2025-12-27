@@ -1,7 +1,7 @@
 {
-  "name": "宜家商城",
+  "name": "商城",
   "appid": "__UNI__YIJIA001",
-  "description": "宜家电子商城微信小程序",
+  "description": "电子商城微信小程序",
   "versionName": "1.0.0",
   "versionCode": "100",
   "transformPx": false,

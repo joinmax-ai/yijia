@@ -5,7 +5,7 @@ import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.util.PasswordUtils;
 import com.yijia.shopping.entity.h5.Member;
 import com.yijia.shopping.entity.h5.dto.MemberDTO;
-import com.yijia.shopping.entity.admin.MemberLevel;
+import com.yijia.shopping.entity.h5.MemberLevel;
 import com.yijia.shopping.service.h5.CouponService;
 import com.yijia.shopping.service.h5.MemberLevelService;
 import com.yijia.shopping.service.h5.MemberService;

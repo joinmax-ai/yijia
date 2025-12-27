@@ -4,10 +4,10 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.dao.h5.HelpArticleDao;
-import com.yijia.shopping.dao.h5.HelpCategoryDao;
-import com.yijia.shopping.entity.admin.HelpArticle;
-import com.yijia.shopping.entity.admin.HelpCategory;
+import com.yijia.shopping.dao.admin.SysHelpArticleDao;
+import com.yijia.shopping.dao.admin.SysHelpCategoryDao;
+import com.yijia.shopping.entity.admin.SysHelpArticle;
+import com.yijia.shopping.entity.admin.SysHelpCategory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -30,23 +30,23 @@ import java.util.Map;
 @SaCheckPermission("content:help:list")
 public class AdminHelpController {
 
-    private final HelpCategoryDao categoryDao;
-    private final HelpArticleDao articleDao;
+    private final SysHelpCategoryDao categoryDao;
+    private final SysHelpArticleDao articleDao;
 
     // ========== 分类管理 ==========
 
     @GetMapping("/category/list")
     @Operation(summary = "分类列表")
-    public Result<List<HelpCategory>> categoryList() {
-        List<HelpCategory> list = categoryDao.selectList(
-                new LambdaQueryWrapper<HelpCategory>().orderByAsc(HelpCategory::getSort));
+    public Result<List<SysHelpCategory>> categoryList() {
+        List<SysHelpCategory> list = categoryDao.selectList(
+                new LambdaQueryWrapper<SysHelpCategory>().orderByAsc(SysHelpCategory::getSort));
         return Result.success(list);
     }
 
     @PostMapping("/category")
     @Operation(summary = "创建分类")
     @Log(title = "创建帮助分类", type = LogType.CREATE)
-    public Result<HelpCategory> createCategory(@RequestBody HelpCategory category) {
+    public Result<SysHelpCategory> createCategory(@RequestBody SysHelpCategory category) {
         category.setCreateTime(LocalDateTime.now());
         category.setUpdateTime(LocalDateTime.now());
         categoryDao.insert(category);
@@ -56,7 +56,7 @@ public class AdminHelpController {
     @PutMapping("/category")
     @Operation(summary = "修改分类")
     @Log(title = "修改帮助分类", type = LogType.UPDATE)
-    public Result<HelpCategory> updateCategory(@RequestBody HelpCategory category) {
+    public Result<SysHelpCategory> updateCategory(@RequestBody SysHelpCategory category) {
         category.setUpdateTime(LocalDateTime.now());
         categoryDao.updateById(category);
         return Result.success(category);
@@ -68,7 +68,7 @@ public class AdminHelpController {
     public Result<Void> deleteCategory(@PathVariable Long id) {
         // 检查是否有文章
         Long count = articleDao.selectCount(
-                new LambdaQueryWrapper<HelpArticle>().eq(HelpArticle::getCategoryId, id));
+                new LambdaQueryWrapper<SysHelpArticle>().eq(SysHelpArticle::getCategoryId, id));
         if (count > 0) {
             return Result.fail("该分类下有文章，无法删除");
         }
@@ -87,19 +87,19 @@ public class AdminHelpController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
 
-        Page<HelpArticle> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<HelpArticle> wrapper = new LambdaQueryWrapper<>();
+        Page<SysHelpArticle> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<SysHelpArticle> wrapper = new LambdaQueryWrapper<>();
 
         if (categoryId != null) {
-            wrapper.eq(HelpArticle::getCategoryId, categoryId);
+            wrapper.eq(SysHelpArticle::getCategoryId, categoryId);
         }
         if (keyword != null && !keyword.isEmpty()) {
-            wrapper.like(HelpArticle::getTitle, keyword);
+            wrapper.like(SysHelpArticle::getTitle, keyword);
         }
         if (status != null) {
-            wrapper.eq(HelpArticle::getStatus, status);
+            wrapper.eq(SysHelpArticle::getStatus, status);
         }
-        wrapper.orderByAsc(HelpArticle::getSort);
+        wrapper.orderByAsc(SysHelpArticle::getSort);
 
         articleDao.selectPage(page, wrapper);
 
@@ -113,14 +113,14 @@ public class AdminHelpController {
 
     @GetMapping("/article/{id}")
     @Operation(summary = "文章详情")
-    public Result<HelpArticle> articleDetail(@PathVariable Long id) {
+    public Result<SysHelpArticle> articleDetail(@PathVariable Long id) {
         return Result.success(articleDao.selectById(id));
     }
 
     @PostMapping("/article")
     @Operation(summary = "创建文章")
     @Log(title = "创建帮助文章", type = LogType.CREATE)
-    public Result<HelpArticle> createArticle(@RequestBody HelpArticle article) {
+    public Result<SysHelpArticle> createArticle(@RequestBody SysHelpArticle article) {
         article.setViewCount(0);
         article.setCreateTime(LocalDateTime.now());
         article.setUpdateTime(LocalDateTime.now());
@@ -131,7 +131,7 @@ public class AdminHelpController {
     @PutMapping("/article")
     @Operation(summary = "修改文章")
     @Log(title = "修改帮助文章", type = LogType.UPDATE)
-    public Result<HelpArticle> updateArticle(@RequestBody HelpArticle article) {
+    public Result<SysHelpArticle> updateArticle(@RequestBody SysHelpArticle article) {
         article.setUpdateTime(LocalDateTime.now());
         articleDao.updateById(article);
         return Result.success(article);
@@ -149,7 +149,7 @@ public class AdminHelpController {
     @Operation(summary = "修改文章状态")
     @Log(title = "修改文章状态", type = LogType.UPDATE)
     public Result<Void> updateArticleStatus(@PathVariable Long id, @RequestParam Integer status) {
-        HelpArticle article = articleDao.selectById(id);
+        SysHelpArticle article = articleDao.selectById(id);
         if (article != null) {
             article.setStatus(status);
             article.setUpdateTime(LocalDateTime.now());
