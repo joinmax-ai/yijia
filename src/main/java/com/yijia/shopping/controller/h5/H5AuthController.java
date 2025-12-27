@@ -9,6 +9,7 @@ import com.yijia.shopping.entity.common.dto.LoginRequest;
 import com.yijia.shopping.entity.h5.Member;
 import com.yijia.shopping.entity.h5.dto.RegisterRequest;
 import com.yijia.shopping.service.h5.MemberService;
+import com.yijia.shopping.service.h5.SmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class H5AuthController {
 
     private final MemberService memberService;
     private final UserCacheService userCacheService;
+    private final SmsService smsService;
 
     @PostMapping("/login")
     @Operation(summary = "会员登录")
@@ -78,10 +80,13 @@ public class H5AuthController {
             return Result.fail("用户名已存在");
         }
 
-        // TODO: 验证短信验证码
-        // if (!smsService.verifyCode(request.getPhone(), request.getCode())) {
-        // return Result.fail("验证码错误");
-        // }
+        // 验证短信验证码
+        if (request.getCode() == null || request.getCode().isEmpty()) {
+            return Result.fail("请输入验证码");
+        }
+        if (!smsService.verifyCode(request.getPhone(), request.getCode(), SmsService.TYPE_REGISTER)) {
+            return Result.fail("验证码错误或已过期");
+        }
 
         // 创建新会员
         Member member = new Member();
