@@ -1,0 +1,90 @@
+package com.yijia.shopping.service.admin;
+
+import com.yijia.shopping.entity.common.SiteConfig;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.concurrent.TimeUnit;
+
+/**
+ * 网站配置缓存服务
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class SiteConfigCacheService {
+
+    private final SysConfigService sysConfigService;
+    private final RedisTemplate<String, Object> redisTemplate;
+
+    private static final String SITE_CONFIG_KEY = "site:config";
+    private static final long CACHE_EXPIRE_HOURS = 24; // 缓存24小时
+
+    /**
+     * 获取网站配置（优先从缓存获取）
+     */
+    public SiteConfig getSiteConfig() {
+        // 1. 先从缓存获取
+        Object cached = redisTemplate.opsForValue().get(SITE_CONFIG_KEY);
+        if (cached instanceof SiteConfig) {
+            log.debug("从缓存获取网站配置");
+            return (SiteConfig) cached;
+        }
+
+        // 2. 缓存没有，从数据库加载
+        log.debug("从数据库加载网站配置");
+        SiteConfig config = loadFromDatabase();
+
+        // 3. 存入缓存
+        redisTemplate.opsForValue().set(SITE_CONFIG_KEY, config, CACHE_EXPIRE_HOURS, TimeUnit.HOURS);
+
+        return config;
+    }
+
+    /**
+     * 从数据库加载配置
+     */
+    private SiteConfig loadFromDatabase() {
+        SiteConfig config = new SiteConfig();
+
+        config.setSiteName(getConfigValue("site.name", "商城"));
+        config.setLogo(getConfigValue("site.logo", ""));
+        config.setSiteDesc(getConfigValue("site.description", "欢迎光临"));
+        config.setCopyright(getConfigValue("site.copyright", "Copyright © 2024 All Rights Reserved."));
+        config.setIcp(getConfigValue("site.icp", ""));
+        config.setServicePhone(getConfigValue("site.service.phone", ""));
+        config.setServiceEmail(getConfigValue("site.service.email", ""));
+
+        return config;
+    }
+
+    /**
+     * 获取配置值
+     */
+    private String getConfigValue(String key, String defaultValue) {
+        String value = sysConfigService.getConfigValue(key);
+        if (value != null && !value.isEmpty()) {
+            return value;
+        }
+        return defaultValue;
+    }
+
+    /**
+     * 刷新缓存（配置修改后调用）
+     */
+    public void refreshCache() {
+        log.info("刷新网站配置缓存");
+        redisTemplate.delete(SITE_CONFIG_KEY);
+        getSiteConfig(); // 重新加载并缓存
+    }
+
+    /**
+     * 清除缓存
+     */
+    public void clearCache() {
+        log.info("清除网站配置缓存");
+        redisTemplate.delete(SITE_CONFIG_KEY);
+    }
+}
