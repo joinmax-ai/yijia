@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import request from '../utils/request';
 import './Chat.css';
 
@@ -24,6 +24,9 @@ interface ChatSession {
 
 const Chat = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const sessionIdParam = searchParams.get('sessionId');
+  
   const [session, setSession] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState('');
@@ -41,49 +44,23 @@ const Chat = () => {
     scrollToBottom();
   }, [messages]);
 
-  // 创建或获取会话
-  const initSession = async () => {
-    try {
-      const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-      // Request interceptor returns data directly
-      const res = await request.post<ChatSession>('/h5/chat/session', {
-        nickname: userInfo.nickname || '用户',
-        avatar: userInfo.avatar || ''
-      }) as unknown as ChatSession;
-      
-      if (res?.sessionId) {
-        setSession(res);
-        return res;
-      }
-    } catch (e) {
-      console.error('创建会话失败', e);
-    }
-    return null;
-  };
-
-  // 加载历史消息
-  const loadMessages = async (sessionId: string) => {
-    try {
-      const res = await request.get<ChatMessage[]>(`/h5/chat/messages?sessionId=${sessionId}&limit=50`) as unknown as ChatMessage[];
-      if (Array.isArray(res)) {
-        setMessages(res.reverse()); 
-      }
-    } catch (e) {
-      console.error('加载消息失败', e);
-    }
-  };
-
   // 连接WebSocket
   const connectWebSocket = useCallback((sessionId: string) => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-    
-    // Check if we are in dev environment (port 5173 or similar) vs prod
-    // Assuming backend is at port 8080. 
-    // If backend and frontend are on same host but different ports:
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsHost = window.location.hostname;
-    const wsUrl = `${wsProtocol}//${wsHost}:8080/ws/chat/${sessionId}?userType=1&userId=${userInfo.id || 0}&userName=${encodeURIComponent(userInfo.nickname || '用户')}&userAvatar=${encodeURIComponent(userInfo.avatar || '')}`;
+    // Assume backend port is same as frontend for proxy or 8080 if direct. 
+    // H5 is vite proxying /api? No, usually distinct. 
+    // If running dev, frontend 5173, backend 8080.
+    // Let's use hardcoded 8080 for dev environment if localhost.
+    const port = window.location.port === '5173' ? '8080' : window.location.port;
+    const wsUrl = `${wsProtocol}//${wsHost}:${port}/ws/chat/${sessionId}?userType=1&userId=${userInfo.id || 0}&userName=${encodeURIComponent(userInfo.nickname || '用户')}&userAvatar=${encodeURIComponent(userInfo.avatar || '')}`;
     
+    // Close existing
+    if (wsRef.current) {
+        wsRef.current.close();
+    }
+
     const ws = new WebSocket(wsUrl);
     
     ws.onopen = () => {
@@ -92,9 +69,18 @@ const Chat = () => {
     };
     
     ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if (data.type === 'message' && data.data) {
-        setMessages(prev => [...prev, data.data]);
+      try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'message' && data.data) {
+            setMessages(prev => {
+                // Deduplicate
+                if (prev.some(m => m.id === data.data.id)) return prev;
+                return [...prev, data.data];
+            });
+            scrollToBottom();
+          }
+      } catch (e) {
+          console.error('WS Parse Error', e);
       }
     };
     
@@ -103,64 +89,99 @@ const Chat = () => {
       setConnected(false);
     };
     
-    ws.onerror = (error) => {
-      console.error('WebSocket错误', error);
-    };
-    
     wsRef.current = ws;
   }, []);
 
-  // 初始化
-  useEffect(() => {
-    const init = async () => {
+  // 创建或获取会话
+  const initSession = async () => {
+    try {
+      const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
       setLoading(true);
-      const sess = await initSession();
-      if (sess) {
-        await loadMessages(sess.sessionId);
-        connectWebSocket(sess.sessionId);
+
+      // 1. 获取当前活跃会话（用于发送消息）
+      // 使用 no-toast 防止报错弹窗干扰
+      const activeSession = await request.post<ChatSession>('/h5/chat/session', {
+        nickname: userInfo.nickname || '用户',
+        avatar: userInfo.avatar || ''
+      }) as unknown as ChatSession;
+
+      if (activeSession?.sessionId) {
+        setSession(activeSession);
+        
+        // 2. 加载消息
+        const allMessages: ChatMessage[] = [];
+        const loadedIds = new Set<string>();
+
+        // 如果有历史会话ID，加载历史消息
+        if (sessionIdParam && sessionIdParam !== activeSession.sessionId) {
+            try {
+                const historyMsgs = await request.get<ChatMessage[]>(`/h5/chat/messages?sessionId=${sessionIdParam}&limit=50`) as unknown as ChatMessage[];
+                if (Array.isArray(historyMsgs)) {
+                    historyMsgs.forEach(m => {
+                        if (!loadedIds.has(m.id)) {
+                            allMessages.push(m);
+                            loadedIds.add(m.id);
+                        }
+                    });
+                }
+            } catch (e) { console.error('History load failed', e); }
+        }
+
+        // 加载活跃会话消息
+        try {
+            const activeMsgs = await request.get<ChatMessage[]>(`/h5/chat/messages?sessionId=${activeSession.sessionId}&limit=50`) as unknown as ChatMessage[];
+            if (Array.isArray(activeMsgs)) {
+                 activeMsgs.forEach(m => {
+                    if (!loadedIds.has(m.id)) {
+                        allMessages.push(m);
+                        loadedIds.add(m.id);
+                    }
+                });
+            }
+        } catch (e) { console.error('Active msg load failed', e); }
+        
+        // 排序
+        allMessages.sort((a, b) => new Date(a.createTime || 0).getTime() - new Date(b.createTime || 0).getTime());
+        setMessages(allMessages);
+        
+        // 3. 连接WebSocket (使用活跃会话ID)
+        connectWebSocket(activeSession.sessionId);
       }
       setLoading(false);
-    };
-    
-    init();
-    
+    } catch (e) {
+      console.error('初始化失败', e);
+      setLoading(false);
+    }
+  };
+
+  // 初始化
+  useEffect(() => {
+    initSession();
     return () => {
       if (wsRef.current) {
         wsRef.current.close();
       }
     };
-  }, [connectWebSocket]);
+  }, [sessionIdParam]); // Re-run if params change
 
   // 发送消息
   const sendMessage = async () => {
     if (!inputText.trim() || !session) return;
     
-    const content = inputText.trim();
-    setInputText('');
-    
-    // 通过WebSocket发送
+    // 只允许通过WebSocket发送
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({
         type: 'message',
-        content: content,
+        content: inputText.trim(),
         messageType: 1
       }));
+      
+      setInputText('');
     } else {
-      // 降级为HTTP发送
-      try {
-        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-        await request.post('/h5/chat/message', {
-          sessionId: session.sessionId,
-          content: content,
-          messageType: 1,
-          nickname: userInfo.nickname || '用户',
-          avatar: userInfo.avatar || ''
-        });
-        // 刷新消息列表
-        await loadMessages(session.sessionId);
-      } catch (e) {
-        console.error('发送失败', e);
-      }
+       // 未连接
+       console.warn('WS未连接，无法发送');
+       // 可以尝试重连
+       if (session) connectWebSocket(session.sessionId);
     }
   };
 

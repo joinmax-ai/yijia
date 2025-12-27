@@ -42,10 +42,22 @@ public class H5ChatController {
         return Result.success(session);
     }
 
-    @Operation(summary = "获取当前会话")
-    @GetMapping("/session")
-    public Result<ChatSessionDoc> getCurrentSession() {
+    @Operation(summary = "获取历史会话列表")
+    @GetMapping("/history")
+    public Result<List<ChatSessionDoc>> getHistory() {
         Long memberId = StpUtil.getLoginIdAsLong();
+        List<ChatSessionDoc> list = chatService.getHistorySessions(memberId);
+        return Result.success(list);
+    }
+
+    @Operation(summary = "获取会话详情")
+    @GetMapping("/session")
+    public Result<ChatSessionDoc> getSession(@RequestParam(required = false) String sessionId) {
+        Long memberId = StpUtil.getLoginIdAsLong();
+        if (sessionId != null) {
+            ChatSessionDoc session = chatService.getSession(sessionId, memberId);
+            return Result.success(session);
+        }
         ChatSessionDoc session = chatService.getUserSession(memberId);
         return Result.success(session);
     }

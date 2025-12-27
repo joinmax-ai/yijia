@@ -42,6 +42,13 @@ public class AdminChatController {
         return Result.success(sessions);
     }
 
+    @Operation(summary = "获取历史会话列表")
+    @GetMapping("/history")
+    public Result<List<ChatSessionDoc>> getHistorySessions() {
+        List<ChatSessionDoc> sessions = chatService.getClosedSessions();
+        return Result.success(sessions);
+    }
+
     @Operation(summary = "接入会话")
     @PostMapping("/assign")
     public Result<Void> assignSession(@RequestBody Map<String, String> params) {

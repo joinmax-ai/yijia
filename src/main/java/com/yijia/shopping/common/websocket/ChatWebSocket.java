@@ -96,10 +96,7 @@ public class ChatWebSocket {
                         content,
                         extraData);
 
-                // 广播给会话中的所有人
-                broadcastToSession(JSON.toJSONString(Map.of(
-                        "type", "message",
-                        "data", msg)));
+                // 广播由 ChatService 统一处理
             } else if ("read".equals(type)) {
                 // 标记已读
                 chatService.markAsRead(sessionId, userType);

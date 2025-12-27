@@ -1,5 +1,6 @@
 package com.yijia.shopping.service.h5;
 
+import com.yijia.shopping.entity.h5.Member;
 import com.yijia.shopping.entity.mongo.ChatMessageDoc;
 import com.yijia.shopping.entity.mongo.ChatSessionDoc;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ import java.util.UUID;
 public class ChatService {
 
     private final MongoTemplate mongoTemplate;
+    private final MemberService memberService;
 
     // 发送者类型
     public static final int SENDER_USER = 1;
@@ -58,12 +60,17 @@ public class ChatService {
             return session;
         }
 
+        // 获取会员信息（手机号）
+        Member member = memberService.getById(memberId);
+        String phone = member != null ? member.getPhone() : null;
+
         // 创建新会话
         session = new ChatSessionDoc();
         session.setSessionId(UUID.randomUUID().toString().replace("-", ""));
         session.setMemberId(memberId);
         session.setMemberNickname(memberNickname);
         session.setMemberAvatar(memberAvatar);
+        session.setMemberPhone(phone);
         session.setStatus(SESSION_WAITING);
         session.setUnreadCount(0);
         session.setCreateTime(LocalDateTime.now());
@@ -71,7 +78,7 @@ public class ChatService {
         mongoTemplate.save(session);
 
         // 发送系统欢迎消息
-        sendSystemMessage(session.getSessionId(), "您好！欢迎咨询宜家商城客服，请问有什么可以帮您？");
+        sendSystemMessage(session.getSessionId(), "您好！欢迎咨商城客服，请问有什么可以帮您？");
 
         log.info("创建聊天会话: sessionId={}, memberId={}", session.getSessionId(), memberId);
         return session;
@@ -111,6 +118,19 @@ public class ChatService {
         mongoTemplate.updateFirst(query, update, ChatSessionDoc.class);
 
         log.debug("发送消息: sessionId={}, type={}", sessionId, messageType);
+
+        // 推送WebSocket消息
+        try {
+            java.util.Map<String, Object> wsMsg = new java.util.HashMap<>();
+            wsMsg.put("type", "message");
+            wsMsg.put("data", message);
+            com.yijia.shopping.common.websocket.ChatWebSocket.sendToSession(
+                    sessionId,
+                    com.alibaba.fastjson2.JSON.toJSONString(wsMsg));
+        } catch (Exception e) {
+            log.error("WebSocket推送失败: {}", e.getMessage());
+        }
+
         return message;
     }
 
@@ -204,6 +224,16 @@ public class ChatService {
     }
 
     /**
+     * 获取历史会话列表（已结束）
+     */
+    public List<ChatSessionDoc> getClosedSessions() {
+        Query query = new Query(Criteria.where("status").is(SESSION_CLOSED));
+        query.with(Sort.by(Sort.Direction.DESC, "lastMessageTime"));
+        query.limit(100); // 限制100条
+        return mongoTemplate.find(query, ChatSessionDoc.class);
+    }
+
+    /**
      * 获取等待接入的会话列表（客服端）
      */
     public List<ChatSessionDoc> getWaitingSessions() {
@@ -232,5 +262,42 @@ public class ChatService {
                 .and("status").in(SESSION_WAITING, SESSION_ACTIVE));
 
         return mongoTemplate.findOne(query, ChatSessionDoc.class);
+    }
+
+    /**
+     * 获取指定会话
+     */
+    public ChatSessionDoc getSession(String sessionId, Long memberId) {
+        Query query = new Query(Criteria.where("sessionId").is(sessionId)
+                .and("memberId").is(memberId));
+        return mongoTemplate.findOne(query, ChatSessionDoc.class);
+    }
+
+    /**
+     * 获取用户历史会话列表
+     */
+    public List<ChatSessionDoc> getHistorySessions(Long memberId) {
+        Query query = new Query(Criteria.where("memberId").is(memberId))
+                .with(Sort.by(Sort.Direction.DESC, "createTime"));
+        return mongoTemplate.find(query, ChatSessionDoc.class);
+    }
+
+    /**
+     * 定时检查会话超时（5分钟无消息自动结束）
+     */
+    @org.springframework.scheduling.annotation.Scheduled(cron = "0 0/1 * * * ?")
+    public void checkSessionTimeout() {
+        LocalDateTime timeoutTime = LocalDateTime.now().minusMinutes(5);
+
+        // 查询最近5分钟无消息的活跃会话
+        Query query = new Query(Criteria.where("status").in(SESSION_WAITING, SESSION_ACTIVE)
+                .and("lastMessageTime").lt(timeoutTime));
+
+        List<ChatSessionDoc> timeoutSessions = mongoTemplate.find(query, ChatSessionDoc.class);
+
+        for (ChatSessionDoc session : timeoutSessions) {
+            log.info("会话超时自动结束: sessionId={}", session.getSessionId());
+            closeSession(session.getSessionId());
+        }
     }
 }

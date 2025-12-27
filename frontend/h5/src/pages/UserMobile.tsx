@@ -106,8 +106,10 @@ const UserMobile = () => {
           alignItems: 'center',
           position: 'relative'
       }}>
-        <Avatar src={userInfo?.avatar || ''} style={{ '--size': '64px', border: '2px solid rgba(255,255,255,0.8)', background: '#fff' }} />
-        <div style={{ marginLeft: 16, flex: 1, zIndex: 1 }}>
+        <div onClick={() => userInfo && navigate('/profile/edit')} style={{ cursor: userInfo ? 'pointer' : 'default' }}>
+            <Avatar src={userInfo?.avatar || ''} style={{ '--size': '64px', border: '2px solid rgba(255,255,255,0.8)', background: '#fff' }} />
+        </div>
+        <div style={{ marginLeft: 16, flex: 1, zIndex: 1 }} onClick={() => userInfo && navigate('/profile/edit')}>
             {userInfo ? (
                 <>
                     <div style={{ fontSize: 20, fontWeight: 'bold' }}>{userInfo.nickname || userInfo.username}</div>
@@ -124,6 +126,12 @@ const UserMobile = () => {
                 </div>
             )}
         </div>
+        {/* Edit Icon */}
+        {userInfo && (
+            <div onClick={() => navigate('/profile/edit')} style={{ position: 'absolute', right: 20, top: 45, padding: 8, cursor: 'pointer' }}>
+                <SetOutline fontSize={20} color="rgba(255,255,255,0.9)" />
+            </div>
+        )}
         {/* Decorative Circle */}
         <div style={{ position: 'absolute', right: -20, top: -20, width: 150, height: 150, background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }} />
       </div>
@@ -135,7 +143,7 @@ const UserMobile = () => {
                     <div style={{ fontSize: 20, fontWeight: 'bold', color: 'var(--text-color)' }}>{points}</div>
                     <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>积分</div>
                 </div>
-                <div style={{ flex: 1, textAlign: 'center' }} onClick={() => navigate('/coupon/mine')}>
+                <div style={{ flex: 1, textAlign: 'center' }} onClick={() => navigate('/coupon')}>
                     <div style={{ fontSize: 20, fontWeight: 'bold', color: 'var(--text-color)' }}>--</div>
                     <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>优惠券</div>
                 </div>
@@ -147,8 +155,9 @@ const UserMobile = () => {
           {/* Menu List */}
           <div className="glass-card" style={{ overflow: 'hidden', background: '#fff', padding: 0 }}>
               <List style={{ '--border-top': 'none', '--border-bottom': 'none' }}>
-                  <List.Item prefix={<CouponOutline color='var(--primary-color)' />} onClick={() => navigate('/coupon/mine')}>我的优惠券</List.Item>
+                  <List.Item prefix={<CouponOutline color='var(--primary-color)' />} onClick={() => navigate('/coupon')}>我的优惠券</List.Item>
                   <List.Item prefix={<EnvironmentOutline color='var(--primary-color)' />} onClick={() => navigate('/address/list')}>收货地址</List.Item>
+                  <List.Item prefix={<ContentOutline color='var(--primary-color)' />} onClick={() => navigate('/chat-list')}>客服消息</List.Item>
                   <List.Item prefix={<ContentOutline color='var(--primary-color)' />} onClick={() => navigate('/help')}>帮助中心</List.Item>
                   <List.Item prefix={<SetOutline color='var(--primary-color)' />} onClick={() => Toast.show('功能开发中')}>设置</List.Item>
               </List>

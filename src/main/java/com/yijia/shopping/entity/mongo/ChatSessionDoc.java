@@ -34,6 +34,9 @@ public class ChatSessionDoc {
     /** 用户头像 */
     private String memberAvatar;
 
+    /** 用户手机号 */
+    private String memberPhone;
+
     /** 客服ID（分配后） */
     private Long staffId;
 
