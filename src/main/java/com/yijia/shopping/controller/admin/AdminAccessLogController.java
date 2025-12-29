@@ -29,7 +29,7 @@ import java.util.Map;
 @RequestMapping("/admin/log")
 @RequiredArgsConstructor
 @Tag(name = "后台-访问日志", description = "系统访问日志管理")
-@SaCheckPermission("monitor:log:list")
+@SaCheckPermission(value = "monitor:log:list", type = "admin")
 public class AdminAccessLogController {
 
     private final MongoUtils mongoUtils;
@@ -113,7 +113,7 @@ public class AdminAccessLogController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除日志")
     @Log(title = "删除日志", type = LogType.DELETE)
-    @SaCheckPermission("monitor:log:delete")
+    @SaCheckPermission(value = "monitor:log:delete", type = "admin")
     public Result<Void> delete(@PathVariable String id) {
         mongoUtils.removeById(id, SysAccessLog.class);
         return Result.success(null);
@@ -122,7 +122,7 @@ public class AdminAccessLogController {
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除日志")
     @Log(title = "批量删除日志", type = LogType.DELETE)
-    @SaCheckPermission("monitor:log:delete")
+    @SaCheckPermission(value = "monitor:log:delete", type = "admin")
     public Result<Void> batchDelete(@RequestBody List<String> ids) {
         mongoUtils.removeByIds(ids, SysAccessLog.class);
         return Result.success(null);
@@ -131,7 +131,7 @@ public class AdminAccessLogController {
     @DeleteMapping("/clear")
     @Operation(summary = "清空日志")
     @Log(title = "清空日志", type = LogType.DELETE)
-    @SaCheckPermission("monitor:log:clear")
+    @SaCheckPermission(value = "monitor:log:clear", type = "admin")
     public Result<Void> clear() {
         Query query = new Query();
         mongoUtils.remove(query, SysAccessLog.class);

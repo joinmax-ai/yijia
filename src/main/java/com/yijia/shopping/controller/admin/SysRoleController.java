@@ -15,7 +15,7 @@ import com.yijia.shopping.common.enums.LogType;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/role")
+@RequestMapping("/admin/role")
 @RequiredArgsConstructor
 @Tag(name = "角色管理")
 public class SysRoleController {
@@ -24,7 +24,7 @@ public class SysRoleController {
 
     @GetMapping("/list")
     @Operation(summary = "角色列表表")
-    @SaCheckPermission("system:role:list")
+    @SaCheckPermission(value = "system:role:list", type = "admin")
     public Result<Page<SysRole>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysRoleService.page(new Page<>(pageNo, pageSize)));
@@ -32,21 +32,21 @@ public class SysRoleController {
 
     @GetMapping("/all")
     @Operation(summary = "获取所有角色")
-    @SaCheckPermission("system:role:list")
+    @SaCheckPermission(value = "system:role:list", type = "admin")
     public Result<List<SysRole>> listAll() {
         return Result.success(sysRoleService.list());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "角色详情")
-    @SaCheckPermission("system:role:list")
+    @SaCheckPermission(value = "system:role:list", type = "admin")
     public Result<SysRole> getById(@PathVariable Long id) {
         return Result.success(sysRoleService.getById(id));
     }
 
     @PostMapping
     @Operation(summary = "新增角色")
-    @SaCheckPermission("system:role:add")
+    @SaCheckPermission(value = "system:role:add", type = "admin")
     @Log(title = "新增角色", type = LogType.CREATE)
     public Result<Boolean> add(@RequestBody SysRole role) {
         return Result.success(sysRoleService.save(role));
@@ -54,7 +54,7 @@ public class SysRoleController {
 
     @PutMapping
     @Operation(summary = "修改角色")
-    @SaCheckPermission("system:role:edit")
+    @SaCheckPermission(value = "system:role:edit", type = "admin")
     @Log(title = "修改角色", type = LogType.UPDATE)
     public Result<Boolean> update(@RequestBody SysRole role) {
         return Result.success(sysRoleService.updateById(role));
@@ -62,7 +62,7 @@ public class SysRoleController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除角色")
-    @SaCheckPermission("system:role:delete")
+    @SaCheckPermission(value = "system:role:delete", type = "admin")
     @Log(title = "删除角色", type = LogType.DELETE)
     public Result<Boolean> delete(@PathVariable Long id) {
         return Result.success(sysRoleService.removeById(id));
@@ -70,7 +70,7 @@ public class SysRoleController {
 
     @PostMapping("/{roleId}/menus")
     @Operation(summary = "分配菜单")
-    @SaCheckPermission("system:role:edit")
+    @SaCheckPermission(value = "system:role:edit", type = "admin")
     @Log(title = "分配菜单", type = LogType.UPDATE)
     public Result<Void> assignMenus(@PathVariable Long roleId, @RequestBody List<Long> menuIds) {
         sysRoleService.assignMenus(roleId, menuIds);
@@ -79,7 +79,7 @@ public class SysRoleController {
 
     @GetMapping("/{roleId}/menus")
     @Operation(summary = "获取角色菜单")
-    @SaCheckPermission("system:role:list")
+    @SaCheckPermission(value = "system:role:list", type = "admin")
     public Result<List<Long>> getMenuIds(@PathVariable Long roleId) {
         return Result.success(sysRoleService.getMenuIds(roleId));
     }

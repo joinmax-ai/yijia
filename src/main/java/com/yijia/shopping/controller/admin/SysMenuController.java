@@ -14,7 +14,7 @@ import com.yijia.shopping.common.enums.LogType;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/menu")
+@RequestMapping("/admin/menu")
 @RequiredArgsConstructor
 @Tag(name = "菜单管理")
 public class SysMenuController {
@@ -23,28 +23,28 @@ public class SysMenuController {
 
     @GetMapping("/tree")
     @Operation(summary = "菜单树形结构")
-    @SaCheckPermission("system:menu:list")
+    @SaCheckPermission(value = "system:menu:list", type = "admin")
     public Result<List<SysMenu>> getTree() {
         return Result.success(sysMenuService.getMenuTree());
     }
 
     @GetMapping("/list")
     @Operation(summary = "菜单列表")
-    @SaCheckPermission("system:menu:list")
+    @SaCheckPermission(value = "system:menu:list", type = "admin")
     public Result<List<SysMenu>> list() {
         return Result.success(sysMenuService.listAllMenus());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "菜单详情")
-    @SaCheckPermission("system:menu:list")
+    @SaCheckPermission(value = "system:menu:list", type = "admin")
     public Result<SysMenu> getById(@PathVariable Long id) {
         return Result.success(sysMenuService.getById(id));
     }
 
     @PostMapping
     @Operation(summary = "新增菜单")
-    @SaCheckPermission("system:menu:add")
+    @SaCheckPermission(value = "system:menu:add", type = "admin")
     @Log(title = "新增菜单", type = LogType.CREATE)
     public Result<Boolean> add(@RequestBody SysMenu menu) {
         return Result.success(sysMenuService.save(menu));
@@ -52,7 +52,7 @@ public class SysMenuController {
 
     @PutMapping
     @Operation(summary = "修改菜单")
-    @SaCheckPermission("system:menu:edit")
+    @SaCheckPermission(value = "system:menu:edit", type = "admin")
     @Log(title = "修改菜单", type = LogType.UPDATE)
     public Result<Boolean> update(@RequestBody SysMenu menu) {
         return Result.success(sysMenuService.updateById(menu));
@@ -60,7 +60,7 @@ public class SysMenuController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除菜单")
-    @SaCheckPermission("system:menu:delete")
+    @SaCheckPermission(value = "system:menu:delete", type = "admin")
     @Log(title = "删除菜单", type = LogType.DELETE)
     public Result<Boolean> delete(@PathVariable Long id) {
         return Result.success(sysMenuService.removeById(id));

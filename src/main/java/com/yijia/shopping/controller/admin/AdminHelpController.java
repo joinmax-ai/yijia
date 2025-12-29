@@ -27,7 +27,7 @@ import java.util.Map;
 @RequestMapping("/admin/help")
 @RequiredArgsConstructor
 @Tag(name = "后台-帮助中心", description = "帮助中心管理")
-@SaCheckPermission("content:help:list")
+@SaCheckPermission(value = "content:help:list", type = "admin")
 public class AdminHelpController {
 
     private final SysHelpCategoryDao categoryDao;

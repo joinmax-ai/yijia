@@ -15,7 +15,7 @@ import com.yijia.shopping.common.enums.LogType;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/user")
+@RequestMapping("/admin/user")
 @RequiredArgsConstructor
 @Tag(name = "后台用户管理")
 public class SysUserController {
@@ -24,7 +24,7 @@ public class SysUserController {
 
     @GetMapping("/list")
     @Operation(summary = "用户列表")
-    @SaCheckPermission("system:user:list")
+    @SaCheckPermission(value = "system:user:list", type = "admin")
     public Result<Page<SysUser>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysUserService.page(new Page<>(pageNo, pageSize)));
@@ -32,14 +32,14 @@ public class SysUserController {
 
     @GetMapping("/{id}")
     @Operation(summary = "用户详情")
-    @SaCheckPermission("system:user:list")
+    @SaCheckPermission(value = "system:user:list", type = "admin")
     public Result<SysUser> getById(@PathVariable Long id) {
         return Result.success(sysUserService.getById(id));
     }
 
     @PostMapping
     @Operation(summary = "新增用户")
-    @SaCheckPermission("system:user:add")
+    @SaCheckPermission(value = "system:user:add", type = "admin")
     @Log(title = "新增用户", type = LogType.CREATE)
     public Result<Boolean> add(@RequestBody SysUser user) {
         return Result.success(sysUserService.save(user));
@@ -47,7 +47,7 @@ public class SysUserController {
 
     @PutMapping
     @Operation(summary = "修改用户")
-    @SaCheckPermission("system:user:edit")
+    @SaCheckPermission(value = "system:user:edit", type = "admin")
     @Log(title = "修改用户", type = LogType.UPDATE)
     public Result<Boolean> update(@RequestBody SysUser user) {
         return Result.success(sysUserService.updateById(user));
@@ -55,7 +55,7 @@ public class SysUserController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除用户")
-    @SaCheckPermission("system:user:delete")
+    @SaCheckPermission(value = "system:user:delete", type = "admin")
     @Log(title = "删除用户", type = LogType.DELETE)
     public Result<Boolean> delete(@PathVariable Long id) {
         return Result.success(sysUserService.removeById(id));
@@ -63,7 +63,7 @@ public class SysUserController {
 
     @PostMapping("/{userId}/roles")
     @Operation(summary = "分配角色")
-    @SaCheckPermission("system:user:edit")
+    @SaCheckPermission(value = "system:user:edit", type = "admin")
     @Log(title = "分配角色", type = LogType.UPDATE)
     public Result<Void> assignRoles(@PathVariable Long userId, @RequestBody List<Long> roleIds) {
         sysUserService.assignRoles(userId, roleIds);
@@ -72,14 +72,14 @@ public class SysUserController {
 
     @GetMapping("/{userId}/roles")
     @Operation(summary = "获取用户角色")
-    @SaCheckPermission("system:user:list")
+    @SaCheckPermission(value = "system:user:list", type = "admin")
     public Result<List<Long>> getRoleIds(@PathVariable Long userId) {
         return Result.success(sysUserService.getRoleIds(userId));
     }
 
     @PutMapping("/{userId}/password")
     @Operation(summary = "重置密码")
-    @SaCheckPermission("system:user:resetPwd")
+    @SaCheckPermission(value = "system:user:resetPwd", type = "admin")
     @Log(title = "重置密码", type = LogType.UPDATE)
     public Result<Void> resetPassword(@PathVariable Long userId, @RequestBody String password) {
         sysUserService.resetPassword(userId, password);

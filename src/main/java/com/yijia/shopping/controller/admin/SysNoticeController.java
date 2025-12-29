@@ -13,7 +13,7 @@ import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 
 @RestController
-@RequestMapping("/api/admin/notice")
+@RequestMapping("/admin/notice")
 @RequiredArgsConstructor
 @Tag(name = "通知公告")
 public class SysNoticeController {
@@ -22,10 +22,10 @@ public class SysNoticeController {
 
     @GetMapping("/list")
     @Operation(summary = "公告列表")
-    @SaCheckPermission("system:notice:list")
+    @SaCheckPermission(value = "system:notice:list", type = "admin")
     public Result<Page<SysNotice>> list(@RequestParam(defaultValue = "1") Integer pageNo,
-            @RequestParam(defaultValue = "10") Integer pageSize,
-            @RequestParam(required = false) Integer noticeType) {
+                                        @RequestParam(defaultValue = "10") Integer pageSize,
+                                        @RequestParam(required = false) Integer noticeType) {
         return Result.success(sysNoticeService.listNotices(pageNo, pageSize, noticeType));
     }
 

@@ -21,10 +21,9 @@ public class StpAdminUtil {
 
     /**
      * 底层 StpLogic 对象
+     * Sa-Token 会自动为 admin 类型生成 tokenName: "Authorization-admin"
      */
-    public static StpLogic stpLogic = new StpLogic(TYPE) {
-        // 可以重写权限校验方法，实现自定义逻辑
-    };
+    public static StpLogic stpLogic = new StpLogic(TYPE);
 
     // =================== 获取 token 相关 ===================
 

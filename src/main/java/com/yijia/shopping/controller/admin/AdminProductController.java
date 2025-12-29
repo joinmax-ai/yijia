@@ -33,7 +33,7 @@ public class AdminProductController {
 
     @GetMapping("/list")
     @Operation(summary = "商品列表")
-    @SaCheckPermission("product:list")
+    @SaCheckPermission(value = "product:list", type = "admin")
     public Result<Map<String, Object>> list(ProductDTO.QueryRequest query) {
         Page<SysProduct> page = productService.queryProducts(query);
 
@@ -47,7 +47,7 @@ public class AdminProductController {
 
     @GetMapping("/{id}")
     @Operation(summary = "商品详情")
-    @SaCheckPermission("product:list")
+    @SaCheckPermission(value = "product:list", type = "admin")
     public Result<SysProduct> detail(@PathVariable Long id) {
         Object[] result = productService.getProductById(id);
         String error = (String) result[0];
@@ -59,7 +59,7 @@ public class AdminProductController {
 
     @PostMapping
     @Operation(summary = "新增商品")
-    @SaCheckPermission("product:add")
+    @SaCheckPermission(value = "product:add", type = "admin")
     @Log(title = "新增商品", type = LogType.CREATE)
     public Result<SysProduct> create(@RequestBody ProductDTO.SaveRequest request) {
         Object[] result = productService.createProduct(request);
@@ -72,7 +72,7 @@ public class AdminProductController {
 
     @PutMapping
     @Operation(summary = "修改商品")
-    @SaCheckPermission("product:edit")
+        @SaCheckPermission(value = "product:edit", type = "admin")
     @Log(title = "修改商品", type = LogType.UPDATE)
     public Result<SysProduct> update(@RequestBody ProductDTO.SaveRequest request) {
         Object[] result = productService.updateProduct(request);
@@ -85,7 +85,7 @@ public class AdminProductController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除商品")
-    @SaCheckPermission("product:delete")
+    @SaCheckPermission(value = "product:delete", type = "admin")
     @Log(title = "删除商品", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
         String error = productService.deleteProduct(id);
@@ -97,7 +97,7 @@ public class AdminProductController {
 
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除商品")
-    @SaCheckPermission("product:delete")
+    @SaCheckPermission(value = "product:delete", type = "admin")
     @Log(title = "批量删除商品", type = LogType.DELETE)
     public Result<Void> batchDelete(@RequestBody List<Long> ids) {
         productService.deleteProducts(ids);
@@ -106,7 +106,7 @@ public class AdminProductController {
 
     @PutMapping("/{id}/status")
     @Operation(summary = "更新商品状态")
-    @SaCheckPermission("product:edit")
+        @SaCheckPermission(value = "product:edit", type = "admin")
     @Log(title = "更新商品状态", type = LogType.UPDATE)
     public Result<Void> updateStatus(@PathVariable Long id, @RequestBody ProductDTO.StatusRequest request) {
         String error = productService.updateStatus(id, request.getStatus());
@@ -118,7 +118,7 @@ public class AdminProductController {
 
     @PutMapping("/batch/status")
     @Operation(summary = "批量更新状态")
-    @SaCheckPermission("product:edit")
+        @SaCheckPermission(value = "product:edit", type = "admin")
     @Log(title = "批量更新状态", type = LogType.UPDATE)
     public Result<Void> batchUpdateStatus(@RequestParam List<Long> ids, @RequestBody ProductDTO.StatusRequest request) {
         productService.batchUpdateStatus(ids, request.getStatus());
@@ -127,7 +127,7 @@ public class AdminProductController {
 
     @PutMapping("/stock")
     @Operation(summary = "更新库存")
-    @SaCheckPermission("product:edit")
+        @SaCheckPermission(value = "product:edit", type = "admin")
     @Log(title = "更新库存", type = LogType.UPDATE)
     public Result<Void> updateStock(@RequestBody ProductDTO.StockUpdateRequest request) {
         String error = productService.updateStock(request.getSku(), request.getStock());
@@ -139,14 +139,14 @@ public class AdminProductController {
 
     @GetMapping("/detail/{productId}")
     @Operation(summary = "获取商品详情(Mongo)")
-    @SaCheckPermission("product:list")
+    @SaCheckPermission(value = "product:list", type = "admin")
     public Result<ProductDetailDoc> getDetail(@PathVariable Long productId) {
         return Result.success(productService.getProductDetail(productId));
     }
 
     @PostMapping("/detail/update")
     @Operation(summary = "更新商品详情(Mongo)")
-    @SaCheckPermission("product:edit")
+        @SaCheckPermission(value = "product:edit", type = "admin")
     @Log(title = "更新商品详情", type = LogType.UPDATE)
     public Result<Void> updateDetail(@RequestBody ProductDetailDoc detail) {
         productService.updateProductDetail(detail.getProductId(), detail);
@@ -155,7 +155,7 @@ public class AdminProductController {
 
     @PostMapping("/cache/clear")
     @Operation(summary = "清除推荐缓存")
-    @SaCheckPermission("product:edit")
+        @SaCheckPermission(value = "product:edit", type = "admin")
     public Result<Void> clearCache() {
         recommendService.clearRecommendCache();
         return Result.success(null);

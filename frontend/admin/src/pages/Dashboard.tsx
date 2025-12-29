@@ -3,6 +3,7 @@ import { Card, Row, Col, Statistic, Table, Tag, Segmented } from 'antd';
 import { ShoppingCartOutlined, UserOutlined, DollarOutlined, ShoppingOutlined, RiseOutlined, TeamOutlined } from '@ant-design/icons';
 import { Line, Pie, Bar, Area } from '@ant-design/charts';
 import { statsApi, orderApi } from '../services/api';
+import { useOutletContext } from 'react-router-dom';
 
 interface OverviewData {
   todayOrders: number;
@@ -42,6 +43,9 @@ interface ProductItem {
 }
 
 const Dashboard = () => {
+  // 从父组件获取用户信息加载状态
+  const { userInfoLoaded } = useOutletContext<{ userInfoLoaded: boolean }>();
+  
   const [overview, setOverview] = useState<OverviewData>({
     todayOrders: 0,
     todaySales: 0,
@@ -127,12 +131,14 @@ const Dashboard = () => {
     }
   }, []);
 
-  // 初始加载 - 仅执行一次
+  // 初始加载 - 仅在用户信息加载完成后执行
   useEffect(() => {
+    // 等待用户信息加载完成
+    if (!userInfoLoaded) return;
     if (hasFetched.current) return;
     hasFetched.current = true;
     fetchData(trendDays);
-  }, [fetchData, trendDays]);
+  }, [userInfoLoaded, fetchData, trendDays]);
 
   // 监听天数变化 - 仅获取趋势数据
   useEffect(() => {

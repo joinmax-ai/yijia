@@ -14,7 +14,7 @@ import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 
 @RestController
-@RequestMapping("/api/admin/config")
+@RequestMapping("/admin/config")
 @RequiredArgsConstructor
 @Tag(name = "系统配置管理")
 public class SysConfigController {
@@ -24,7 +24,7 @@ public class SysConfigController {
 
     @GetMapping("/list")
     @Operation(summary = "配置列表")
-    @SaCheckPermission("system:config:list")
+    @SaCheckPermission(value = "system:config:list", type = "admin")
     public Result<Page<SysConfig>> list(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysConfigService.page(new Page<>(pageNo, pageSize)));

@@ -26,7 +26,7 @@ import java.util.Map;
 @RequestMapping("/admin/message")
 @RequiredArgsConstructor
 @Tag(name = "后台-消息管理", description = "消息推送管")
-@SaCheckPermission("content:message:list")
+@SaCheckPermission(value = "content:message:list", type = "admin")
 public class AdminMessageController {
 
     private final SysMessageDao sysMessageDao;

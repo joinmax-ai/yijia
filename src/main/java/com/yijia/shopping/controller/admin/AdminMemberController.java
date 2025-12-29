@@ -33,7 +33,7 @@ public class AdminMemberController {
 
     @GetMapping("/list")
     @Operation(summary = "会员列表")
-    @SaCheckPermission("member:list")
+    @SaCheckPermission(value = "member:list", type = "admin")
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
@@ -66,7 +66,7 @@ public class AdminMemberController {
 
     @GetMapping("/{id}")
     @Operation(summary = "会员详情")
-    @SaCheckPermission("member:list")
+    @SaCheckPermission(value = "member:list", type = "admin")
     public Result<Member> detail(@PathVariable Long id) {
         Member member = memberDao.selectById(id);
         if (member != null) {
@@ -77,7 +77,7 @@ public class AdminMemberController {
 
     @PutMapping
     @Operation(summary = "修改会员")
-    @SaCheckPermission("member:edit")
+    @SaCheckPermission(value = "member:edit", type = "admin")
     @Log(title = "修改会员", type = LogType.UPDATE)
     public Result<Member> update(@RequestBody MemberUpdateRequest request) {
         Member member = memberDao.selectById(request.getId());
@@ -103,7 +103,7 @@ public class AdminMemberController {
 
     @PutMapping("/{id}/status")
     @Operation(summary = "修改会员状态")
-    @SaCheckPermission("member:edit")
+    @SaCheckPermission(value = "member:edit", type = "admin")
     @Log(title = "修改会员状态", type = LogType.UPDATE)
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         Member member = memberDao.selectById(id);
@@ -117,7 +117,7 @@ public class AdminMemberController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除会员")
-    @SaCheckPermission("member:delete")
+    @SaCheckPermission(value = "member:delete", type = "admin")
     @Log(title = "删除会员", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
         memberDao.deleteById(id);
@@ -126,7 +126,7 @@ public class AdminMemberController {
 
     @GetMapping("/stats")
     @Operation(summary = "会员统计")
-    @SaCheckPermission("member:list")
+    @SaCheckPermission(value = "member:list", type = "admin")
     public Result<Map<String, Object>> stats() {
         Map<String, Object> stats = new HashMap<>();
 

@@ -30,7 +30,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping("/admin/finance")
 @RequiredArgsConstructor
 @Tag(name = "后台-财务管理", description = "财务流水管理")
-@SaCheckPermission("finance:record:list")
+@SaCheckPermission(value = "finance:record:list", type = "admin")
 public class AdminFinanceController {
 
     private final SysFinanceService financeService;

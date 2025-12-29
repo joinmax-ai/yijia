@@ -28,7 +28,7 @@ import java.util.Map;
 @RequestMapping("/admin/seckill")
 @RequiredArgsConstructor
 @Tag(name = "后台-秒杀管理", description = "秒杀活动管理")
-@SaCheckPermission("marketing:seckill:list")
+@SaCheckPermission(value = "marketing:seckill:list", type = "admin")
 public class AdminSeckillController {
 
     private final SysSeckillActivityDao activityDao;

@@ -47,7 +47,7 @@ public class AdminCacheController {
 
     @GetMapping("/list")
     @Operation(summary = "获取缓存类型列表")
-    @SaCheckPermission("system:cache:list")
+    @SaCheckPermission(value = "system:cache:list", type = "admin")
     public Result<List<Map<String, Object>>> list() {
         List<Map<String, Object>> caches = new ArrayList<>();
 
@@ -65,7 +65,7 @@ public class AdminCacheController {
 
     @PostMapping("/refresh/{type}")
     @Operation(summary = "刷新指定类型缓存")
-    @SaCheckPermission("system:cache:clear")
+    @SaCheckPermission(value = "system:cache:clear", type = "admin")
     @Log(title = "缓存管理", type = LogType.UPDATE)
     public Result<String> refresh(@PathVariable String type) {
         switch (type) {
@@ -116,7 +116,7 @@ public class AdminCacheController {
      */
     @GetMapping("/stats")
     @Operation(summary = "获取缓存统计信息")
-    @SaCheckPermission("system:cache:list")
+    @SaCheckPermission(value = "system:cache:list", type = "admin")
     public Result<List<Map<String, Object>>> getCacheStats() {
         List<Map<String, Object>> statsList = new ArrayList<>();
 
@@ -150,7 +150,7 @@ public class AdminCacheController {
      */
     @PostMapping("/clear/all")
     @Operation(summary = "清除所有缓存（集群广播）")
-    @SaCheckPermission("system:cache:clear")
+    @SaCheckPermission(value = "system:cache:clear", type = "admin")
     @Log(title = "缓存管理", type = LogType.DELETE)
     public Result<String> clearAllCache() {
         // 广播清除所有节点的 Caffeine 缓存
@@ -177,7 +177,7 @@ public class AdminCacheController {
      */
     @PostMapping("/caffeine/clear/{cacheName}")
     @Operation(summary = "清除指定Caffeine缓存（集群广播）")
-    @SaCheckPermission("system:cache:clear")
+    @SaCheckPermission(value = "system:cache:clear", type = "admin")
     @Log(title = "缓存管理", type = LogType.DELETE)
     public Result<String> clearCaffeineCacheByName(@PathVariable String cacheName) {
         // 广播清除指定缓存到所有节点
@@ -192,7 +192,7 @@ public class AdminCacheController {
      */
     @GetMapping("/redis/keys")
     @Operation(summary = "获取Redis缓存Key列表")
-    @SaCheckPermission("system:cache:list")
+    @SaCheckPermission(value = "system:cache:list", type = "admin")
     public Result<Set<String>> getRedisKeys(@RequestParam(defaultValue = "cache:*") String pattern) {
         Set<String> keys = redisUtil.keys(pattern);
         return Result.success(keys);
@@ -203,7 +203,7 @@ public class AdminCacheController {
      */
     @PostMapping("/redis/clear")
     @Operation(summary = "清除Redis缓存")
-    @SaCheckPermission("system:cache:clear")
+    @SaCheckPermission(value = "system:cache:clear", type = "admin")
     @Log(title = "Redis缓存清理", type = LogType.DELETE)
     public Result<String> clearRedisCache(@RequestParam(defaultValue = "cache:*") String pattern) {
         long deletedCount = redisUtil.deletePattern(pattern);
@@ -216,7 +216,7 @@ public class AdminCacheController {
      */
     @GetMapping("/node")
     @Operation(summary = "获取当前节点ID")
-    @SaCheckPermission("system:cache:list")
+    @SaCheckPermission(value = "system:cache:list", type = "admin")
     public Result<String> getCurrentNodeId() {
         return Result.success(cacheInvalidationPublisher.getNodeId());
     }
@@ -226,7 +226,7 @@ public class AdminCacheController {
      */
     @GetMapping("/caffeine/names")
     @Operation(summary = "获取Caffeine缓存名称列表")
-    @SaCheckPermission("system:cache:list")
+    @SaCheckPermission(value = "system:cache:list", type = "admin")
     public Result<Collection<String>> getCaffeineCacheNames() {
         Collection<String> cacheNames = caffeineCacheManager.getCacheNames();
         return Result.success(cacheNames);

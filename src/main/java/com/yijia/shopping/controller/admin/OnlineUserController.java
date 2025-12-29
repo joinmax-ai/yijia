@@ -29,7 +29,7 @@ public class OnlineUserController {
 
     @GetMapping("/admin/list")
     @Operation(summary = "在线后台用户列表")
-    @SaCheckPermission("monitor:online:list")
+    @SaCheckPermission(value = "monitor:online:list", type = "admin")
     public Result<Map<String, Object>> listAdminUsers() {
         List<SysUser> users = userCacheService.getOnlineAdminUsers();
         List<Long> userIds = userCacheService.getOnlineAdminUserIds();
@@ -43,7 +43,7 @@ public class OnlineUserController {
 
     @PostMapping("/admin/kick/{userId}")
     @Operation(summary = "踢出后台用户")
-    @SaCheckPermission("monitor:online:kick")
+    @SaCheckPermission(value = "monitor:online:kick", type = "admin")
     @Log(title = "踢出用户", type = LogType.OTHER)
     public Result<Void> kickAdminUser(@PathVariable Long userId) {
         // 不允许踢出超级管理员
@@ -56,7 +56,7 @@ public class OnlineUserController {
 
     @GetMapping("/member/list")
     @Operation(summary = "在线H5会员列表")
-    @SaCheckPermission("monitor:online:list")
+    @SaCheckPermission(value = "monitor:online:list", type = "admin")
     public Result<Map<String, Object>> listMembers() {
         List<Member> members = userCacheService.getOnlineMembers();
         List<Long> memberIds = userCacheService.getOnlineMemberIds();
@@ -70,7 +70,7 @@ public class OnlineUserController {
 
     @PostMapping("/member/kick/{memberId}")
     @Operation(summary = "踢出H5会员")
-    @SaCheckPermission("monitor:online:kick")
+    @SaCheckPermission(value = "monitor:online:kick", type = "admin")
     @Log(title = "踢出会员", type = LogType.OTHER)
     public Result<Void> kickMember(@PathVariable Long memberId) {
         userCacheService.kickMember(memberId);
@@ -79,7 +79,7 @@ public class OnlineUserController {
 
     @GetMapping("/stats")
     @Operation(summary = "在线用户统计")
-    @SaCheckPermission("monitor:online:list")
+    @SaCheckPermission(value = "monitor:online:list", type = "admin")
     public Result<Map<String, Object>> stats() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("adminCount", userCacheService.getOnlineAdminUserIds().size());

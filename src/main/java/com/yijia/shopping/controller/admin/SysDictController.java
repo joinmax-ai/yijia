@@ -16,7 +16,7 @@ import com.yijia.shopping.common.enums.LogType;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/dict")
+@RequestMapping("/admin/dict")
 @RequiredArgsConstructor
 @Tag(name = "字典管理")
 public class SysDictController {
@@ -25,7 +25,7 @@ public class SysDictController {
 
     @GetMapping("/type/list")
     @Operation(summary = "字典类型列表")
-    @SaCheckPermission("system:dict:list")
+    @SaCheckPermission(value = "system:dict:list", type = "admin")
     public Result<Page<SysDictType>> listType(@RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         return Result.success(sysDictService.page(new Page<>(pageNo, pageSize)));

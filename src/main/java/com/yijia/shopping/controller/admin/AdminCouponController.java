@@ -29,7 +29,7 @@ import java.util.Map;
 @RequestMapping("/admin/coupon")
 @RequiredArgsConstructor
 @Tag(name = "后台-优惠券管理", description = "优惠券管理")
-@SaCheckPermission("marketing:coupon:list")
+@SaCheckPermission(value = "marketing:coupon:list", type = "admin")
 public class AdminCouponController {
 
     private final SysCouponDao sysCouponDao;

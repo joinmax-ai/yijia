@@ -27,7 +27,7 @@ import java.util.Map;
 @RequestMapping("/admin/advertisement")
 @RequiredArgsConstructor
 @Tag(name = "后台-广告管理", description = "广告/轮播图管")
-@SaCheckPermission("marketing:ad:list")
+@SaCheckPermission(value = "marketing:ad:list", type = "admin")
 public class AdminAdvertisementController {
 
     private final SysAdvertisementDao sysAdvertisementDao;

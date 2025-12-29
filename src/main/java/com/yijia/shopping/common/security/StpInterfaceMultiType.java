@@ -43,7 +43,6 @@ public class StpInterfaceMultiType implements StpInterface {
         // 检查是否是超级管理员（id=1）或拥有 admin 角色
         List<String> roleKeys = getRoleList(loginId, loginType);
         if (userId == 1L || roleKeys.contains("admin")) {
-            log.debug("Admin用户 {} 是超级管理员，拥有全权限", userId);
             List<String> perms = new ArrayList<>();
             perms.add("*");
             return perms;
@@ -51,7 +50,6 @@ public class StpInterfaceMultiType implements StpInterface {
 
         // 普通管理员查询其拥有的权限
         List<String> perms = menuDao.selectPermsByUserId(userId);
-        log.debug("Admin用户 {} 的权限列表: {}", userId, perms);
         return perms;
     }
 
@@ -87,7 +85,6 @@ public class StpInterfaceMultiType implements StpInterface {
                 .map(SysRole::getRoleKey)
                 .collect(Collectors.toList());
 
-        log.debug("Admin用户 {} 的角色列表: {}", userId, roleKeys);
         return roleKeys;
     }
 }

@@ -24,7 +24,7 @@ import java.util.Map;
 @RequestMapping("/admin/promotion")
 @RequiredArgsConstructor
 @Tag(name = "后台-促销管理", description = "促销活动管理")
-@SaCheckPermission("marketing:promotion:list")
+@SaCheckPermission(value = "marketing:promotion:list", type = "admin")
 public class AdminPromotionController {
 
     private final SysPromotionDao sysPromotionDao;

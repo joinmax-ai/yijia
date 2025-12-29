@@ -26,7 +26,7 @@ import java.util.*;
 @RequestMapping("/admin/stats")
 @RequiredArgsConstructor
 @Tag(name = "后台-统计报表", description = "数据统计报表")
-@SaCheckPermission("stats:overview")
+@SaCheckPermission(value = "stats:overview", type = "admin")
 public class AdminStatsController {
 
         private final OrderDao orderDao;

@@ -33,7 +33,7 @@ public class AdminBrandController {
 
     @GetMapping("/list")
     @Operation(summary = "品牌列表")
-    @SaCheckPermission("product:brand:list")
+    @SaCheckPermission(value = "product:brand:list", type = "admin")
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
@@ -63,7 +63,7 @@ public class AdminBrandController {
 
     @GetMapping("/all")
     @Operation(summary = "全部品牌（下拉选择用）")
-    @SaCheckPermission("product:brand:list")
+    @SaCheckPermission(value = "product:brand:list", type = "admin")
     public Result<List<SysBrand>> all() {
         List<SysBrand> brands = sysBrandDao.selectList(
                 new LambdaQueryWrapper<SysBrand>()
@@ -74,7 +74,7 @@ public class AdminBrandController {
 
     @GetMapping("/{id}")
     @Operation(summary = "品牌详情")
-    @SaCheckPermission("product:brand:list")
+    @SaCheckPermission(value = "product:brand:list", type = "admin")
     public Result<SysBrand> detail(@PathVariable Long id) {
         SysBrand brand = sysBrandDao.selectById(id);
         if (brand == null) {
@@ -85,7 +85,7 @@ public class AdminBrandController {
 
     @PostMapping
     @Operation(summary = "新增品牌")
-    @SaCheckPermission("product:brand:add")
+    @SaCheckPermission(value = "product:brand:add", type = "admin")
     @Log(title = "新增品牌", type = LogType.CREATE)
     public Result<SysBrand> create(@RequestBody BrandRequest request) {
         SysBrand brand = new SysBrand();
@@ -103,7 +103,7 @@ public class AdminBrandController {
 
     @PutMapping
     @Operation(summary = "修改品牌")
-    @SaCheckPermission("product:brand:edit")
+    @SaCheckPermission(value = "product:brand:edit", type = "admin")
     @Log(title = "修改品牌", type = LogType.UPDATE)
     public Result<SysBrand> update(@RequestBody BrandRequest request) {
         SysBrand brand = sysBrandDao.selectById(request.getId());
@@ -124,7 +124,7 @@ public class AdminBrandController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除品牌")
-    @SaCheckPermission("product:brand:delete")
+    @SaCheckPermission(value = "product:brand:delete", type = "admin")
     @Log(title = "删除品牌", type = LogType.DELETE)
     public Result<Void> delete(@PathVariable Long id) {
         sysBrandDao.deleteById(id);
@@ -133,7 +133,7 @@ public class AdminBrandController {
 
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除品牌")
-    @SaCheckPermission("product:brand:delete")
+    @SaCheckPermission(value = "product:brand:delete", type = "admin")
     @Log(title = "批量删除品牌", type = LogType.DELETE)
     public Result<Void> batchDelete(@RequestBody List<Long> ids) {
         sysBrandDao.deleteBatchIds(ids);

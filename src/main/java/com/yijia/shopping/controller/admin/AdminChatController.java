@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.admin;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpAdminUtil;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.h5.mongo.ChatMessageDoc;
 import com.yijia.shopping.entity.h5.mongo.ChatSessionDoc;
@@ -37,7 +37,7 @@ public class AdminChatController {
     @Operation(summary = "获取当前客服的会话列表")
     @GetMapping("/my")
     public Result<List<ChatSessionDoc>> getMySessions() {
-        Long staffId = StpUtil.getLoginIdAsLong();
+        Long staffId = StpAdminUtil.getLoginIdAsLong();
         List<ChatSessionDoc> sessions = chatService.getStaffSessions(staffId);
         return Result.success(sessions);
     }
@@ -53,8 +53,8 @@ public class AdminChatController {
     @PostMapping("/assign")
     public Result<Void> assignSession(@RequestBody Map<String, String> params) {
         String sessionId = params.get("sessionId");
-        Long staffId = StpUtil.getLoginIdAsLong();
-        String staffName = (String) StpUtil.getSession().get("nickname");
+        Long staffId = StpAdminUtil.getLoginIdAsLong();
+        String staffName = (String) StpAdminUtil.stpLogic.getSession().get("nickname");
         if (staffName == null) {
             staffName = "客服" + staffId;
         }
@@ -66,8 +66,8 @@ public class AdminChatController {
     @Operation(summary = "发送消息")
     @PostMapping("/message")
     public Result<ChatMessageDoc> sendMessage(@RequestBody Map<String, Object> params) {
-        Long staffId = StpUtil.getLoginIdAsLong();
-        String staffName = (String) StpUtil.getSession().get("nickname");
+        Long staffId = StpAdminUtil.getLoginIdAsLong();
+        String staffName = (String) StpAdminUtil.stpLogic.getSession().get("nickname");
         if (staffName == null) {
             staffName = "客服" + staffId;
         }

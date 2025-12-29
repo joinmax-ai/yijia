@@ -41,6 +41,7 @@ interface MenuData {
 const BasicLayout: React.FC = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+    const [userInfoLoaded, setUserInfoLoaded] = useState(false); // 标记用户信息是否已加载
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -158,6 +159,15 @@ const BasicLayout: React.FC = () => {
     // 获取用户信息
     useEffect(() => {
         const fetchUserInfo = async () => {
+            // 1. 先检查 token 是否存在
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.log('未找到 token，跳转到登录页');
+                navigate('/login', { replace: true });
+                return;
+            }
+
+            // 2. 请求用户信息
             try {
                 const res = await getAdminInfo();
                 if (res.success && res.result) {
@@ -168,13 +178,24 @@ const BasicLayout: React.FC = () => {
                         setMenuData(res.result.menus); // 保存原始菜单数据
                         setMenuItems(renderMenu(res.result.menus));
                     }
+                    // 3. 标记用户信息已加载完成
+                    setUserInfoLoaded(true);
+                } else {
+                    // 请求失败，清除token并跳转登录
+                    console.error('❌ getAdminInfo failed:', res);
+                    localStorage.removeItem('token');
+                    navigate('/login', { replace: true });
                 }
             } catch (error) {
-                console.error('获取用户信息失败', error);
+                console.error('❌ 获取用户信息失败', error);
+                // 请求出错，清除token并跳转登录
+                localStorage.removeItem('token');
+                // 临时禁用跳转用于调试
+                // navigate('/login', { replace: true });
             }
         };
         fetchUserInfo();
-    }, []);
+    }, [navigate]);
 
     const handleLogout = () => {
         logout();
@@ -327,7 +348,8 @@ const BasicLayout: React.FC = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.3 }}
                             >
-                                <Outlet />
+                                {/* 传递 userInfoLoaded 状态给子组件 */}
+                                <Outlet context={{ userInfoLoaded }} />
                             </motion.div>
                         </AnimatePresence>
                     </Content>

@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Result<Void> handleNotLoginException(NotLoginException e, HttpServletResponse response) {
         log.error("未登录异常: {}", e.getMessage());
-        return Result.fail(401, "认证失败，无法访问系统资源");
+        return Result.fail(401, "未登录");
     }
 
     /**

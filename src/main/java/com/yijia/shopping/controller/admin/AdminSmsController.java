@@ -21,7 +21,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/admin/sms")
 @RequiredArgsConstructor
-@SaCheckLogin
+@SaCheckLogin(type = "admin")
 @Tag(name = "后台-短信记录", description = "短信记录管理接口")
 public class AdminSmsController {
 

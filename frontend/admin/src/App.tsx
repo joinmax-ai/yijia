@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import BasicLayout from './layouts/BasicLayout';
@@ -36,7 +37,7 @@ import SmsRecordList from './pages/SmsRecordList';
 
 
 // Simple wrapper to check authentication on every render
-const RequireAuth = ({ children }: { children: JSX.Element }) => {
+const RequireAuth = ({ children }: { children: ReactElement }) => {
   const token = localStorage.getItem('token');
   if (!token) {
     return <Navigate to="/login" replace />;

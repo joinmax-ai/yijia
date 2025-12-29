@@ -36,7 +36,7 @@ public class AdminCategoryController {
 
     @GetMapping("/list")
     @Operation(summary = "品目列表")
-    @SaCheckPermission("product:category:list")
+    @SaCheckPermission(value = "product:category:list", type = "admin")
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String parentCode,

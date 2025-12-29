@@ -27,7 +27,7 @@ import java.util.Map;
 @RequestMapping("/admin/order")
 @RequiredArgsConstructor
 @Tag(name = "后台-订单管理", description = "订单管理相关接口")
-@SaCheckPermission("order:list")
+@SaCheckPermission(value = "order:list", type = "admin")
 public class AdminOrderController {
 
     private final SysOrderService orderService;
