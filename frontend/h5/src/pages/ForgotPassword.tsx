@@ -75,7 +75,7 @@ const ForgotPassword = () => {
                         label='手机号'
                         rules={[{ required: true, message: '请输入手机号' }]}
                     >
-                        <Input placeholder='请输入手机号' type='tel' maxLength={11} />
+                        <Input placeholder='请输入手机号' type='tel' maxLength={11} autoComplete="tel" />
                     </Form.Item>
                     <Form.Item
                         name='code'
@@ -93,21 +93,21 @@ const ForgotPassword = () => {
                             </Button>
                         }
                     >
-                        <Input placeholder='请输入验证码' type='number' maxLength={6} />
+                        <Input placeholder='请输入验证码' type='number' maxLength={6} autoComplete="one-time-code" />
                     </Form.Item>
                     <Form.Item
                         name='password'
                         label='新密码'
                         rules={[{ required: true, message: '请输入新密码' }]}
                     >
-                        <Input placeholder='请输入新密码' type='password' />
+                        <Input placeholder='请输入新密码' type='password' autoComplete="new-password" />
                     </Form.Item>
                     <Form.Item
                         name='confirmPassword'
                         label='确认密码'
                         rules={[{ required: true, message: '请确认新密码' }]}
                     >
-                        <Input placeholder='请再次输入新密码' type='password' />
+                        <Input placeholder='请再次输入新密码' type='password' autoComplete="new-password" />
                     </Form.Item>
                 </Form>
             </div>

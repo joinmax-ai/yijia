@@ -38,7 +38,7 @@ const RegisterPC = () => {
                  <Text type="secondary" style={{ fontSize: 18 }}>连接你我，购享生活</Text>
             </div>
             
-            <Card style={{ width: 450, borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} bordered={false}>
+            <Card style={{ width: 450, borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} variant="borderless">
                 <div style={{ textAlign: 'center', marginBottom: 24 }}>
                     <Title level={3}>注册新账号</Title>
                 </div>

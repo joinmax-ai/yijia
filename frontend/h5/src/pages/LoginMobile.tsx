@@ -72,7 +72,6 @@ const LoginMobile = () => {
             const key = type === 'privacy' ? 'site.privacy_policy' : 'site.user_agreement';
             const title = type === 'privacy' ? '隐私政策' : '用户协议';
             const res: any = await getSiteConfig(key);
-            console.log('Policy content:', res);
             
             setPolicyTitle(title);
             setPolicyContent(typeof res === 'string' ? res : (res?.result || JSON.stringify(res)));
@@ -98,14 +97,14 @@ const LoginMobile = () => {
                         label='用户名'
                         rules={[{ required: true, message: '请输入用户名' }]}
                     >
-                        <Input placeholder='请输入用户名' />
+                        <Input placeholder='请输入用户名' autoComplete="username" />
                     </Form.Item>
                     <Form.Item
                         name='password'
                         label='密码'
                         rules={[{ required: true, message: '请输入密码' }]}
                     >
-                        <Input placeholder='请输入密码' type='password' />
+                        <Input placeholder='请输入密码' type='password' autoComplete="current-password" />
                     </Form.Item>
                 </Form>
                 

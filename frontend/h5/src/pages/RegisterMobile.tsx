@@ -83,7 +83,6 @@ const RegisterMobile = () => {
             const key = type === 'privacy' ? 'site.privacy_policy' : 'site.user_agreement';
             const title = type === 'privacy' ? '隐私政策' : '用户协议';
             const res: any = await getSiteConfig(key);
-            console.log('Policy content:', res);
             
             setPolicyTitle(title);
             setPolicyContent(typeof res === 'string' ? res : (res?.result || JSON.stringify(res)));
@@ -115,35 +114,35 @@ const RegisterMobile = () => {
                         label='用户名'
                         rules={[{ required: true, message: '请输入用户名' }]}
                     >
-                        <Input placeholder='请输入用户名' />
+                        <Input placeholder='请输入用户名' autoComplete="username" />
                     </Form.Item>
                     <Form.Item
                         name='nickname'
                         label='昵称'
                         rules={[{ required: true, message: '请输入昵称' }]}
                     >
-                        <Input placeholder='请输入昵称' />
+                        <Input placeholder='请输入昵称' autoComplete="nickname" />
                     </Form.Item>
                     <Form.Item
                         name='password'
                         label='密码'
                         rules={[{ required: true, message: '请输入密码' }]}
                     >
-                        <Input placeholder='请输入密码' type='password' />
+                        <Input placeholder='请输入密码' type='password' autoComplete="new-password" />
                     </Form.Item>
                      <Form.Item
                         name='confirmPassword'
                         label='确认密码'
                         rules={[{ required: true, message: '请确认密码' }]}
                     >
-                        <Input placeholder='再次输入密码' type='password' />
+                        <Input placeholder='再次输入密码' type='password' autoComplete="new-password" />
                     </Form.Item>
                     <Form.Item
                         name='phone'
                         label='手机号'
                         rules={[{ required: true, message: '请输入手机号' }]}
                     >
-                        <Input placeholder='请输入手机号' type='tel' maxLength={11} />
+                        <Input placeholder='请输入手机号' type='tel' maxLength={11} autoComplete="tel" />
                     </Form.Item>
                     <Form.Item
                         name='code'
@@ -162,13 +161,13 @@ const RegisterMobile = () => {
                             </Button>
                         }
                     >
-                        <Input placeholder='请输入验证码' type='number' maxLength={6} />
+                        <Input placeholder='请输入验证码' type='number' maxLength={6} autoComplete="one-time-code" />
                     </Form.Item>
                     <Form.Item
                         name='email'
                         label='邮箱'
                     >
-                        <Input placeholder='请输入邮箱(可选)' />
+                        <Input placeholder='请输入邮箱(可选)' autoComplete="email" />
                     </Form.Item>
                 </Form>
 
