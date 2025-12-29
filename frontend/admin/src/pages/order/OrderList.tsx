@@ -5,7 +5,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { orderApi } from '../../services/api';
 
 interface Order {
-  id: string;
+  id: number;
+  orderId: string;
   memberId: number;
   memberName?: string;
   totalAmount: number;
@@ -76,7 +77,7 @@ const OrderList = () => {
   };
 
   const handleDetail = async (order: Order) => {
-    const res: any = await orderApi.get(order.id);
+    const res: any = await orderApi.get(order.orderId);
     if (res.success) {
         setCurrentOrder(res.result);
         setDetailVisible(true);
@@ -94,7 +95,7 @@ const OrderList = () => {
   const handleShipSubmit = async () => {
     try {
       const values = await form.validateFields();
-      const res: any = await orderApi.ship(currentOrder!.id, values);
+      const res: any = await orderApi.ship(currentOrder!.orderId, values);
       if (res.success) {
         message.success('发货成功');
         setShipVisible(false);
@@ -107,11 +108,11 @@ const OrderList = () => {
     }
   };
 
-  const handleCancel = async (id: string) => {
+  const handleCancel = async (orderId: string) => {
     Modal.confirm({
       title: '确认取消该订单？',
       onOk: async () => {
-        const res: any = await orderApi.cancel(id);
+        const res: any = await orderApi.cancel(orderId);
         if (res.success) {
             message.success('订单已取消');
             fetchData();
@@ -123,7 +124,7 @@ const OrderList = () => {
   };
 
   const columns: ColumnsType<Order> = [
-    { title: '订单号', dataIndex: 'id', width: 180 },
+    { title: '订单号', dataIndex: 'orderId', width: 180 },
     { title: '收货人', dataIndex: 'consignee', width: 100 },
     { title: '电话', dataIndex: 'phone', width: 130 },
     { title: '订单金额', dataIndex: 'payAmount', width: 100, render: (v) => `¥${v?.toFixed(2)}` },
@@ -138,7 +139,7 @@ const OrderList = () => {
         <Space>
           <Button type="link" icon={<EyeOutlined />} onClick={() => handleDetail(record)}>详情</Button>
           {record.status === 1 && <Button type="link" icon={<SendOutlined />} onClick={() => handleShip(record)}>发货</Button>}
-          {record.status === 0 && <Button type="link" danger icon={<CloseCircleOutlined />} onClick={() => handleCancel(record.id)}>取消</Button>}
+          {record.status === 0 && <Button type="link" danger icon={<CloseCircleOutlined />} onClick={() => handleCancel(record.orderId)}>取消</Button>}
         </Space>
       ),
     },
@@ -170,7 +171,7 @@ const OrderList = () => {
           </Space>
         </Form.Item>
       </Form>
-      <Table columns={columns} dataSource={data} rowKey="id" loading={loading} scroll={{ x: 1000 }}
+      <Table columns={columns} dataSource={data} rowKey="orderId" loading={loading} scroll={{ x: 1000 }}
         pagination={{ current, pageSize, total, showSizeChanger: true, showTotal: (t) => `共 ${t} 条`,
           onChange: (page, size) => { setCurrent(page); setPageSize(size); },
         }}
@@ -178,7 +179,7 @@ const OrderList = () => {
       <Drawer title="订单详情" open={detailVisible} onClose={() => setDetailVisible(false)} width={600}>
         {currentOrder && (
           <Descriptions column={2} bordered>
-            <Descriptions.Item label="订单号" span={2}>{currentOrder.id}</Descriptions.Item>
+            <Descriptions.Item label="订单号" span={2}>{currentOrder.orderId}</Descriptions.Item>
             <Descriptions.Item label="收货人">{currentOrder.consignee}</Descriptions.Item>
             <Descriptions.Item label="电话">{currentOrder.phone}</Descriptions.Item>
             <Descriptions.Item label="地址" span={2}>{currentOrder.address}</Descriptions.Item>
