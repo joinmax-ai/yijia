@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
@@ -34,7 +34,7 @@ public class H5ChatController {
     @PostMapping("/session")
     @Log(title = "创建聊天会话", type = LogType.CREATE)
     public Result<ChatSessionDoc> getOrCreateSession(@RequestBody Map<String, String> params) {
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String nickname = params.getOrDefault("nickname", "用户" + memberId);
         String avatar = params.getOrDefault("avatar", "");
 
@@ -45,7 +45,7 @@ public class H5ChatController {
     @Operation(summary = "获取历史会话列表")
     @GetMapping("/history")
     public Result<List<ChatSessionDoc>> getHistory() {
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         List<ChatSessionDoc> list = chatService.getHistorySessions(memberId);
         return Result.success(list);
     }
@@ -53,7 +53,7 @@ public class H5ChatController {
     @Operation(summary = "获取会话详情")
     @GetMapping("/session")
     public Result<ChatSessionDoc> getSession(@RequestParam(required = false) String sessionId) {
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         if (sessionId != null) {
             ChatSessionDoc session = chatService.getSession(sessionId, memberId);
             return Result.success(session);
@@ -65,7 +65,7 @@ public class H5ChatController {
     @Operation(summary = "发送消息")
     @PostMapping("/message")
     public Result<ChatMessageDoc> sendMessage(@RequestBody Map<String, Object> params) {
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String sessionId = (String) params.get("sessionId");
         String content = (String) params.get("content");
         Integer messageType = (Integer) params.getOrDefault("messageType", ChatService.MSG_TEXT);

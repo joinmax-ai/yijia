@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.UserCacheService;
@@ -53,7 +53,7 @@ public class H5AuthController {
             return Result.fail("账号已禁用");
         }
 
-        StpUtil.login(member.getId());
+        StpMemberUtil.login(member.getId());
 
         // 缓存会员信息
         userCacheService.cacheMember(member);
@@ -62,8 +62,8 @@ public class H5AuthController {
         member.setPassword(null);
 
         Map<String, Object> tokenInfo = new HashMap<>();
-        tokenInfo.put("tokenName", StpUtil.getTokenName());
-        tokenInfo.put("tokenValue", StpUtil.getTokenValue());
+        tokenInfo.put("tokenName", StpMemberUtil.getTokenName());
+        tokenInfo.put("tokenValue", StpMemberUtil.getTokenValue());
         tokenInfo.put("userInfo", member);
 
         return Result.success(tokenInfo);
@@ -102,13 +102,13 @@ public class H5AuthController {
         memberService.save(member);
 
         // 注册成功后自动登录
-        StpUtil.login(member.getId());
+        StpMemberUtil.login(member.getId());
 
         member.setPassword(null);
 
         Map<String, Object> tokenInfo = new HashMap<>();
-        tokenInfo.put("tokenName", StpUtil.getTokenName());
-        tokenInfo.put("tokenValue", StpUtil.getTokenValue());
+        tokenInfo.put("tokenName", StpMemberUtil.getTokenName());
+        tokenInfo.put("tokenValue", StpMemberUtil.getTokenValue());
         tokenInfo.put("userInfo", member);
 
         return Result.success(tokenInfo);
@@ -118,22 +118,16 @@ public class H5AuthController {
     @Operation(summary = "会员登出")
     @Log(title = "会员登出", type = LogType.LOGOUT)
     public Result<Void> logout() {
-        if (StpUtil.isLogin()) {
-            long memberId = StpUtil.getLoginIdAsLong();
-            userCacheService.clearMemberCache(memberId);
-        }
-        StpUtil.logout();
+        long memberId = StpMemberUtil.getLoginIdAsLong();
+        userCacheService.clearMemberCache(memberId);
+        StpMemberUtil.logout();
         return Result.success(null);
     }
 
     @GetMapping("/info")
     @Operation(summary = "获取当前会员信息")
     public Result<Member> getInfo() {
-        if (!StpUtil.isLogin()) {
-            return Result.fail("未登录");
-        }
-
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Member member = memberService.getById(memberId);
         if (member != null) {
             member.setPassword(null);

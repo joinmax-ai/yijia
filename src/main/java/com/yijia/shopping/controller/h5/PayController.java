@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.AlipayService;
 import com.yijia.shopping.common.service.WechatPayService;
@@ -34,8 +34,6 @@ public class PayController {
     @PostMapping("/wechat")
     @Operation(summary = "微信支付")
     public Result<Map<String, Object>> wechatPay(@RequestBody PayRequest request) {
-        StpUtil.checkLogin();
-
         // 查询订单
         Order order = orderDao.selectById(request.getOrderId());
         if (order == null) {
@@ -65,8 +63,6 @@ public class PayController {
     @PostMapping("/alipay")
     @Operation(summary = "支付宝支")
     public Result<Map<String, Object>> alipay(@RequestBody PayRequest request) {
-        StpUtil.checkLogin();
-
         // 查询订单
         Order order = orderDao.selectById(request.getOrderId());
         if (order == null) {
@@ -103,7 +99,6 @@ public class PayController {
     @GetMapping("/status/{orderId}")
     @Operation(summary = "查询支付状态")
     public Result<Map<String, Object>> queryStatus(@PathVariable String orderId) {
-        StpUtil.checkLogin();
 
         Order order = orderDao.selectById(orderId);
         if (order == null) {

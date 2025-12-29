@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
@@ -43,8 +43,7 @@ public class H5OrderController {
     @PostMapping("/confirm")
     @Operation(summary = "确认订单")
     public Result<Map<String, Object>> confirm(@RequestBody OrderDTO.ConfirmRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = h5OrderService.confirmOrder(memberId, request.getCartIds());
         String error = (String) result[0];
         if (error != null) {
@@ -60,8 +59,7 @@ public class H5OrderController {
     @NoRepeatSubmit(lockTime = 5, keyPrefix = "order_submit")
     @Log(title = "提交订单", type = LogType.CREATE)
     public Result<Map<String, Object>> submit(@RequestBody OrderDTO.SubmitRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = h5OrderService.submitOrder(memberId, request);
         String error = (String) result[0];
         if (error != null) {
@@ -78,8 +76,7 @@ public class H5OrderController {
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Page<Order> page = h5OrderService.getOrderList(memberId, status, pageNo, pageSize);
 
@@ -94,8 +91,7 @@ public class H5OrderController {
     @GetMapping("/{orderId}")
     @Operation(summary = "订单详情")
     public Result<Map<String, Object>> detail(@PathVariable String orderId) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = h5OrderService.getOrderDetail(memberId, orderId);
         String error = (String) result[0];
         if (error != null) {
@@ -111,8 +107,7 @@ public class H5OrderController {
     @Log(title = "取消订单", type = LogType.UPDATE)
     public Result<Void> cancel(@PathVariable String orderId,
             @RequestBody(required = false) OrderDTO.CancelRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String reason = request != null ? request.getReason() : null;
         String error = h5OrderService.cancelOrder(memberId, orderId, reason);
         if (error != null) {
@@ -125,8 +120,7 @@ public class H5OrderController {
     @Operation(summary = "确认收货")
     @Log(title = "确认收货", type = LogType.UPDATE)
     public Result<Void> receive(@PathVariable String orderId) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String error = h5OrderService.confirmReceive(memberId, orderId);
         if (error != null) {
             return Result.fail(error);
@@ -137,7 +131,6 @@ public class H5OrderController {
     @GetMapping("/{orderId}/logistics")
     @Operation(summary = "查看物流")
     public Result<Map<String, Object>> logistics(@PathVariable String orderId) {
-        StpUtil.checkLogin();
 
         // 查询订单获取物流信息
         Order order = orderDao.selectById(orderId);
@@ -165,8 +158,7 @@ public class H5OrderController {
     @Operation(summary = "推荐最优优惠券组合")
     public Result<Map<String, Object>> recommendCoupons(
             @RequestParam BigDecimal orderAmount) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         // 获取用户可用优惠券
         List<Coupon> availableCoupons = couponService.getMemberAvailableCoupons(memberId);

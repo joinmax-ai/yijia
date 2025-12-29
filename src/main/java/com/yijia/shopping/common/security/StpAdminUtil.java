@@ -1,7 +1,7 @@
 package com.yijia.shopping.common.security;
 
 import cn.dev33.satoken.stp.StpLogic;
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 
 /**
  * Admin 多账号认证类型
@@ -62,6 +62,15 @@ public class StpAdminUtil {
      */
     public static boolean isLogin() {
         return stpLogic.isLogin();
+    }
+
+    /**
+     * 判断指定账号是否已经登录
+     * @param loginId 账号id
+     * @return 是否已登录
+     */
+    public static boolean isLogin(Object loginId) {
+        return stpLogic.isLogin(loginId);
     }
 
     /**

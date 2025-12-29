@@ -1,6 +1,6 @@
 package com.yijia.shopping.common.handler;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
@@ -48,8 +48,8 @@ public class MetaHandler implements MetaObjectHandler {
     private String getCurrentUser() {
         try {
             // 尝试从Sa-Token获取当前登录用户ID
-            if (StpUtil.isLogin()) {
-                return StpUtil.getLoginIdAsString();
+            if (StpMemberUtil.isLogin()) {
+                return StpMemberUtil.getLoginIdAsLong().toString();
             }
         } catch (Exception e) {
             // 忽略未登录异常

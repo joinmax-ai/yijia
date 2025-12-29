@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.h5.mysql.SeckillActivity;
 import com.yijia.shopping.entity.h5.mysql.SeckillProduct;
@@ -47,8 +47,7 @@ public class SeckillController {
     @NoRepeatSubmit(lockTime = 3, keyPrefix = "seckill_order")
     @Log(title = "秒杀下单", type = LogType.CREATE)
     public Result<Map<String, Object>> order(@RequestBody SeckillRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         SeckillService.SeckillResult result = seckillService.seckill(
                 memberId,
@@ -69,7 +68,6 @@ public class SeckillController {
     @PostMapping("/cancel/{orderId}")
     @Operation(summary = "取消秒杀订单")
     public Result<Void> cancel(@PathVariable String orderId) {
-        StpUtil.checkLogin();
         seckillService.cancelOrder(orderId);
         return Result.success(null);
     }

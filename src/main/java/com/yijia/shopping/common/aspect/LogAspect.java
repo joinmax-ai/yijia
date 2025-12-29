@@ -1,6 +1,7 @@
 package com.yijia.shopping.common.aspect;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
+import com.yijia.shopping.common.security.StpAdminUtil;
 import com.alibaba.fastjson2.JSON;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.util.IpUtils;
@@ -92,17 +93,23 @@ public class LogAspect {
 
             // 获取当前用户
             try {
-                if (StpUtil.isLogin()) {
-                    accessLog.setUserId(StpUtil.getLoginIdAsLong());
-                    Object loginInfo = StpUtil.getSession().get("userInfo");
+                // 先尝试获取Admin信息
+                if (StpAdminUtil.isLogin()) {
+                    accessLog.setUserId(StpAdminUtil.getLoginIdAsLong());
+                    Object loginInfo = StpAdminUtil.getTokenSession().get("userInfo");
                     if (loginInfo != null) {
-                        // 尝试获取用户名
-                        String username = JSON.parseObject(JSON.toJSONString(loginInfo)).getString("username");
-                        accessLog.setUsername(username);
+                       String username = JSON.parseObject(JSON.toJSONString(loginInfo)).getString("username");
+                       accessLog.setUsername(username);
                     }
+                } 
+                // 再尝试获取Member信息
+                else if (StpMemberUtil.isLogin()) {
+                    accessLog.setUserId(StpMemberUtil.getLoginIdAsLong());
+                    // Member通常没有userInfo session，或者结构不同，这里简单处理
+                    accessLog.setUsername("Member-" + StpMemberUtil.getLoginId());
                 }
             } catch (Exception e) {
-                log.debug("获取登录用户信息失败: {}", e.getMessage());
+                // 忽略未登录异常
             }
 
             ACCESS_LOG.set(accessLog);

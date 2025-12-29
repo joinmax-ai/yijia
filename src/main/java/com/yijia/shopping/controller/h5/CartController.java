@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.h5.mysql.CartItem;
@@ -30,8 +30,7 @@ public class CartController {
     @GetMapping("/list")
     @Operation(summary = "购物车列")
     public Result<Map<String, Object>> list() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Map<String, Object> summary = cartService.getCartSummary(memberId);
         return Result.success(summary);
     }
@@ -41,8 +40,7 @@ public class CartController {
     @NoRepeatSubmit(lockTime = 2)
     @Log(title = "添加购物车", type = LogType.CREATE)
     public Result<CartItem> add(@RequestBody CartDTO.AddRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = cartService.addToCart(memberId, request.getSku(), request.getQuantity());
         String error = (String) result[0];
         if (error != null) {
@@ -55,8 +53,7 @@ public class CartController {
     @Operation(summary = "更新数量")
     @Log(title = "更新购物车", type = LogType.UPDATE)
     public Result<CartItem> update(@RequestBody CartDTO.UpdateRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = cartService.updateQuantity(memberId, request.getId(), request.getQuantity());
         String error = (String) result[0];
         if (error != null) {
@@ -69,8 +66,7 @@ public class CartController {
     @Operation(summary = "删除商品")
     @Log(title = "删除购物车", type = LogType.DELETE)
     public Result<Void> remove(@RequestBody CartDTO.RemoveRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         cartService.removeFromCart(memberId, request.getIds());
         return Result.success(null);
     }
@@ -78,8 +74,7 @@ public class CartController {
     @PutMapping("/check")
     @Operation(summary = "选中/取消选中")
     public Result<Void> check(@RequestBody CartDTO.CheckRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String error = cartService.updateChecked(memberId, request.getId(), request.getChecked());
         if (error != null) {
             return Result.fail(error);
@@ -90,8 +85,7 @@ public class CartController {
     @PutMapping("/checkAll")
     @Operation(summary = "全1款取消全")
     public Result<Void> checkAll(@RequestBody CartDTO.CheckAllRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         cartService.updateAllChecked(memberId, request.getChecked());
         return Result.success(null);
     }

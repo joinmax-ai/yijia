@@ -2,7 +2,7 @@ package com.yijia.shopping.common.config;
 
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.router.SaRouter;
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.security.StpAdminUtil;
 import com.yijia.shopping.common.security.StpMemberUtil;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,11 +42,11 @@ public class SaTokenConfig implements WebMvcConfigurer {
             SaRouter.match("/api/app/**")
                     .notMatch("/api/app/auth/login", "/api/app/auth/register")
                     .check(r -> StpMemberUtil.checkLogin());
-            
+
             // Gov 政府接口 - 需要特殊验证
             SaRouter.match("/gov/api/**")
                     .notMatch("/gov/api/auth/**")
-                    .check(r -> StpUtil.checkLogin());
+                    .check(r -> StpMemberUtil.checkLogin());
                     
         })).addPathPatterns("/**")
           .excludePathPatterns(

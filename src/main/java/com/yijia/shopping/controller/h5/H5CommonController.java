@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -31,7 +31,6 @@ public class H5CommonController {
     @Operation(summary = "文件上传")
     public Result<Map<String, String>> upload(@RequestParam("file") MultipartFile file) {
         // Require login for H5 upload
-        StpUtil.checkLogin();
 
         try {
             String url = fileStorageService.uploadWithPath(file, "member");

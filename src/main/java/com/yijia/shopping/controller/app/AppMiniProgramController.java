@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.app;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.WechatMiniService;
@@ -59,10 +59,10 @@ public class AppMiniProgramController {
         }
 
         // 登录
-        StpUtil.login(member.getId());
+        StpMemberUtil.login(member.getId());
 
         Map<String, Object> data = new HashMap<>();
-        data.put("token", StpUtil.getTokenValue());
+        data.put("token", StpMemberUtil.getTokenValue());
         data.put("memberId", member.getId());
         data.put("nickname", member.getNickname());
         data.put("avatar", member.getAvatar());
@@ -74,8 +74,7 @@ public class AppMiniProgramController {
     @PostMapping("/phone")
     @Operation(summary = "获取手机号")
     public Result<Map<String, Object>> getPhone(@RequestBody PhoneRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberDao.selectById(memberId);
         if (member == null) {
@@ -104,8 +103,7 @@ public class AppMiniProgramController {
     @PostMapping("/userinfo")
     @Operation(summary = "获取用户信息")
     public Result<Map<String, Object>> getUserInfo(@RequestBody UserInfoRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberDao.selectById(memberId);
         if (member == null) {

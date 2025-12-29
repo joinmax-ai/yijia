@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.WechatOpenService;
@@ -75,10 +75,10 @@ public class WechatLoginController {
         Member member = findOrCreateMember(openId, unionId, userInfo);
 
         // 登录
-        StpUtil.login(member.getId());
+        StpMemberUtil.login(member.getId());
 
         Map<String, Object> result = new HashMap<>();
-        result.put("token", StpUtil.getTokenValue());
+        result.put("token", StpMemberUtil.getTokenValue());
         result.put("member", member);
         return Result.success(result);
     }

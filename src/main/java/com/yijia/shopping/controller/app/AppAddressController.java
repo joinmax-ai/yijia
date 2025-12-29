@@ -1,7 +1,7 @@
 package com.yijia.shopping.controller.app;
 
-import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.entity.h5.mysql.MemberAddress;
 import com.yijia.shopping.service.h5.AddressService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,8 +25,7 @@ public class AppAddressController {
     @GetMapping("/list")
     @Operation(summary = "地址列表")
     public Result<List<MemberAddress>> list() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         List<MemberAddress> addresses = addressService.getAddressList(memberId);
         return Result.success(addresses);
     }
@@ -34,8 +33,7 @@ public class AppAddressController {
     @GetMapping("/{id}")
     @Operation(summary = "地址详情")
     public Result<MemberAddress> detail(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = addressService.getById(memberId, id);
         String error = (String) result[0];
         if (error != null) {
@@ -47,8 +45,7 @@ public class AppAddressController {
     @PostMapping
     @Operation(summary = "新增地址")
     public Result<MemberAddress> add(@RequestBody MemberAddress address) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = addressService.addAddress(memberId, address);
         String error = (String) result[0];
         if (error != null) {
@@ -60,8 +57,7 @@ public class AppAddressController {
     @PutMapping
     @Operation(summary = "修改地址")
     public Result<MemberAddress> update(@RequestBody MemberAddress address) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = addressService.updateAddress(memberId, address);
         String error = (String) result[0];
         if (error != null) {
@@ -73,8 +69,7 @@ public class AppAddressController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除地址")
     public Result<Void> delete(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String error = addressService.deleteAddress(memberId, id);
         if (error != null) {
             return Result.fail(error);
@@ -85,8 +80,7 @@ public class AppAddressController {
     @PutMapping("/{id}/default")
     @Operation(summary = "设为默认地址")
     public Result<Void> setDefault(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String error = addressService.setDefault(memberId, id);
         if (error != null) {
             return Result.fail(error);

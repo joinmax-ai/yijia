@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.MongoPage;
 import com.yijia.shopping.common.model.MpPage;
@@ -41,7 +41,7 @@ public class ProductDetailController {
     @Operation(summary = "商品详情")
     public Result<Map<String, Object>> detail(@PathVariable Long productId) {
         // 记录浏览行为
-        Long memberId = StpUtil.isLogin() ? StpUtil.getLoginIdAsLong() : null;
+        Long memberId = StpMemberUtil.isLogin() ? StpMemberUtil.getLoginIdAsLong() : null;
         behaviorService.recordView(memberId, productId, null, null);
 
         // 获取MySQL中的商品基本信息
@@ -111,8 +111,7 @@ public class ProductDetailController {
     @PostMapping("/review")
     @Operation(summary = "提交评论")
     public Result<ProductReviewDoc> submitReview(@RequestBody ReviewRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         ProductReviewDoc review = new ProductReviewDoc();
         review.setProductId(request.getProductId());
@@ -140,16 +139,14 @@ public class ProductDetailController {
     @GetMapping("/history/viewed")
     @Operation(summary = "浏览历史")
     public Result<List<Long>> viewedHistory(@RequestParam(defaultValue = "20") Integer limit) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         return Result.success(behaviorService.getRecentViewedProducts(memberId, limit));
     }
 
     @GetMapping("/history/search")
     @Operation(summary = "搜索历史")
     public Result<List<String>> searchHistory(@RequestParam(defaultValue = "10") Integer limit) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         return Result.success(behaviorService.getSearchHistory(memberId, limit));
     }
 

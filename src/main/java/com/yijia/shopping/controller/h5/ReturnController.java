@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
@@ -30,8 +30,7 @@ public class ReturnController {
     @Operation(summary = "申请退款货")
     @NoRepeatSubmit(lockTime = 5)
     public Result<ReturnApply> apply(@RequestBody ReturnDTO.ApplyRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         ReturnApply apply = new ReturnApply();
         apply.setOrderId(request.getOrderId());
@@ -54,8 +53,7 @@ public class ReturnController {
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Page<ReturnApply> page = returnService.getReturnList(memberId, status, pageNo, pageSize);
 
@@ -70,8 +68,7 @@ public class ReturnController {
     @GetMapping("/{id}")
     @Operation(summary = "退款货详情")
     public Result<ReturnApply> detail(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = returnService.getById(memberId, id);
         String error = (String) result[0];
         if (error != null) {
@@ -83,8 +80,7 @@ public class ReturnController {
     @PostMapping("/{id}/cancel")
     @Operation(summary = "取消退款货")
     public Result<Void> cancel(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String error = returnService.cancelReturn(memberId, id);
         if (error != null) {
             return Result.fail(error);
@@ -95,8 +91,7 @@ public class ReturnController {
     @PostMapping("/{id}/logistics")
     @Operation(summary = "填写物流")
     public Result<Void> logistics(@PathVariable Long id, @RequestBody ReturnDTO.LogisticsRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         String error = returnService.updateLogistics(memberId, id, request.getLogisticsCompany(),
                 request.getLogisticsNo());
         if (error != null) {

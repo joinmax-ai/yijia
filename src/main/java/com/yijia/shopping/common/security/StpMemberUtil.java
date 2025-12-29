@@ -103,4 +103,35 @@ public class StpMemberUtil {
     public static void checkPermission(String permission) {
         stpLogic.checkPermission(permission);
     }
+    /**
+     * 判断指定账号是否已经登录
+     * @param loginId 账号id
+     * @return 是否已登录
+     */
+    public static boolean isLogin(Object loginId) {
+        return stpLogic.isLogin(loginId);
+    }
+
+    /**
+     * 踢人下线
+     * @param loginId 账号id
+     */
+    public static void kickout(Object loginId) {
+        stpLogic.kickout(loginId);
+    }
+
+    /**
+     * 获取当前会话的Session
+     * @return Session对象
+     */
+    public static cn.dev33.satoken.session.SaSession getSession() {
+        return stpLogic.getSession();
+    }
+    /**
+     * 获取当前登录用户的 ID（String 类型）
+     * @return 会员id
+     */
+    public static String getLoginIdAsString() {
+        return stpLogic.getLoginIdAsString();
+    }
 }

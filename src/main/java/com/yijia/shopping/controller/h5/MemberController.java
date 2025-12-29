@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.util.PasswordUtils;
 import com.yijia.shopping.entity.h5.mysql.Member;
@@ -37,8 +37,7 @@ public class MemberController {
     @GetMapping("/info")
     @Operation(summary = "会员信息")
     public Result<Member> info() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Member member = memberService.getById(memberId);
         if (member != null) {
             member.setPassword(null);
@@ -50,8 +49,7 @@ public class MemberController {
     @Operation(summary = "修改信息")
     @Log(title = "修改会员信息", type = LogType.UPDATE)
     public Result<Member> updateInfo(@RequestBody MemberDTO.UpdateInfoRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberService.getById(memberId);
         if (member == null) {
@@ -77,8 +75,7 @@ public class MemberController {
     @Operation(summary = "修改密码")
     @Log(title = "修改密码", type = LogType.UPDATE)
     public Result<Void> updatePassword(@RequestBody MemberDTO.UpdatePasswordRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberService.getById(memberId);
         if (member == null) {
@@ -100,8 +97,7 @@ public class MemberController {
     @GetMapping("/points")
     @Operation(summary = "我的积分")
     public Result<Map<String, Object>> points() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberService.getById(memberId);
         MemberLevel level = memberLevelService.getMemberLevel(memberId);
@@ -119,8 +115,6 @@ public class MemberController {
     public Result<Map<String, Object>> pointsHistory(
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-
         // 积分历史记录需要新建积分记录表，目前返回空列表
         Map<String, Object> result = new HashMap<>();
         result.put("total", 0);
@@ -134,8 +128,7 @@ public class MemberController {
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         // 调用CouponService获取用户优惠券
         Map<String, Object> result = couponService.getMemberCoupons(memberId, status, pageNo, pageSize);

@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.h5.mysql.Coupon;
@@ -37,8 +37,7 @@ public class CouponController {
     @PostMapping("/receive")
     @Operation(summary = "领取优惠券")
     public Result<MemberCoupon> receive(@RequestBody ReceiveRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Object[] result = couponService.receiveCoupon(memberId, request.getCouponId());
         String error = (String) result[0];
         if (error != null) {
@@ -53,8 +52,7 @@ public class CouponController {
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Page<MemberCoupon> page = couponService.getMyCoupons(memberId, status, pageNo, pageSize);
 

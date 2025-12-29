@@ -2,6 +2,8 @@ package com.yijia.shopping.common.service;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
+import com.yijia.shopping.common.security.StpMemberUtil;
+import com.yijia.shopping.common.security.StpAdminUtil;
 import com.yijia.shopping.dao.admin.SysMenuDao;
 import com.yijia.shopping.dao.admin.SysUserDao;
 import com.yijia.shopping.dao.h5.MemberDao;
@@ -268,7 +270,7 @@ public class UserCacheService {
         List<SysUser> users = new ArrayList<>();
         for (Long userId : userIds) {
             // 检查用户session是否仍然有效
-            if (!cn.dev33.satoken.stp.StpUtil.isLogin(userId)) {
+            if (!StpAdminUtil.isLogin(userId)) {
                 // token已过期，从在线列表移
                 removeOnlineAdminUser(userId);
                 continue;
@@ -289,7 +291,7 @@ public class UserCacheService {
         clearAdminUserCache(userId);
         clearAdminUserMenusCache(userId);
         // 使用 Sa-Token 踢出用户
-        cn.dev33.satoken.stp.StpUtil.kickout(userId);
+        com.yijia.shopping.common.security.StpAdminUtil.kickout(userId);
         log.info("踢出后台用户: {}", userId);
     }
 
@@ -328,7 +330,7 @@ public class UserCacheService {
         List<Member> members = new ArrayList<>();
         for (Long memberId : memberIds) {
             // 检查用户session是否仍然有效
-            if (!cn.dev33.satoken.stp.StpUtil.isLogin(memberId)) {
+            if (!StpMemberUtil.isLogin(memberId)) {
                 // token已过期，从在线列表移
                 removeOnlineMember(memberId);
                 continue;
@@ -348,7 +350,7 @@ public class UserCacheService {
         removeOnlineMember(memberId);
         clearMemberCache(memberId);
         // 使用 Sa-Token 踢出用户
-        cn.dev33.satoken.stp.StpUtil.kickout(memberId);
+        StpMemberUtil.kickout(memberId);
         log.info("踢出H5会员: {}", memberId);
     }
 }

@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.service.h5.mongo.HotSearchService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -65,7 +65,7 @@ public class HotSearchController {
         Integer resultCount = params.get("resultCount") != null
                 ? ((Number) params.get("resultCount")).intValue()
                 : 0;
-        Long memberId = StpUtil.isLogin() ? StpUtil.getLoginIdAsLong() : null;
+        Long memberId = StpMemberUtil.isLogin() ? StpMemberUtil.getLoginIdAsLong() : null;
         String ipAddress = getClientIp(request);
 
         hotSearchService.recordSearch(keyword, memberId, ipAddress, resultCount);

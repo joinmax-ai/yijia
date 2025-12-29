@@ -1,6 +1,7 @@
 package com.yijia.shopping.common.aspect;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
+import com.yijia.shopping.common.security.StpAdminUtil;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
@@ -69,11 +70,13 @@ public class NoRepeatSubmitAspect {
         // 添加用户ID
         if (noRepeatSubmit.useUserId()) {
             try {
-                if (StpUtil.isLogin()) {
-                    keyBuilder.append(":").append(StpUtil.getLoginIdAsString());
+                if (com.yijia.shopping.common.security.StpAdminUtil.isLogin()) {
+                    keyBuilder.append(":admin:").append(com.yijia.shopping.common.security.StpAdminUtil.getLoginIdAsString());
+                } else if (StpMemberUtil.isLogin()) {
+                    keyBuilder.append(":member:").append(StpMemberUtil.getLoginIdAsString());
                 }
             } catch (Exception e) {
-                // 忽略未登录情
+                // 忽略未登录情况
             }
         }
 

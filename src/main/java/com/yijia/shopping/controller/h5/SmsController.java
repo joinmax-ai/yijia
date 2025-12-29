@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.entity.h5.mysql.Member;
 import com.yijia.shopping.service.h5.MemberService;
@@ -37,13 +37,7 @@ public class SmsController {
         }
 
         // 获取当前登录用户ID
-        Long memberId = null;
-        try {
-            if (StpUtil.isLogin()) {
-                memberId = StpUtil.getLoginIdAsLong();
-            }
-        } catch (Exception ignored) {
-        }
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         // 发送验证码
         Integer type = request.getType() != null ? request.getType() : SmsService.TYPE_BIND_PHONE;
@@ -73,8 +67,7 @@ public class SmsController {
     @PostMapping("/bind-phone")
     @Operation(summary = "绑定手机号")
     public Result<Void> bindPhone(@RequestBody VerifyCodeRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         String phone = request.getPhone();
         String code = request.getCode();

@@ -1,10 +1,10 @@
 package com.yijia.shopping.controller.app;
 
-import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.entity.h5.mysql.MemberFavorite;
 import com.yijia.shopping.service.h5.FavoriteService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,8 +30,7 @@ public class AppFavoriteController {
     public Result<Page<MemberFavorite>> list(
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         return Result.success(favoriteService.getFavoriteList(memberId, pageNo, pageSize));
     }
 
@@ -39,8 +38,7 @@ public class AppFavoriteController {
     @Operation(summary = "添加收藏")
     @Log(title = "App添加商品收藏", type = LogType.CREATE)
     public Result<MemberFavorite> add(@RequestBody Map<String, Long> params) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Long productId = params.get("productId");
         return Result.success(favoriteService.addFavorite(memberId, productId));
     }
@@ -49,8 +47,7 @@ public class AppFavoriteController {
     @Operation(summary = "取消收藏")
     @Log(title = "App取消商品收藏", type = LogType.DELETE)
     public Result<Void> remove(@RequestBody Map<String, Long> params) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         Long productId = params.get("productId");
         favoriteService.removeFavorite(memberId, productId);
         return Result.success(null);
@@ -59,16 +56,14 @@ public class AppFavoriteController {
     @GetMapping("/check/{productId}")
     @Operation(summary = "检查是否已收藏")
     public Result<Boolean> check(@PathVariable Long productId) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         return Result.success(favoriteService.isFavorite(memberId, productId));
     }
 
     @GetMapping("/count")
     @Operation(summary = "获取收藏数量")
     public Result<Long> count() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
         return Result.success(favoriteService.getFavoriteCount(memberId));
     }
 }

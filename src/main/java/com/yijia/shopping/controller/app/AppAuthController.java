@@ -1,8 +1,9 @@
 package com.yijia.shopping.controller.app;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.Result;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.yijia.shopping.common.service.WechatMiniService;
 import com.yijia.shopping.dao.h5.MemberDao;
 import com.yijia.shopping.entity.h5.mysql.Member;
@@ -11,7 +12,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -59,10 +63,10 @@ public class AppAuthController {
         }
 
         // 登录
-        StpUtil.login(member.getId());
+        StpMemberUtil.login(member.getId());
 
         Map<String, Object> data = new HashMap<>();
-        data.put("token", StpUtil.getTokenValue());
+        data.put("token", StpMemberUtil.getTokenValue());
         data.put("memberId", member.getId());
         data.put("nickname", member.getNickname());
         data.put("avatar", member.getAvatar());
@@ -74,8 +78,7 @@ public class AppAuthController {
     @PostMapping("/phone")
     @Operation(summary = "获取手机号")
     public Result<Map<String, Object>> getPhone(@RequestBody PhoneRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberDao.selectById(memberId);
         if (member == null) {
@@ -104,8 +107,7 @@ public class AppAuthController {
     @PostMapping("/userinfo")
     @Operation(summary = "获取用户信息")
     public Result<Map<String, Object>> getUserInfo(@RequestBody UserInfoRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Member member = memberDao.selectById(memberId);
         if (member == null) {

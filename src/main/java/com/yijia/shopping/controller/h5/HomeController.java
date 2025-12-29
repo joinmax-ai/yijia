@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.TwoLevelCacheService;
@@ -101,8 +101,8 @@ public class HomeController {
         // 推荐商品 - 使用综合推荐算法
         Long memberId = null;
         try {
-            if (StpUtil.isLogin()) {
-                memberId = StpUtil.getLoginIdAsLong();
+            if (StpMemberUtil.isLogin()) {
+                memberId = StpMemberUtil.getLoginIdAsLong();
             }
         } catch (Exception ignored) {
         }

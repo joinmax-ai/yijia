@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.MessageService;
@@ -31,8 +31,7 @@ public class MessageController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize) {
 
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Page<Message> page = messageService.getUserMessages(memberId, type, pageNo, pageSize);
 
@@ -46,8 +45,7 @@ public class MessageController {
     @GetMapping("/unread")
     @Operation(summary = "未读消息")
     public Result<Map<String, Object>> unreadCount() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Map<String, Object> data = new HashMap<>();
         data.put("count", messageService.getUnreadCount(memberId));
@@ -57,8 +55,7 @@ public class MessageController {
     @PostMapping("/read/{id}")
     @Operation(summary = "标记为已")
     public Result<Void> markAsRead(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         messageService.markAsRead(memberId, id);
         return Result.success(null);
@@ -67,8 +64,7 @@ public class MessageController {
     @PostMapping("/readAll")
     @Operation(summary = "全部标记为已")
     public Result<Void> markAllAsRead() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         messageService.markAllAsRead(memberId);
         return Result.success(null);
@@ -77,8 +73,7 @@ public class MessageController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除消息")
     public Result<Void> delete(@PathVariable Long id) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         messageService.deleteMessage(memberId, id);
         return Result.success(null);

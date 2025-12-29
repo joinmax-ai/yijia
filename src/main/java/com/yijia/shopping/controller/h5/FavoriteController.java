@@ -1,6 +1,6 @@
 package com.yijia.shopping.controller.h5;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.yijia.shopping.common.security.StpMemberUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
@@ -33,8 +33,7 @@ public class FavoriteController {
     public Result<Map<String, Object>> list(
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         Page<MemberFavorite> page = favoriteService.getFavoriteList(memberId, pageNo, pageSize);
 
@@ -51,8 +50,7 @@ public class FavoriteController {
     @Operation(summary = "添加收藏")
     @Log(title = "商品收藏", type = LogType.CREATE)
     public Result<MemberFavorite> add(@RequestBody FavoriteRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         MemberFavorite favorite = favoriteService.addFavorite(memberId, request.getProductId());
         return Result.success(favorite);
@@ -62,8 +60,7 @@ public class FavoriteController {
     @Operation(summary = "取消收藏")
     @Log(title = "商品收藏", type = LogType.DELETE)
     public Result<Void> remove(@RequestBody FavoriteRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         favoriteService.removeFavorite(memberId, request.getProductId());
         return Result.success(null);
@@ -73,8 +70,7 @@ public class FavoriteController {
     @Operation(summary = "批量取消收藏")
     @Log(title = "商品收藏", type = LogType.DELETE)
     public Result<Void> batchRemove(@RequestBody BatchFavoriteRequest request) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         favoriteService.removeFavorites(memberId, request.getProductIds());
         return Result.success(null);
@@ -83,8 +79,7 @@ public class FavoriteController {
     @GetMapping("/check/{productId}")
     @Operation(summary = "检查是否已收藏")
     public Result<Map<String, Object>> check(@PathVariable Long productId) {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         boolean isFavorite = favoriteService.isFavorite(memberId, productId);
 
@@ -97,8 +92,7 @@ public class FavoriteController {
     @GetMapping("/count")
     @Operation(summary = "获取收藏数量")
     public Result<Map<String, Object>> count() {
-        StpUtil.checkLogin();
-        Long memberId = StpUtil.getLoginIdAsLong();
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
 
         long count = favoriteService.getFavoriteCount(memberId);
 
