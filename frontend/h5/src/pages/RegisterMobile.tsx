@@ -1,13 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Form, Input, Button, NavBar, Toast } from 'antd-mobile';
+import { Form, Input, Button, NavBar, Toast, Checkbox, Modal } from 'antd-mobile';
 import { useNavigate } from 'react-router-dom';
 import { register } from '../api/auth';
+import { getSiteConfig } from '../api/site';
 import request from '../utils/request';
 
 const RegisterMobile = () => {
     const navigate = useNavigate();
     const [form] = Form.useForm();
     const [countdown, setCountdown] = useState(0);
+    const [agreed, setAgreed] = useState(false);
+    const [policyVisible, setPolicyVisible] = useState(false);
+    const [policyTitle, setPolicyTitle] = useState('');
+    const [policyContent, setPolicyContent] = useState('');
 
     useEffect(() => {
         if (countdown > 0) {
@@ -33,6 +38,11 @@ const RegisterMobile = () => {
     };
 
     const onFinish = async (values: Record<string, string>) => {
+        if (!agreed) {
+            Toast.show('请先阅读并同意用户协议和隐私政策');
+            return;
+        }
+
         if (values.password !== values.confirmPassword) {
             Toast.show('两次密码不一致');
             return;
@@ -65,6 +75,21 @@ const RegisterMobile = () => {
             }
         } catch {
             Toast.show('注册遇到问题');
+        }
+    };
+
+    const showPolicy = async (type: 'privacy' | 'user') => {
+        try {
+            const key = type === 'privacy' ? 'site.privacy_policy' : 'site.user_agreement';
+            const title = type === 'privacy' ? '隐私政策' : '用户协议';
+            const res: any = await getSiteConfig(key);
+            console.log('Policy content:', res);
+            
+            setPolicyTitle(title);
+            setPolicyContent(typeof res === 'string' ? res : (res?.result || JSON.stringify(res)));
+            setPolicyVisible(true);
+        } catch (e) {
+            Toast.show('获取协议内容失败');
         }
     };
 
@@ -146,11 +171,55 @@ const RegisterMobile = () => {
                         <Input placeholder='请输入邮箱(可选)' />
                     </Form.Item>
                 </Form>
+
+                <div style={{ marginTop: 12, marginBottom: 24, display: 'flex', alignItems: 'flex-start' }}>
+                    <div style={{ marginRight: 6, paddingTop: 2 }}>
+                        <Checkbox checked={agreed} onChange={setAgreed} style={{ '--icon-size': '18px' }} />
+                    </div>
+                    <div style={{ fontSize: 13, color: '#666', flex: 1, lineHeight: '22px' }}>
+                        我已阅读并同意
+                        <span 
+                            style={{ color: '#ff4400', cursor: 'pointer', position: 'relative', zIndex: 100 }} 
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); showPolicy('user'); }}
+                        >
+                            《用户协议》
+                        </span>
+                        和
+                        <span 
+                            style={{ color: '#ff4400', cursor: 'pointer', position: 'relative', zIndex: 100 }} 
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); showPolicy('privacy'); }}
+                        >
+                            《隐私政策》
+                        </span>
+                    </div>
+                </div>
+
                 <div style={{ marginTop: 20, textAlign: 'center' }}>
                     <span style={{ color: '#666' }}>已有账号? </span>
                     <span onClick={() => navigate('/login')} style={{ color: '#ff4400', cursor: 'pointer' }}>去登录</span>
                 </div>
             </div>
+
+            <Modal
+                visible={policyVisible}
+                title={policyTitle}
+                content={
+                    <div 
+                        style={{ maxHeight: '60vh', overflowY: 'auto', color: '#333', minHeight: '100px' }} 
+                        dangerouslySetInnerHTML={{ __html: policyContent || '暂无内容' }} 
+                    />
+                }
+                closeOnAction
+                closeOnMaskClick
+                onClose={() => setPolicyVisible(false)}
+                actions={[
+                    {
+                        key: 'confirm',
+                        text: '我知道了',
+                        primary: true,
+                    }
+                ]}
+            />
         </div>
     );
 };

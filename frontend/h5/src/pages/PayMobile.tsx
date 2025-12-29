@@ -1,39 +1,91 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavBar, Radio, Button, Toast, List } from 'antd-mobile';
 import { AlipayCircleFill } from 'antd-mobile-icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
+import { getOrderDetail } from '../api/order';
+import { payWechat, payAlipay } from '../api/pay';
 
 const PayMobile = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const orderId = searchParams.get('orderId');
     const [payType, setPayType] = useState('wechat');
-    
-    // Mock amount - normally fetch from order detail api
-    const amount = 99.00; 
+    const [amount, setAmount] = useState<number>(0);
+    const [loading, setLoading] = useState(false);
 
-    // Use orderId to simulate usage
-    console.log('Paying for order:', orderId);
+    useEffect(() => {
+        if (orderId) {
+            fetchOrderDetail();
+        } else {
+            Toast.show('订单不存在');
+            navigate(-1);
+        }
+    }, [orderId]);
+
+    const fetchOrderDetail = async () => {
+        try {
+            const res: any = await getOrderDetail(orderId!);
+            if (res) {
+                setAmount(res.payAmount);
+            }
+        } catch (e) {
+            console.error(e);
+            Toast.show('获取订单信息失败');
+        }
+    };
 
     const handlePay = async () => {
-        Toast.show({ icon: 'loading', content: '支付中...', duration: 2000 });
-        
-        setTimeout(async () => {
-            try {
-                // Mock API call
-                if (payType === 'wechat') {
-                   // await payWechat({ orderId });
-                } else {
-                   // await payAlipay({ orderId });
-                }
-                
-                Toast.show({ icon: 'success', content: '支付成功' });
-                navigate('/order/list', { replace: true });
-            } catch (e) {
-                Toast.show('支付失败');
+        setLoading(true);
+        try {
+            let res: any;
+            if (payType === 'wechat') {
+               res = await payWechat({ orderId: orderId! });
+            } else {
+               res = await payAlipay({ orderId: orderId! });
             }
-        }, 1500);
+            
+            // Handle different response types (HTML form or URL)
+            if (typeof res === 'string') {
+                if (res.startsWith('http')) {
+                    window.location.href = res;
+                } else if (res.trim().startsWith('<form')) {
+                    const div = document.createElement('div');
+                    div.innerHTML = res;
+                    document.body.appendChild(div);
+                    const form = div.querySelector('form');
+                    if (form) form.submit();
+                } else {
+                     // Assume it's a JSON string or simpler url?
+                     // Try parsing
+                     try {
+                        const jsonObj = JSON.parse(res);
+                        if (jsonObj.payUrl) window.location.href = jsonObj.payUrl;
+                     } catch {
+                         // fallback
+                         Toast.show('支付响应异常');
+                     }
+                }
+            } else if (typeof res === 'object') {
+                if (res.payUrl) {
+                    window.location.href = res.payUrl;
+                } else if (res.formStr) {
+                    const div = document.createElement('div');
+                    div.innerHTML = res.formStr;
+                    document.body.appendChild(div);
+                    const form = div.querySelector('form');
+                    if (form) form.submit();
+                } else {
+                    Toast.show({ icon: 'success', content: '支付成功' });
+                    navigate('/order/list', { replace: true });
+                }
+            }
+
+        } catch (e: any) {
+            console.error(e);
+            Toast.show(e.message || '支付失败');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -42,7 +94,7 @@ const PayMobile = () => {
             
             <div style={{ padding: '40px 0', textAlign: 'center', background: '#fff', marginBottom: 12 }}>
                  <div style={{ fontSize: 14, color: '#666', marginBottom: 8 }}>支付金额</div>
-                 <div style={{ fontSize: 32, fontWeight: 'bold' }}>¥ {amount}</div>
+                 <div style={{ fontSize: 32, fontWeight: 'bold' }}>¥ {amount?.toFixed(2)}</div>
             </div>
             
             <List header='选择支付方式'>
@@ -63,8 +115,8 @@ const PayMobile = () => {
             </List>
             
             <div style={{ padding: 16, marginTop: 24 }}>
-                <Button block color='primary' size='large' onClick={handlePay}>
-                    立即支付 ¥{amount}
+                <Button block color='primary' size='large' onClick={handlePay} loading={loading}>
+                    立即支付 ¥{amount?.toFixed(2)}
                 </Button>
             </div>
         </div>

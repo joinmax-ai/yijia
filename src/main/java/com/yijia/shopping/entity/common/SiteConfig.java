@@ -37,4 +37,10 @@ public class SiteConfig implements Serializable {
 
     /** 验证码发送间隔（秒） */
     private Integer smsCodeIntervalSeconds;
+
+    /** 隐私政策 (富文本) */
+    private String privacyPolicy;
+
+    /** 用户协议 (富文本) */
+    private String userAgreement;
 }

@@ -36,8 +36,8 @@ const BindPhone = () => {
       await request.post('/h5/sms/send', { phone, type: 3 });
       Toast.show('验证码已发送');
       setCountdown(60);
-    } catch {
-      // Error handled by interceptor
+    } catch (e: any) {
+      Toast.show(e.message || '发送失败');
     }
   };
 
@@ -71,8 +71,8 @@ const BindPhone = () => {
       }));
 
       navigate(-1);
-    } catch {
-      // Error handled by interceptor
+    } catch (e: any) {
+      Toast.show(e.message || '绑定失败');
     } finally {
       setLoading(false);
     }

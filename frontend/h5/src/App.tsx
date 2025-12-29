@@ -26,6 +26,7 @@ import HelpCenter from './pages/HelpCenter';
 import Settings from './pages/Settings';
 import ChangePassword from './pages/ChangePassword';
 import BindPhone from './pages/BindPhone';
+import ForgotPassword from './pages/ForgotPassword';
 import { useState, useEffect } from 'react';
 
 const getInitialIsMobile = () => {
@@ -95,6 +96,7 @@ function App() {
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         {/* Fallback or specific routes */}
       </Routes>
     </Router>

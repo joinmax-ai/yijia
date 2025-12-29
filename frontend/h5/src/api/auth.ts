@@ -15,3 +15,7 @@ export const logout = () => {
 export const getInfo = () => {
     return request.get('/h5/auth/info');
 };
+
+export const resetPassword = (data: any) => {
+    return request.post('/h5/auth/reset-password', data);
+};

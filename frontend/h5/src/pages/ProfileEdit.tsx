@@ -78,9 +78,9 @@ const ProfileEdit = () => {
       }));
 
       navigate(-1);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      Toast.show('保存失败');
+      Toast.show(e.message || '保存失败');
     } finally {
       setLoading(false);
     }

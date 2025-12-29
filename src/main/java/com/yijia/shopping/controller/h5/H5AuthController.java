@@ -134,4 +134,37 @@ public class H5AuthController {
         }
         return Result.success(member);
     }
+    @PostMapping("/reset-password")
+    @Operation(summary = "重置密码")
+    @Log(title = "重置密码", type = LogType.UPDATE)
+    public Result<Void> resetPassword(@RequestBody Map<String, String> params) {
+        String phone = params.get("phone");
+        String code = params.get("code");
+        String password = params.get("password");
+
+        if (phone == null || phone.isEmpty()) {
+            return Result.fail("手机号不能为空");
+        }
+        if (code == null || code.isEmpty()) {
+            return Result.fail("验证码不能为空");
+        }
+        if (password == null || password.isEmpty()) {
+            return Result.fail("新密码不能为空");
+        }
+
+        // 验证短信验证码
+        if (!smsService.verifyCode(phone, code, SmsService.TYPE_RESET_PASSWORD)) {
+            return Result.fail("验证码错误或已过期");
+        }
+
+        Member member = memberService.getByPhone(phone);
+        if (member == null) {
+            return Result.fail("该手机号未注册");
+        }
+
+        member.setPassword(PasswordUtils.encode(password));
+        memberService.updateById(member);
+
+        return Result.success(null);
+    }
 }

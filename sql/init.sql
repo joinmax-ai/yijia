@@ -538,6 +538,12 @@ INSERT INTO `sys_dict_data` (`dict_type`, `dict_label`, `dict_value`, `sort`, `s
 ('product_change_type', '状态变更', '4', 4, 1, 0),
 ('product_change_type', '信息变更', '5', 5, 1, 0);
 
+-- 初始化站点配置 (包括协议)
+INSERT INTO `sys_config` (`config_name`, `config_key`, `config_value`, `config_type`, `remark`) VALUES 
+('隐私政策', 'site.privacy_policy', '<h3>隐私政策</h3><p>欢迎您使用宜家商城！我们非常重视您的隐私保护...</p>', 1, '已启用的隐私政策'),
+('用户协议', 'site.user_agreement', '<h3>用户协议</h3><p>欢迎您注册宜家商城账号！请仔细阅读以下条款...</p>', 1, '已启用的用户协议');
+
+
 -- ----------------------------
 -- 品牌表
 -- ----------------------------

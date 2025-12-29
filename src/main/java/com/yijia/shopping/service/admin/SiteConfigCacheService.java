@@ -59,6 +59,10 @@ public class SiteConfigCacheService {
         config.setSmsCodeExpireSeconds(getIntConfigValue("sms.code.expire.seconds", 300)); // 默认5分钟
         config.setSmsCodeIntervalSeconds(getIntConfigValue("sms.code.interval.seconds", 60)); // 默认1分钟
 
+        // 协议内容
+        config.setPrivacyPolicy(getConfigValue("site.privacy_policy", ""));
+        config.setUserAgreement(getConfigValue("site.user_agreement", ""));
+
         return config;
     }
 
