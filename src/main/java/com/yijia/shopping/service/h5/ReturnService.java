@@ -2,7 +2,9 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.ReturnApplyDao;
+import com.yijia.shopping.entity.h5.mysql.Order;
 import com.yijia.shopping.entity.h5.mysql.ReturnApply;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +15,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 款货服务
+ * 退款货服务
+ * 
+ * 退款申请状态: 0-待审核 1-审核通过 2-已完成 3-已拒绝
+ * 订单状态: 6-退款中 7-已退款
  */
 @Slf4j
 @Service
@@ -21,6 +26,7 @@ import java.util.List;
 public class ReturnService {
 
     private final ReturnApplyDao returnApplyDao;
+    private final OrderDao orderDao;
 
     /**
      * 申请退款
@@ -46,6 +52,17 @@ public class ReturnService {
         apply.setCreateTime(LocalDateTime.now());
         apply.setUpdateTime(LocalDateTime.now());
         returnApplyDao.insert(apply);
+
+        // 更新订单状态为"退款中"
+        Order order = orderDao.selectOne(
+                new LambdaQueryWrapper<Order>().eq(Order::getOrderId, apply.getOrderId()));
+        if (order != null) {
+            order.setStatus(6); // 退款中
+            order.setUpdateTime(LocalDateTime.now());
+            orderDao.updateById(order);
+            log.info("订单 {} 状态更新为退款中(6)", apply.getOrderId());
+        }
+
         return new Object[] { null, apply };
     }
 
@@ -126,6 +143,7 @@ public class ReturnService {
     /**
      * 审核退款货申请（管理端使用）
      * 
+     * @param status 退款申请状态: 1-审核通过 2-已完成(退款完成) 3-已拒绝
      * @return 错误信息，null表示成功
      */
     @Transactional
@@ -140,6 +158,29 @@ public class ReturnService {
         apply.setHandleTime(LocalDateTime.now());
         apply.setUpdateTime(LocalDateTime.now());
         returnApplyDao.updateById(apply);
+
+        // 同步更新订单状态
+        Order order = orderDao.selectOne(
+                new LambdaQueryWrapper<Order>().eq(Order::getOrderId, apply.getOrderId()));
+        if (order != null) {
+            if (status == 2) {
+                // 退款已完成 -> 订单状态改为"已退款"
+                order.setStatus(7);
+                order.setUpdateTime(LocalDateTime.now());
+                orderDao.updateById(order);
+                log.info("订单 {} 状态更新为已退款(7)", apply.getOrderId());
+            } else if (status == 3) {
+                // 退款被拒绝 -> 恢复订单原状态（如果之前是退款中）
+                if (order.getStatus() == 6) {
+                    // 恢复为已完成状态（或根据业务逻辑设定）
+                    order.setStatus(4); // 已完成
+                    order.setUpdateTime(LocalDateTime.now());
+                    orderDao.updateById(order);
+                    log.info("订单 {} 退款被拒绝，状态恢复为已完成(4)", apply.getOrderId());
+                }
+            }
+        }
+
         return null;
     }
 }

@@ -14,6 +14,7 @@ import OrderConfirm from './pages/OrderConfirm';
 import Pay from './pages/Pay';
 import Register from './pages/Register';
 import OrderList from './pages/OrderList';
+import OrderDetail from './pages/OrderDetail';
 import Search from './pages/Search';
 import FavoriteList from './pages/FavoriteList';
 import Coupon from './pages/Coupon';
@@ -78,6 +79,7 @@ function App() {
           <Route path="/order/confirm" element={<OrderConfirm />} />
           <Route path="/pay" element={<Pay />} />
           <Route path="/order/list" element={<OrderList />} />
+          <Route path="/order/detail/:id" element={<OrderDetail />} />
           <Route path="/search" element={<Search />} />
           <Route path="/favorite" element={<FavoriteList />} />
           <Route path="/coupon" element={<Coupon />} />

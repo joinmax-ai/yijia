@@ -78,13 +78,7 @@ public class H5OrderController {
             @RequestParam(defaultValue = "10") Integer pageSize) {
         Long memberId = StpMemberUtil.getLoginIdAsLong();
 
-        Page<Order> page = h5OrderService.getOrderList(memberId, status, pageNo, pageSize);
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("total", page.getTotal());
-        result.put("pageNo", page.getCurrent());
-        result.put("pageSize", page.getSize());
-        result.put("list", page.getRecords());
+        Map<String, Object> result = h5OrderService.getOrderListWithItems(memberId, status, pageNo, pageSize);
         return Result.success(result);
     }
 
@@ -173,6 +167,36 @@ public class H5OrderController {
         data.put("discountAmount", result.getDiscountAmount());
         data.put("payAmount", result.getPayAmount());
         data.put("details", result.getDiscountDetails());
+        return Result.success(data);
+    }
+
+    @PostMapping("/buyNow/confirm")
+    @Operation(summary = "立即购买 - 确认订单")
+    public Result<Map<String, Object>> buyNowConfirm(@RequestBody OrderDTO.BuyNowRequest request) {
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
+        Object[] result = h5OrderService.buyNowConfirm(memberId, request.getSku(), request.getQuantity());
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result[1];
+        return Result.success(data);
+    }
+
+    @PostMapping("/buyNow/submit")
+    @Operation(summary = "立即购买 - 提交订单")
+    @NoRepeatSubmit(lockTime = 5, keyPrefix = "buy_now_submit")
+    @Log(title = "立即购买", type = LogType.CREATE)
+    public Result<Map<String, Object>> buyNowSubmit(@RequestBody OrderDTO.BuyNowRequest request) {
+        Long memberId = StpMemberUtil.getLoginIdAsLong();
+        Object[] result = h5OrderService.buyNowSubmit(memberId, request);
+        String error = (String) result[0];
+        if (error != null) {
+            return Result.fail(error);
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result[1];
         return Result.success(data);
     }
 }

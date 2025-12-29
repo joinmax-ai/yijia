@@ -46,4 +46,27 @@ public class OrderDTO {
         /** 取消原因 */
         private String reason;
     }
+
+    /**
+     * 立即购买请求
+     */
+    @Data
+    public static class BuyNowRequest {
+        /** 商品SKU */
+        private String sku;
+        /** 购买数量 */
+        private Integer quantity;
+        /** 商品ID (可选) */
+        private Long productId;
+        /** 收货地址ID (提交时使用) */
+        private Long addressId;
+        /** 备注 */
+        private String remark;
+        /** 发票类型 */
+        private Integer invoiceType;
+        /** 发票抬头 */
+        private String invoiceTitle;
+        /** 税号 */
+        private String invoiceTaxNo;
+    }
 }

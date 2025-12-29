@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavBar, Button, Toast } from 'antd-mobile';
 import { EnvironmentOutline, RightOutline } from 'antd-mobile-icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { confirmOrder, submitOrder } from '../api/order';
+import { confirmOrder, submitOrder, buyNowConfirm, buyNowSubmit } from '../api/order';
 import { getAddressList } from '../api/address';
 
 interface GoodsItem {
@@ -19,11 +19,21 @@ const OrderConfirm = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     
-    // We might get items from state (if passed from Cart) or fetch from API
-    // For simplicity, let's assume we fetch a "confirmation preview" API or use local state
-    // But since confirmOrder API exists in docs, let's try to use it.
+    // 判断是否是立即购买模式
+    const isBuyNow = searchParams.get('buyNow') === 'true';
+    const buyNowSku = searchParams.get('sku') || '';
+    const buyNowQuantity = parseInt(searchParams.get('quantity') || '1', 10);
+    const buyNowProductId = searchParams.get('productId') || '';
     
-    const [address, setAddress] = useState<any>(null);
+    const [address, setAddress] = useState<{
+        id: number;
+        name: string;
+        phone: string;
+        province?: string;
+        city?: string;
+        district?: string;
+        detailAddress?: string;
+    } | null>(null);
     const [goods, setGoods] = useState<GoodsItem[]>([]);
     const [totalPrice, setTotalPrice] = useState<number>(0);
     const [freight, setFreight] = useState<number>(0);
@@ -32,8 +42,16 @@ const OrderConfirm = () => {
         const initData = async () => {
             try {
                 // 1. Get Address
-                // Ideally confirmOrder API returns address too, but let's fetch default if not.
-                const addressList = await getAddressList() as unknown as any[];
+                const addressList = await getAddressList() as unknown as Array<{
+                    id: number;
+                    name: string;
+                    phone: string;
+                    province?: string;
+                    city?: string;
+                    district?: string;
+                    detailAddress?: string;
+                    isDefault?: number;
+                }>;
                 if (addressList && Array.isArray(addressList) && addressList.length > 0) {
                     const paramAddressId = searchParams.get('addressId');
                     let targetAddr;
@@ -46,31 +64,53 @@ const OrderConfirm = () => {
                     setAddress(targetAddr);
                 }
     
-                // 2. Get Confirmation Info
-                // Assuming the backend has a way to know what we are buying (e.g., passed IDs or 'from cart')
-                // If from Cart, usually we pass selected IDs. 
-                // Let's mock the "preview" fetch for now or use the ConfirmOrder API if it calculates based on current cart selection.
-                const res = await confirmOrder({ cartIds: [] }) as any; // Empty body implies "selected cart items" usually
-                if (res) {
-                     setGoods(res.items || []);
-                     setTotalPrice(res.totalAmount || 0);
-                     setFreight(res.freightAmount || 0);
-                     if (res.address) setAddress(res.address); // If API returns address
+                // 2. Get Confirmation Info - 根据模式调用不同的API
+                if (isBuyNow) {
+                    // 立即购买模式
+                    const res = await buyNowConfirm({ 
+                        sku: buyNowSku, 
+                        quantity: buyNowQuantity,
+                        productId: buyNowProductId 
+                    }) as { items?: GoodsItem[]; totalAmount?: number; freightAmount?: number };
+                    if (res) {
+                        setGoods(res.items || []);
+                        setTotalPrice(res.totalAmount || 0);
+                        setFreight(res.freightAmount || 0);
+                    }
+                } else {
+                    // 购物车模式
+                    const res = await confirmOrder({ cartIds: [] }) as { items?: GoodsItem[]; totalAmount?: number; freightAmount?: number };
+                    if (res) {
+                        setGoods(res.items || []);
+                        setTotalPrice(res.totalAmount || 0);
+                        setFreight(res.freightAmount || 0);
+                    }
                 }
             } catch {
                  // ignore
             }
         };
         initData();
-    }, [searchParams]);
+    }, [searchParams, isBuyNow, buyNowSku, buyNowQuantity, buyNowProductId]);
 
-    const  handleSubmit = async () => {
+    const handleSubmit = async () => {
         if (!address) {
             Toast.show('请选择收货地址');
             return;
         }
         try {
-            const res = await submitOrder({ addressId: address.id }) as any;
+            let res: { orderId?: string; id?: string };
+            if (isBuyNow) {
+                // 立即购买提交
+                res = await buyNowSubmit({ 
+                    sku: buyNowSku, 
+                    quantity: buyNowQuantity, 
+                    addressId: address.id 
+                }) as { orderId?: string; id?: string };
+            } else {
+                // 购物车提交
+                res = await submitOrder({ addressId: address.id }) as { orderId?: string; id?: string };
+            }
             Toast.show({ content: '下单成功', icon: 'success' });
             // Navigate to Pay with orderId
             navigate(`/pay?orderId=${res.orderId || res.id}`);

@@ -180,7 +180,10 @@ const ProductDetail = () => {
                         block 
                         shape='rounded' 
                         color='primary' 
-                        onClick={() => navigate('/order/confirm')} 
+                        onClick={() => {
+                            const sku = product.sku || product.defaultSku || 'SKU001';
+                            navigate(`/order/confirm?buyNow=true&sku=${encodeURIComponent(sku)}&quantity=1&productId=${product.id || id}`);
+                        }} 
                         style={{ background: 'var(--primary-color)', fontWeight: 600, fontSize: 14, height: 40 }}
                     >
                         立即购买

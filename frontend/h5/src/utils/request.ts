@@ -41,26 +41,18 @@ request.interceptors.response.use(
     
     if (!isSuccess) {
        // 根据code显示不同颜色
-       let icon: 'fail' | 'success' | 'loading' = 'fail';
+       const icon: 'fail' | 'success' | 'loading' = 'fail';
        
        if (code === 401) {
-           // 未登录 - 红色失败
+           // 未登录 - 跳转登录页
            localStorage.removeItem('token');
            if (!window.location.pathname.includes('/login')) {
                window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
            }
-       } else if (code === 403) {
-           // 无权限 - 红色失败
-           icon = 'fail';
-       } else if (code === 400) {
-           // 参数错误 - 红色失败
-           icon = 'fail';
-       } else if (code >= 500) {
-           // 服务器错误 - 红色失败
-           icon = 'fail';
        }
        
-    Toast.show({ content: message, icon });
+       // 显示错误提示
+       Toast.show({ content: message, icon });
        return Promise.reject(new Error(message));
     }
     

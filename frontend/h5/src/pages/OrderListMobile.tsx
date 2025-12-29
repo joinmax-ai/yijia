@@ -13,8 +13,10 @@ const OrderListMobile = () => {
 
     const fetchOrders = useCallback(async (sts: string) => {
         try {
-            const res = await getOrderList({ status: sts }) as any;
-            if (res && res.rows) {
+            const res = await getOrderList({ status: sts }) as { list?: unknown[]; rows?: unknown[] } | unknown[];
+            if (res && 'list' in res && Array.isArray(res.list)) {
+                setList(res.list);
+            } else if (res && 'rows' in res && Array.isArray(res.rows)) {
                 setList(res.rows);
             } else if (Array.isArray(res)) {
                  setList(res);
@@ -30,20 +32,20 @@ const OrderListMobile = () => {
         fetchOrders(status);
     }, [status, fetchOrders]);
 
-    const handleAction = async (action: string, id: number) => {
+    const handleAction = async (action: string, orderId: string) => {
          if (action === 'pay') {
-             navigate(`/pay?orderId=${id}`);
+             navigate(`/pay?orderId=${orderId}`);
          } else if (action === 'cancel') {
              const result = await Dialog.confirm({ content: '确定取消订单吗？' });
              if (result) {
-                await cancelOrder(id.toString(), { reason: '用户主动取消' });
+                await cancelOrder(orderId, { reason: '用户主动取消' });
                 Toast.show('已取消');
                 fetchOrders(status);
              }
          } else if (action === 'receive') {
              const result = await Dialog.confirm({ content: '确认每件商品都已收到？' });
              if (result) {
-                await receiveOrder(id.toString());
+                await receiveOrder(orderId);
                 Toast.show('已收货');
                 fetchOrders(status);
              }
@@ -51,23 +53,30 @@ const OrderListMobile = () => {
     };
 
     const StatusMap: Record<number, { text: string; color: string }> = {
-        0: { text: '待付款', color: '#ff4d4f' },
-        1: { text: '待发货', color: '#faad14' },
-        2: { text: '待收货', color: '#1890ff' },
-        3: { text: '已完成', color: '#52c41a' },
-        4: { text: '已关闭', color: '#999' }
+        0: { text: '待支付', color: '#ff4d4f' },
+        1: { text: '已支付', color: '#faad14' },
+        2: { text: '已接单', color: '#1890ff' },
+        3: { text: '已发货', color: '#722ed1' },
+        4: { text: '已完成', color: '#52c41a' },
+        5: { text: '已取消', color: '#999' },
+        6: { text: '退款中', color: '#fa8c16' },
+        7: { text: '已退款', color: '#8c8c8c' }
     };
 
     return (
         <div style={{ minHeight: '100vh', background: 'var(--background-color)', display: 'flex', flexDirection: 'column' }}>
             <NavBar onBack={() => navigate('/me')} style={{ flexShrink: 0, background: '#fff', borderBottom: '1px solid #eee' }}>我的订单</NavBar>
-            <div style={{ position: 'sticky', top: 0, zIndex: 10, background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ position: 'sticky', top: 0, zIndex: 10, background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', overflowX: 'auto' }}>
                 <Tabs activeKey={status} onChange={key => setStatus(key)} style={{ '--active-line-color': 'var(--primary-color)', '--active-title-color': 'var(--primary-color)' }}>
                     <Tabs.Tab title='全部' key='' />
-                    <Tabs.Tab title='待付款' key='0' />
-                    <Tabs.Tab title='待发货' key='1' />
-                    <Tabs.Tab title='待收货' key='2' />
-                    <Tabs.Tab title='已完成' key='3' />
+                    <Tabs.Tab title='待支付' key='0' />
+                    <Tabs.Tab title='已支付' key='1' />
+                    <Tabs.Tab title='已接单' key='2' />
+                    <Tabs.Tab title='已发货' key='3' />
+                    <Tabs.Tab title='已完成' key='4' />
+                    <Tabs.Tab title='已取消' key='5' />
+                    <Tabs.Tab title='退款中' key='6' />
+                    <Tabs.Tab title='已退款' key='7' />
                 </Tabs>
             </div>
             
@@ -95,7 +104,7 @@ const OrderListMobile = () => {
                             </div>
                             
                             {(item.items || []).map((goods: any, idx: number) => (
-                                <div key={idx} style={{ display: 'flex', marginBottom: 16 }} onClick={() => navigate(`/order/detail/${item.id}`)}>
+                                <div key={idx} style={{ display: 'flex', marginBottom: 16 }} onClick={() => navigate(`/order/detail/${item.orderId}`)}>
                                     <div style={{ width: 70, height: 70, background: '#f9f9f9', marginRight: 12, borderRadius: 8, overflow: 'hidden' }}>
                                          <img src={goods.productImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                     </div>
@@ -120,19 +129,19 @@ const OrderListMobile = () => {
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
                                 {item.status === 0 && (
                                     <>
-                                        <Button size='small' shape='rounded' onClick={() => handleAction('cancel', item.id)} style={{ padding: '0 16px' }}>取消订单</Button>
-                                        <Button size='small' shape='rounded' color='primary' onClick={() => handleAction('pay', item.id)} style={{ padding: '0 16px', background: 'var(--primary-color)' }}>去支付</Button>
+                                        <Button size='small' shape='rounded' onClick={() => handleAction('cancel', item.orderId)} style={{ padding: '0 16px' }}>取消订单</Button>
+                                        <Button size='small' shape='rounded' color='primary' onClick={() => handleAction('pay', item.orderId)} style={{ padding: '0 16px', background: 'var(--primary-color)' }}>去支付</Button>
                                     </>
                                 )}
-                                {item.status === 2 && (
-                                     <Button size='small' shape='rounded' color='primary' onClick={() => handleAction('receive', item.id)} style={{ padding: '0 16px', background: 'var(--primary-color)' }}>确认收货</Button>
-                                )}
                                 {item.status === 3 && (
-                                     <Button size='small' shape='rounded' onClick={() => navigate(`/order/detail/${item.id}`)} style={{ padding: '0 16px' }}>查看详情</Button>
+                                     <Button size='small' shape='rounded' color='primary' onClick={() => handleAction('receive', item.orderId)} style={{ padding: '0 16px', background: 'var(--primary-color)' }}>确认收货</Button>
                                 )}
-                                 {/* Fallback for other status */}
-                                 {(item.status === 1 || item.status === 4) && (
-                                      <Button size='small' shape='rounded' onClick={() => navigate(`/order/detail/${item.id}`)} style={{ padding: '0 16px' }}>查看详情</Button>
+                                {item.status === 4 && (
+                                     <Button size='small' shape='rounded' onClick={() => navigate(`/order/detail/${item.orderId}`)} style={{ padding: '0 16px' }}>查看详情</Button>
+                                )}
+                                 {/* 待发货/已接单等状态显示查看详情 */}
+                                 {(item.status === 1 || item.status === 2 || item.status >= 5) && (
+                                      <Button size='small' shape='rounded' onClick={() => navigate(`/order/detail/${item.orderId}`)} style={{ padding: '0 16px' }}>查看详情</Button>
                                  )}
                             </div>
                         </div>

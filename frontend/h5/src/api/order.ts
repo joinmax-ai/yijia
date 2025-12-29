@@ -1,7 +1,17 @@
 import request from '../utils/request';
 
-export const confirmOrder = (data: { cartIds: number[] }) => {
+export const confirmOrder = (data: { cartIds?: number[] }) => {
   return request.post('/h5/order/confirm', data);
+};
+
+// 立即购买 - 确认订单（不经过购物车）
+export const buyNowConfirm = (data: { sku: string; quantity: number; productId?: string }) => {
+  return request.post('/h5/order/buyNow/confirm', data);
+};
+
+// 立即购买 - 提交订单
+export const buyNowSubmit = (data: { sku: string; quantity: number; addressId: number }) => {
+  return request.post('/h5/order/buyNow/submit', data);
 };
 
 export const submitOrder = (data: any) => {
