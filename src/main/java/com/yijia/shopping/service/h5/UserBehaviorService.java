@@ -1,7 +1,7 @@
 package com.yijia.shopping.service.h5;
 
 import com.yijia.shopping.dao.h5.mongo.UserBehaviorRepository;
-import com.yijia.shopping.entity.mongo.UserBehaviorDoc;
+import com.yijia.shopping.entity.h5.mongo.UserBehaviorDoc;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

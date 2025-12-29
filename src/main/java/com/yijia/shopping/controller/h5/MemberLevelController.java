@@ -1,7 +1,7 @@
 package com.yijia.shopping.controller.h5;
 
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.MemberLevel;
+import com.yijia.shopping.entity.h5.mysql.MemberLevel;
 import com.yijia.shopping.service.h5.MemberLevelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

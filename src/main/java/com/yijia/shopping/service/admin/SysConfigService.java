@@ -2,7 +2,7 @@ package com.yijia.shopping.service.admin;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yijia.shopping.dao.admin.SysConfigDao;
-import com.yijia.shopping.entity.admin.SysConfig;
+import com.yijia.shopping.entity.admin.mysql.SysConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

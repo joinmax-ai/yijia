@@ -2,7 +2,7 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.dao.h5.MemberAddressDao;
-import com.yijia.shopping.entity.h5.MemberAddress;
+import com.yijia.shopping.entity.h5.mysql.MemberAddress;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

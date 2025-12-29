@@ -4,8 +4,8 @@ package com.yijia.shopping.controller.app;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.Product;
-import com.yijia.shopping.entity.h5.ProductMessage;
+import com.yijia.shopping.entity.h5.mysql.Product;
+import com.yijia.shopping.entity.h5.mysql.ProductMessage;
 import com.yijia.shopping.service.h5.ProductService;
 import com.yijia.shopping.service.h5.TokenService;
 import io.swagger.v3.oas.annotations.Operation;

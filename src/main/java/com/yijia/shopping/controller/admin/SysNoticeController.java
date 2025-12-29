@@ -3,7 +3,7 @@ package com.yijia.shopping.controller.admin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.admin.SysNotice;
+import com.yijia.shopping.entity.admin.mysql.SysNotice;
 import com.yijia.shopping.service.admin.SysNoticeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

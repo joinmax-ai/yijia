@@ -3,7 +3,7 @@ package com.yijia.shopping.common.scheduler;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.common.util.RedisUtil;
 import com.yijia.shopping.dao.admin.SysCouponDao;
-import com.yijia.shopping.entity.admin.SysCoupon;
+import com.yijia.shopping.entity.admin.mysql.SysCoupon;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

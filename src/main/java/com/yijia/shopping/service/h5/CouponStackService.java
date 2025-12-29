@@ -1,6 +1,6 @@
 package com.yijia.shopping.service.h5;
 
-import com.yijia.shopping.entity.h5.Coupon;
+import com.yijia.shopping.entity.h5.mysql.Coupon;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

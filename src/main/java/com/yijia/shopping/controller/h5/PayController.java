@@ -5,7 +5,7 @@ import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.AlipayService;
 import com.yijia.shopping.common.service.WechatPayService;
 import com.yijia.shopping.dao.h5.OrderDao;
-import com.yijia.shopping.entity.h5.Order;
+import com.yijia.shopping.entity.h5.mysql.Order;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;

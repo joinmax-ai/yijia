@@ -1,6 +1,6 @@
 package com.yijia.shopping.dao.h5.mongo;
 
-import com.yijia.shopping.entity.mongo.ProductReviewDoc;
+import com.yijia.shopping.entity.h5.mongo.ProductReviewDoc;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;

@@ -2,7 +2,7 @@ package com.yijia.shopping.controller.h5;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.MemberAddress;
+import com.yijia.shopping.entity.h5.mysql.MemberAddress;
 import com.yijia.shopping.service.h5.AddressService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

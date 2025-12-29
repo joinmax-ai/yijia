@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.WechatOpenService;
 import com.yijia.shopping.dao.h5.MemberDao;
-import com.yijia.shopping.entity.h5.Member;
+import com.yijia.shopping.entity.h5.mysql.Member;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

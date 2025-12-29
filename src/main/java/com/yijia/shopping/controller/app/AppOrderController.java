@@ -4,8 +4,8 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.Order;
-import com.yijia.shopping.entity.h5.OrderItem;
+import com.yijia.shopping.entity.h5.mysql.Order;
+import com.yijia.shopping.entity.h5.mysql.OrderItem;
 import com.yijia.shopping.service.h5.OrderService;
 import com.yijia.shopping.service.h5.TokenService;
 import io.swagger.v3.oas.annotations.Operation;

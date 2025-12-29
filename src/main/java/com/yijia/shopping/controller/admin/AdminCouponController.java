@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.scheduler.CouponScheduler;
 import com.yijia.shopping.dao.admin.SysCouponDao;
-import com.yijia.shopping.entity.admin.SysCoupon;
+import com.yijia.shopping.entity.admin.mysql.SysCoupon;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;

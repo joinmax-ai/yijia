@@ -1,6 +1,6 @@
 package com.yijia.shopping.dao.h5.mongo;
 
-import com.yijia.shopping.entity.mongo.ProductDetailDoc;
+import com.yijia.shopping.entity.common.mongo.ProductDetailDoc;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 

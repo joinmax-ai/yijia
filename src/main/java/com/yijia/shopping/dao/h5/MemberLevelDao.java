@@ -1,7 +1,7 @@
 package com.yijia.shopping.dao.h5;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yijia.shopping.entity.h5.MemberLevel;
+import com.yijia.shopping.entity.h5.mysql.MemberLevel;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 

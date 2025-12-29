@@ -3,7 +3,7 @@ package com.yijia.shopping.service.admin;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.dao.admin.SysFinanceRecordDao;
-import com.yijia.shopping.entity.admin.SysFinanceRecord;
+import com.yijia.shopping.entity.admin.mysql.SysFinanceRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

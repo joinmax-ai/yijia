@@ -1,6 +1,6 @@
 package com.yijia.shopping.common.listener;
 
-import com.yijia.shopping.service.h5.SmsService;
+import com.yijia.shopping.service.h5.mongo.SmsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;

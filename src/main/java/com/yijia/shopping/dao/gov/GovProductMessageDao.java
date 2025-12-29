@@ -1,7 +1,7 @@
 package com.yijia.shopping.dao.gov;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yijia.shopping.entity.admin.SysProductMessage;
+import com.yijia.shopping.entity.admin.mysql.SysProductMessage;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

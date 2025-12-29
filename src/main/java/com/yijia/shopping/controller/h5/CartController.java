@@ -3,7 +3,7 @@ package com.yijia.shopping.controller.h5;
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.CartItem;
+import com.yijia.shopping.entity.h5.mysql.CartItem;
 import com.yijia.shopping.entity.h5.dto.CartDTO;
 import com.yijia.shopping.service.h5.CartService;
 import io.swagger.v3.oas.annotations.Operation;

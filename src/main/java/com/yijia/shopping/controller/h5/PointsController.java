@@ -2,7 +2,7 @@ package com.yijia.shopping.controller.h5;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.MemberPoints;
+import com.yijia.shopping.entity.h5.mysql.MemberPoints;
 import com.yijia.shopping.service.h5.PointsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

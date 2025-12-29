@@ -2,9 +2,9 @@ package com.yijia.shopping.controller.h5;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.Member;
+import com.yijia.shopping.entity.h5.mysql.Member;
 import com.yijia.shopping.service.h5.MemberService;
-import com.yijia.shopping.service.h5.SmsService;
+import com.yijia.shopping.service.h5.mongo.SmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;

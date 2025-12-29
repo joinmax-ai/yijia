@@ -1,6 +1,6 @@
 package com.yijia.shopping.common.util;
 
-import com.yijia.shopping.entity.mongo.SequenceId;
+import com.yijia.shopping.entity.common.mongo.SequenceId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -141,5 +141,19 @@ public class MongoUtils {
      */
     public <T> boolean exists(Query query, Class<T> clazz) {
         return mongoTemplate.exists(query, clazz);
+    }
+
+    /**
+     * Upsert操作（update or insert）
+     */
+    public <T> void upsert(Query query, Update update, Class<T> clazz) {
+        mongoTemplate.upsert(query, update, clazz);
+    }
+
+    /**
+     * 获取MongoTemplate（用于复杂操作）
+     */
+    public MongoTemplate getMongoTemplate() {
+        return mongoTemplate;
     }
 }

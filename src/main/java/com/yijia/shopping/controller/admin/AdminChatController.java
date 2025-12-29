@@ -2,9 +2,9 @@ package com.yijia.shopping.controller.admin;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.mongo.ChatMessageDoc;
-import com.yijia.shopping.entity.mongo.ChatSessionDoc;
-import com.yijia.shopping.service.h5.ChatService;
+import com.yijia.shopping.entity.h5.mongo.ChatMessageDoc;
+import com.yijia.shopping.entity.h5.mongo.ChatSessionDoc;
+import com.yijia.shopping.service.h5.mongo.ChatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

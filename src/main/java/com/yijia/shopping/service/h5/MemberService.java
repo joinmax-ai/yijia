@@ -2,7 +2,7 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yijia.shopping.dao.h5.MemberDao;
-import com.yijia.shopping.entity.h5.Member;
+import com.yijia.shopping.entity.h5.mysql.Member;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.yijia.shopping.common.service.UserCacheService;

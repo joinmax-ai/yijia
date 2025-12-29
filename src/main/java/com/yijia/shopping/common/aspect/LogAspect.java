@@ -6,7 +6,7 @@ import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.util.IpUtils;
 import com.yijia.shopping.common.util.MongoUtils;
 import com.yijia.shopping.common.util.UserAgentUtils;
-import com.yijia.shopping.entity.mongo.SysAccessLog;
+import com.yijia.shopping.entity.admin.mongo.SysAccessLog;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

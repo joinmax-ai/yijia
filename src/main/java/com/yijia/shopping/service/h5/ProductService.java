@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.dao.h5.ProductMessageDao;
-import com.yijia.shopping.entity.h5.Product;
-import com.yijia.shopping.entity.h5.ProductMessage;
+import com.yijia.shopping.entity.h5.mysql.Product;
+import com.yijia.shopping.entity.h5.mysql.ProductMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

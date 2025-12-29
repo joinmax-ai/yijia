@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.yijia.shopping.dao.h5.PromotionDao;
-import com.yijia.shopping.entity.h5.Promotion;
+import com.yijia.shopping.entity.h5.mysql.Promotion;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

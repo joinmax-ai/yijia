@@ -10,7 +10,7 @@ import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.UserCacheService;
 import com.yijia.shopping.common.util.PasswordUtils;
 import com.yijia.shopping.common.util.SignUtils;
-import com.yijia.shopping.entity.admin.SysUser;
+import com.yijia.shopping.entity.admin.mysql.SysUser;
 import com.yijia.shopping.entity.common.dto.LoginRequest;
 import com.yijia.shopping.entity.h5.dto.RegisterRequest;
 import com.yijia.shopping.service.admin.SysUserService;

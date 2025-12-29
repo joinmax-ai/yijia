@@ -2,12 +2,12 @@ package com.yijia.shopping.service.h5;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.yijia.shopping.common.service.NotificationService;
+import com.yijia.shopping.common.service.mongo.NotificationService;
 import com.yijia.shopping.common.service.TwoLevelCacheService;
 import com.yijia.shopping.dao.h5.MemberDao;
 import com.yijia.shopping.dao.h5.MemberLevelDao;
-import com.yijia.shopping.entity.h5.Member;
-import com.yijia.shopping.entity.h5.MemberLevel;
+import com.yijia.shopping.entity.h5.mysql.Member;
+import com.yijia.shopping.entity.h5.mysql.MemberLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

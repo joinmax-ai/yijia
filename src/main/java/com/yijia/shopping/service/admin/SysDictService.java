@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.dao.admin.SysDictTypeDao;
 import com.yijia.shopping.dao.admin.SysDictDataDao;
-import com.yijia.shopping.entity.admin.SysDictType;
-import com.yijia.shopping.entity.admin.SysDictData;
+import com.yijia.shopping.entity.admin.mysql.SysDictType;
+import com.yijia.shopping.entity.admin.mysql.SysDictData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

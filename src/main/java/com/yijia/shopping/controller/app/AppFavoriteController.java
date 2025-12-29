@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.MemberFavorite;
+import com.yijia.shopping.entity.h5.mysql.MemberFavorite;
 import com.yijia.shopping.service.h5.FavoriteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

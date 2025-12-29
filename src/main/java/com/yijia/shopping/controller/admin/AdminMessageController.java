@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.service.MessageService;
 import com.yijia.shopping.dao.admin.SysMessageDao;
-import com.yijia.shopping.entity.admin.SysMessage;
+import com.yijia.shopping.entity.admin.mysql.SysMessage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;

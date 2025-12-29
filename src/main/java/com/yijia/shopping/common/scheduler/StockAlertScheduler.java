@@ -1,13 +1,13 @@
 package com.yijia.shopping.common.scheduler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.yijia.shopping.common.service.NotificationService;
+import com.yijia.shopping.common.service.mongo.NotificationService;
 import com.yijia.shopping.dao.h5.ProductDao;
 import com.yijia.shopping.dao.h5.ProductSkuDao;
 import com.yijia.shopping.dao.admin.SysConfigDao;
-import com.yijia.shopping.entity.h5.Product;
-import com.yijia.shopping.entity.h5.ProductSku;
-import com.yijia.shopping.entity.admin.SysConfig;
+import com.yijia.shopping.entity.h5.mysql.Product;
+import com.yijia.shopping.entity.h5.mysql.ProductSku;
+import com.yijia.shopping.entity.admin.mysql.SysConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

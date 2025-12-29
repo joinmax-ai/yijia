@@ -5,7 +5,7 @@ import com.yijia.shopping.common.annotation.Log;
 import com.yijia.shopping.common.enums.LogType;
 import com.yijia.shopping.common.model.Result;
 import com.yijia.shopping.common.util.MongoUtils;
-import com.yijia.shopping.entity.mongo.SysAccessLog;
+import com.yijia.shopping.entity.admin.mongo.SysAccessLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

@@ -2,8 +2,8 @@ package com.yijia.shopping.service.h5;
 
 import com.yijia.shopping.dao.h5.mongo.ProductDetailRepository;
 import com.yijia.shopping.dao.h5.mongo.ProductReviewRepository;
-import com.yijia.shopping.entity.mongo.ProductDetailDoc;
-import com.yijia.shopping.entity.mongo.ProductReviewDoc;
+import com.yijia.shopping.entity.common.mongo.ProductDetailDoc;
+import com.yijia.shopping.entity.h5.mongo.ProductReviewDoc;
 import com.yijia.shopping.common.model.MongoPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

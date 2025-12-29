@@ -3,7 +3,7 @@ package com.yijia.shopping.service.h5;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.dao.h5.MemberPointsDao;
-import com.yijia.shopping.entity.h5.MemberPoints;
+import com.yijia.shopping.entity.h5.mysql.MemberPoints;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

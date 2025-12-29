@@ -4,7 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yijia.shopping.common.annotation.NoRepeatSubmit;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.h5.ReturnApply;
+import com.yijia.shopping.entity.h5.mysql.ReturnApply;
 import com.yijia.shopping.entity.h5.dto.ReturnDTO;
 import com.yijia.shopping.service.h5.ReturnService;
 import io.swagger.v3.oas.annotations.Operation;

@@ -3,7 +3,7 @@ package com.yijia.shopping.service.admin;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yijia.shopping.dao.admin.SysNoticeDao;
-import com.yijia.shopping.entity.admin.SysNotice;
+import com.yijia.shopping.entity.admin.mysql.SysNotice;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -2,8 +2,8 @@ package com.yijia.shopping.common.websocket;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.yijia.shopping.entity.mongo.ChatMessageDoc;
-import com.yijia.shopping.service.h5.ChatService;
+import com.yijia.shopping.entity.h5.mongo.ChatMessageDoc;
+import com.yijia.shopping.service.h5.mongo.ChatService;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;

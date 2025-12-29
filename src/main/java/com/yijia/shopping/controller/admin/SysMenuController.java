@@ -2,7 +2,7 @@ package com.yijia.shopping.controller.admin;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.yijia.shopping.common.model.Result;
-import com.yijia.shopping.entity.admin.SysMenu;
+import com.yijia.shopping.entity.admin.mysql.SysMenu;
 import com.yijia.shopping.service.admin.SysMenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
