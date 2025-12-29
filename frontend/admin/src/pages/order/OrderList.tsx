@@ -25,9 +25,11 @@ const statusMap: Record<number, { text: string; color: string }> = {
   0: { text: '待支付', color: 'orange' },
   1: { text: '已支付', color: 'blue' },
   2: { text: '已发货', color: 'cyan' },
-  3: { text: '已完成', color: 'green' },
-  [-1]: { text: '已取消', color: 'default' },
-  6: { text: '已退款', color: 'red' },
+  3: { text: '已签收', color: 'green' }, 
+  4: { text: '已完成', color: 'green' },
+  5: { text: '已取消', color: 'default' },
+  6: { text: '退款中', color: 'volcano' },
+  7: { text: '已退款', color: 'red' },
 };
 
 const OrderList = () => {
@@ -160,8 +162,11 @@ const OrderList = () => {
             <Select.Option value={0}>待支付</Select.Option>
             <Select.Option value={1}>已支付</Select.Option>
             <Select.Option value={2}>已发货</Select.Option>
-            <Select.Option value={3}>已完成</Select.Option>
-            <Select.Option value={-1}>已取消</Select.Option>
+            <Select.Option value={3}>已签收</Select.Option>
+            <Select.Option value={4}>已完成</Select.Option>
+            <Select.Option value={5}>已取消</Select.Option>
+            <Select.Option value={6}>退款中</Select.Option>
+            <Select.Option value={7}>已退款</Select.Option>
           </Select>
         </Form.Item>
         <Form.Item style={{ marginBottom: 8 }}>
@@ -187,6 +192,8 @@ const OrderList = () => {
             <Descriptions.Item label="实付金额">¥{currentOrder.payAmount?.toFixed(2)}</Descriptions.Item>
             <Descriptions.Item label="状态"><Tag color={statusMap[currentOrder.status]?.color}>{statusMap[currentOrder.status]?.text}</Tag></Descriptions.Item>
             <Descriptions.Item label="创建时间">{currentOrder.createTime}</Descriptions.Item>
+            <Descriptions.Item label="支付时间" span={2}>{currentOrder.payTime || '-'}</Descriptions.Item>
+            <Descriptions.Item label="发货时间" span={2}>{currentOrder.shipTime || '-'}</Descriptions.Item>
           </Descriptions>
         )}
       </Drawer>

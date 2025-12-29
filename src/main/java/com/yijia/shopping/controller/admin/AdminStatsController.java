@@ -47,14 +47,14 @@ public class AdminStatsController {
                                 new LambdaQueryWrapper<Order>().ge(Order::getCreateTime, todayStart));
                 stats.put("todayOrders", todayOrders);
 
-                // 今日销售额 (已完成订单)
-                List<Order> todayCompletedOrders = orderDao.selectList(
+                // 今日销售额 (包括已支付及之后的状态)
+                List<Order> todayPaidOrders = orderDao.selectList(
                                 new LambdaQueryWrapper<Order>()
                                                 .ge(Order::getCreateTime, todayStart)
-                                                .eq(Order::getStatus, 4) // 已签收
+                                                .ge(Order::getStatus, 1) // 已支付及以上
                 );
-                BigDecimal todaySales = todayCompletedOrders.stream()
-                                .map(Order::getTotalAmount)
+                BigDecimal todaySales = todayPaidOrders.stream()
+                                .map(Order::getPayAmount) // 使用实付金额
                                 .reduce(BigDecimal.ZERO, BigDecimal::add);
                 stats.put("todaySales", todaySales);
 
@@ -64,12 +64,12 @@ public class AdminStatsController {
                 stats.put("monthOrders", monthOrders);
 
                 // 本月销售额
-                List<Order> monthCompletedOrders = orderDao.selectList(
+                List<Order> monthPaidOrders = orderDao.selectList(
                                 new LambdaQueryWrapper<Order>()
                                                 .ge(Order::getCreateTime, monthStart)
-                                                .eq(Order::getStatus, 4));
-                BigDecimal monthSales = monthCompletedOrders.stream()
-                                .map(Order::getTotalAmount)
+                                                .ge(Order::getStatus, 1));
+                BigDecimal monthSales = monthPaidOrders.stream()
+                                .map(Order::getPayAmount)
                                 .reduce(BigDecimal.ZERO, BigDecimal::add);
                 stats.put("monthSales", monthSales);
 
@@ -95,9 +95,9 @@ public class AdminStatsController {
                                 new LambdaQueryWrapper<Product>().eq(Product::getStatus, 1));
                 stats.put("onShelfProducts", onShelfProducts);
 
-                // 待处理订单数
+                // 待处理订单数 (已支付待发货)
                 Long pendingOrders = orderDao.selectCount(
-                                new LambdaQueryWrapper<Order>().in(Order::getStatus, 0, 1) // 待发货待接单
+                                new LambdaQueryWrapper<Order>().eq(Order::getStatus, 1) 
                 );
                 stats.put("pendingOrders", pendingOrders);
 
@@ -121,14 +121,14 @@ public class AdminStatsController {
                                                         .ge(Order::getCreateTime, dayStart)
                                                         .lt(Order::getCreateTime, dayEnd));
 
-                        // 当日销售额
+                        // 当日销售额 (已支付)
                         List<Order> dayOrders = orderDao.selectList(
                                         new LambdaQueryWrapper<Order>()
                                                         .ge(Order::getCreateTime, dayStart)
                                                         .lt(Order::getCreateTime, dayEnd)
-                                                        .eq(Order::getStatus, 4));
+                                                        .ge(Order::getStatus, 1));
                         BigDecimal sales = dayOrders.stream()
-                                        .map(Order::getTotalAmount)
+                                        .map(Order::getPayAmount)
                                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
                         Map<String, Object> item = new HashMap<>();
@@ -146,9 +146,13 @@ public class AdminStatsController {
         public Result<Map<String, Long>> orderStatusDistribution() {
                 Map<String, Long> distribution = new HashMap<>();
 
-                distribution.put("pending", orderDao.selectCount(
+                distribution.put("unpaid", orderDao.selectCount(
                                 new LambdaQueryWrapper<Order>().eq(Order::getStatus, 0)));
+                distribution.put("pending", orderDao.selectCount(
+                                new LambdaQueryWrapper<Order>().eq(Order::getStatus, 1)));
                 distribution.put("shipped", orderDao.selectCount(
+                                new LambdaQueryWrapper<Order>().eq(Order::getStatus, 2)));
+                distribution.put("received", orderDao.selectCount(
                                 new LambdaQueryWrapper<Order>().eq(Order::getStatus, 3)));
                 distribution.put("completed", orderDao.selectCount(
                                 new LambdaQueryWrapper<Order>().eq(Order::getStatus, 4)));

@@ -176,7 +176,7 @@ const MemberList = () => {
       width: 70,
       render: (gender: number) => {
         const map: Record<number, { text: string; color: string }> = { 
-          0: { text: '未知', color: 'default' },
+          0: { text: '保密', color: 'default' },
           1: { text: '男', color: 'blue' }, 
           2: { text: '女', color: 'magenta' } 
         };

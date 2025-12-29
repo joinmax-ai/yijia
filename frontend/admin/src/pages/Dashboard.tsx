@@ -85,8 +85,10 @@ const Dashboard = () => {
       if (statusRes.success) {
         const statusData = statusRes.result;
         const statusNames: Record<string, string> = {
-          pending: '待处理',
+          unpaid: '待支付',
+          pending: '待发货',
           shipped: '已发货',
+          received: '已签收',
           completed: '已完成',
           cancelled: '已取消',
           refunding: '退款中'
@@ -152,15 +154,18 @@ const Dashboard = () => {
     0: { text: '待支付', color: 'orange' },
     1: { text: '已支付', color: 'blue' },
     2: { text: '已发货', color: 'cyan' },
-    3: { text: '已完成', color: 'green' },
-    4: { text: '已取消', color: 'default' },
+    3: { text: '已签收', color: 'green' },
+    4: { text: '已完成', color: 'green' },
+    5: { text: '已取消', color: 'default' },
+    6: { text: '退款中', color: 'volcano' },
+    7: { text: '已退款', color: 'red' },
   };
 
   const orderColumns = [
-    { title: '订单号', dataIndex: 'orderNo', width: 160 },
+    { title: '订单号', dataIndex: 'orderId', width: 160 },
     { title: '金额', dataIndex: 'payAmount', width: 100, render: (v: number) => `¥${v?.toFixed(2)}` },
     { title: '状态', dataIndex: 'status', width: 80,
-      render: (s: number) => <Tag color={statusMap[s]?.color}>{statusMap[s]?.text || '未知'}</Tag> },
+      render: (s: number) => <Tag color={statusMap[s]?.color || 'default'}>{statusMap[s]?.text || '未知'}</Tag> },
     { title: '时间', dataIndex: 'createTime', width: 160 },
   ];
 
@@ -175,10 +180,12 @@ const Dashboard = () => {
     colorField: 'type',
     point: { size: 4, shape: 'circle' },
     style: { lineWidth: 2 },
-    axis: { y: { title: false } },
+    axis: { 
+      y: { title: { text: '数量/金额' } }, 
+      x: { title: { text: '日期' } } 
+    },
     legend: { position: 'top-right' as const },
     animate: { enter: { type: 'fadeIn' } },
-    theme: 'classicDark',
     height: 260,
   };
 
@@ -195,7 +202,6 @@ const Dashboard = () => {
     },
     legend: { position: 'right' as const },
     animate: { enter: { type: 'fadeIn' } },
-    theme: 'classicDark',
     height: 260,
   };
 
@@ -209,9 +215,11 @@ const Dashboard = () => {
     },
     line: { style: { stroke: '#7c3aed', lineWidth: 2 } },
     point: { size: 4, style: { fill: '#7c3aed' } },
-    axis: { y: { title: false } },
+    axis: { 
+      y: { title: { text: '新增数量' } }, 
+      x: { title: { text: '日期' } } 
+    },
     animate: { enter: { type: 'fadeIn' } },
-    theme: 'classicDark',
     height: 260,
   };
 
@@ -224,12 +232,14 @@ const Dashboard = () => {
     label: {
       text: (d: { stock: number }) => `库存: ${d.stock}`,
       position: 'right' as const,
-      style: { fill: '#fff' }
+      style: { fill: '#666' }
     },
-    axis: { y: { title: false }, x: { title: false } },
+    axis: { 
+      y: { title: { text: '商品名称' } }, 
+      x: { title: { text: '销量/库存' } } 
+    },
     legend: false as const,
     animate: { enter: { type: 'fadeIn' } },
-    theme: 'classicDark',
     height: 260,
   };
 
