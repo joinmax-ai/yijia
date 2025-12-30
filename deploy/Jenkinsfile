@@ -142,6 +142,8 @@ npx vite build
                     mkdir -p ${DEPLOY_DIR}/frontend/admin
                     mkdir -p ${DEPLOY_DIR}/config/nginx
                     mkdir -p ${DEPLOY_DIR}/config/mongo
+                    mkdir -p ${DEPLOY_DIR}/logs/backend
+                    chmod 777 ${DEPLOY_DIR}/logs/backend
                     
                     # 复制文件到部署目录 (排除 .git 和 node_modules)
                     cp -rf pom.xml src deploy ${DEPLOY_DIR}/
