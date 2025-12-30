@@ -85,12 +85,15 @@ pipeline {
                         script {
                             def hostPath = "${HOST_JENKINS_HOME}/workspace/${JOB_NAME}/frontend/h5"
                             sh """
-                                docker run --rm \
+                                docker run --rm -i \
                                     --network host \
                                     -v ${hostPath}:/app \
                                     -w /app \
-                                    node:20-alpine \
-                                    /bin/sh -c 'npm config set registry https://registry.npmmirror.com; npm install --legacy-peer-deps; npm run build'
+                                    node:20-alpine /bin/sh << 'SCRIPT'
+npm config set registry https://registry.npmmirror.com
+npm install --legacy-peer-deps
+npm run build
+SCRIPT
                             """
                         }
                     }
@@ -102,12 +105,15 @@ pipeline {
                         script {
                             def hostPath = "${HOST_JENKINS_HOME}/workspace/${JOB_NAME}/frontend/admin"
                             sh """
-                                docker run --rm \
+                                docker run --rm -i \
                                     --network host \
                                     -v ${hostPath}:/app \
                                     -w /app \
-                                    node:20-alpine \
-                                    /bin/sh -c 'npm config set registry https://registry.npmmirror.com; npm install --legacy-peer-deps; npm run build'
+                                    node:20-alpine /bin/sh << 'SCRIPT'
+npm config set registry https://registry.npmmirror.com
+npm install --legacy-peer-deps
+npm run build
+SCRIPT
                             """
                         }
                     }
