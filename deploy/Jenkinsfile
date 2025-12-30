@@ -10,11 +10,8 @@ pipeline {
         // Docker 镜像标签
         TAG = "${BUILD_NUMBER}"
         
-        // 项目路径
-        PROJECT_DIR = "/opt/shopping"
-        
-        // Docker Compose 配置
-        COMPOSE_FILE = "${PROJECT_DIR}/docker-compose.yml"
+        // 部署目录 (宿主机)
+        DEPLOY_DIR = "/opt/shopping"
         
         // Git 凭据 ID (在 Jenkins 中配置)
         GIT_CREDENTIALS = "github-token"
@@ -62,15 +59,13 @@ pipeline {
         stage('Build Backend') {
             steps {
                 echo '🔨 构建后端镜像...'
-                dir("${PROJECT_DIR}") {
-                    sh '''
-                        docker build \
-                            -f deploy/Dockerfile.backend \
-                            -t yijia-backend:${TAG} \
-                            -t yijia-backend:latest \
-                            .
-                    '''
-                }
+                sh '''
+                    docker build \
+                        -f deploy/Dockerfile.backend \
+                        -t shopping-backend:${TAG} \
+                        -t shopping-backend:latest \
+                        .
+                '''
             }
         }
         
@@ -82,7 +77,7 @@ pipeline {
                 stage('Build H5') {
                     steps {
                         echo '🔨 构建 H5 前端...'
-                        dir("${PROJECT_DIR}/frontend/h5") {
+                        dir("frontend/h5") {
                             sh '''
                                 docker run --rm \
                                     -v $(pwd):/app \
@@ -97,7 +92,7 @@ pipeline {
                 stage('Build Admin') {
                     steps {
                         echo '🔨 构建 Admin 前端...'
-                        dir("${PROJECT_DIR}/frontend/admin") {
+                        dir("frontend/admin") {
                             sh '''
                                 docker run --rm \
                                     -v $(pwd):/app \
@@ -112,34 +107,45 @@ pipeline {
         }
         
         // ======================================================================
-        // 阶段 4: 部署应用 (只更新应用服务，不动数据库)
+        // 阶段 4: 部署应用
         // ======================================================================
         stage('Deploy') {
             steps {
                 echo '🚀 部署应用...'
-                dir("${PROJECT_DIR}") {
-                    sh '''
-                        # 复制部署配置到项目目录
-                        cp -r deploy/* .
-                        
-                        # 停止旧容器
-                        docker-compose stop app-backend nginx || true
-                        
-                        # 删除旧容器
-                        docker-compose rm -f app-backend nginx || true
-                        
-                        # 启动新容器 (只更新应用和 Nginx，不动数据库)
-                        docker-compose up -d --no-deps app-backend nginx
-                        
-                        # 等待应用启动
-                        sleep 30
-                        
-                        # 健康检查
-                        curl -f http://localhost:8080/health || exit 1
-                        
-                        echo "✅ 部署成功!"
-                    '''
-                }
+                sh """
+                    # 同步文件到部署目录
+                    rsync -av --delete \
+                        --exclude='.git' \
+                        --exclude='node_modules' \
+                        ./ ${DEPLOY_DIR}/
+                    
+                    cd ${DEPLOY_DIR}
+                    
+                    # 复制部署配置到项目根目录
+                    cp -rf deploy/docker-compose.yml .
+                    cp -rf deploy/Dockerfile.backend .
+                    cp -rf deploy/Dockerfile.frontend .
+                    cp -rf deploy/config/nginx/nginx.conf config/nginx/
+                    cp -rf deploy/config/mongo/init-mongo.js config/mongo/
+                    [ -f deploy/.env.example ] && [ ! -f .env ] && cp deploy/.env.example .env
+                    
+                    # 停止旧容器
+                    docker compose stop app-backend nginx || true
+                    
+                    # 删除旧容器
+                    docker compose rm -f app-backend nginx || true
+                    
+                    # 启动新容器 (只更新应用和 Nginx，不动数据库)
+                    docker compose up -d --no-deps app-backend nginx
+                    
+                    # 等待应用启动
+                    sleep 30
+                    
+                    # 健康检查
+                    curl -f http://localhost:8080/health || exit 1
+                    
+                    echo "✅ 部署成功!"
+                """
             }
         }
         
@@ -154,9 +160,9 @@ pipeline {
                     docker image prune -f
                     
                     # 保留最近 3 个版本的镜像
-                    docker images yijia-backend --format "{{.Tag}}" | \
+                    docker images shopping-backend --format "{{.Tag}}" | \
                         grep -E "^[0-9]+$" | sort -rn | tail -n +4 | \
-                        xargs -I {} docker rmi yijia-backend:{} || true
+                        xargs -I {} docker rmi shopping-backend:{} || true
                 '''
             }
         }
@@ -168,16 +174,14 @@ pipeline {
     post {
         success {
             echo '✅ 构建成功!'
-            // 可以添加通知（钉钉、企业微信等）
         }
         
         failure {
             echo '❌ 构建失败!'
-            // 可以添加通知
         }
         
         always {
-            // 清理工作空间 (使用内置 deleteDir 避免需要额外插件)
+            // 清理工作空间
             deleteDir()
         }
     }
