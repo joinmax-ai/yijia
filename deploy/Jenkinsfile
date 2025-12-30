@@ -81,10 +81,11 @@ pipeline {
                         dir("frontend/h5") {
                             sh '''
                                 docker run --rm \
+                                    --network host \
                                     -v $(pwd):/app \
                                     -w /app \
                                     node:20-alpine \
-                                    sh -c "npm ci && npm run build"
+                                    sh -c "npm install && npm run build"
                             '''
                         }
                     }
@@ -96,10 +97,11 @@ pipeline {
                         dir("frontend/admin") {
                             sh '''
                                 docker run --rm \
+                                    --network host \
                                     -v $(pwd):/app \
                                     -w /app \
                                     node:20-alpine \
-                                    sh -c "npm ci && npm run build"
+                                    sh -c "npm install && npm run build"
                             '''
                         }
                     }
