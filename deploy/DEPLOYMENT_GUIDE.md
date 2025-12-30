@@ -141,10 +141,10 @@ docker compose ps
 ### 3.2 测试网络连通性
 
 ```bash
-# 测试后端是否能连接数据库
-docker exec shopping-backend sh -c "nc -zv mysql 3306 && echo 'MySQL OK'"
-docker exec shopping-backend sh -c "nc -zv redis 6379 && echo 'Redis OK'"
-docker exec shopping-backend sh -c "nc -zv mongo 27017 && echo 'MongoDB OK'"
+# 使用临时容器测试数据库连通性
+docker run --rm --network shopping_app_net alpine sh -c "nc -zv mysql 3306 && echo 'MySQL OK'"
+docker run --rm --network shopping_app_net alpine sh -c "nc -zv redis 6379 && echo 'Redis OK'"
+docker run --rm --network shopping_app_net alpine sh -c "nc -zv mongo 27017 && echo 'MongoDB OK'"
 ```
 
 ### 3.3 测试访问
