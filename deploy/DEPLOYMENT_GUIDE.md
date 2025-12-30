@@ -122,10 +122,13 @@ docker exec shopping-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 
 ### 3.3 安装必要插件
 
-- Git plugin
-- Pipeline
-- Docker Pipeline
-- Blue Ocean (可选)
+在 **Manage Jenkins** -> **Plugins** -> **Available plugins** 中搜索并安装：
+
+- **Git**
+- **Pipeline**
+- **Docker Pipeline**
+- **Localization: Chinese (Simplified)** (中文汉化包)
+- **Blue Ocean** (可选，界面更好看)
 
 ### 3.4 配置 Git 凭据
 
