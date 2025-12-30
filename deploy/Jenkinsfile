@@ -159,13 +159,13 @@ npx vite build
                     [ -f deploy/.env.example ] && [ ! -f .env ] && cp deploy/.env.example .env
                     
                     # 停止旧容器
-                    docker compose stop app-backend nginx || true
+                    docker-compose stop app-backend nginx || true
                     
                     # 删除旧容器
-                    docker compose rm -f app-backend nginx || true
+                    docker-compose rm -f app-backend nginx || true
                     
                     # 启动新容器 (只更新应用和 Nginx，不动数据库)
-                    docker compose up -d --no-deps app-backend nginx
+                    docker-compose up -d --no-deps app-backend nginx
                     
                     # 等待应用启动
                     sleep 30
