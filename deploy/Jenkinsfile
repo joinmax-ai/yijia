@@ -1,0 +1,181 @@
+// ==========================================================================
+// Jenkinsfile - 声明式 CI/CD 流水线
+// 使用 Docker 多阶段构建，无需宿主机安装 Maven/Node
+// ==========================================================================
+
+pipeline {
+    agent any
+    
+    environment {
+        // Docker 镜像标签
+        TAG = "${BUILD_NUMBER}"
+        
+        // 项目路径
+        PROJECT_DIR = "/opt/shopping"
+        
+        // Docker Compose 配置
+        COMPOSE_FILE = "${PROJECT_DIR}/docker-compose.yml"
+        
+        // Git 凭据 ID (在 Jenkins 中配置)
+        GIT_CREDENTIALS = "git-credentials"
+    }
+    
+    options {
+        // 构建超时
+        timeout(time: 30, unit: 'MINUTES')
+        
+        // 不允许并发构建
+        disableConcurrentBuilds()
+        
+        // 保留最近 10 次构建
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+    
+    stages {
+        // ======================================================================
+        // 阶段 1: 拉取代码
+        // ======================================================================
+        stage('Checkout') {
+            steps {
+                echo '📥 拉取代码...'
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    extensions: [
+                        [$class: 'CleanBeforeCheckout'],
+                        [$class: 'CloneOption', depth: 1, shallow: true]
+                    ],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/your-org/yijia.git',
+                        credentialsId: "${GIT_CREDENTIALS}"
+                    ]]
+                ])
+            }
+        }
+        
+        // ======================================================================
+        // 阶段 2: 构建后端 Docker 镜像
+        // ======================================================================
+        stage('Build Backend') {
+            steps {
+                echo '🔨 构建后端镜像...'
+                dir("${PROJECT_DIR}") {
+                    sh '''
+                        docker build \
+                            -f deploy/Dockerfile.backend \
+                            -t yijia-backend:${TAG} \
+                            -t yijia-backend:latest \
+                            .
+                    '''
+                }
+            }
+        }
+        
+        // ======================================================================
+        // 阶段 3: 构建前端 (使用 Node 容器)
+        // ======================================================================
+        stage('Build Frontend') {
+            parallel {
+                stage('Build H5') {
+                    steps {
+                        echo '🔨 构建 H5 前端...'
+                        dir("${PROJECT_DIR}/frontend/h5") {
+                            sh '''
+                                docker run --rm \
+                                    -v $(pwd):/app \
+                                    -w /app \
+                                    node:20-alpine \
+                                    sh -c "npm ci && npm run build"
+                            '''
+                        }
+                    }
+                }
+                
+                stage('Build Admin') {
+                    steps {
+                        echo '🔨 构建 Admin 前端...'
+                        dir("${PROJECT_DIR}/frontend/admin") {
+                            sh '''
+                                docker run --rm \
+                                    -v $(pwd):/app \
+                                    -w /app \
+                                    node:20-alpine \
+                                    sh -c "npm ci && npm run build"
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+        
+        // ======================================================================
+        // 阶段 4: 部署应用 (只更新应用服务，不动数据库)
+        // ======================================================================
+        stage('Deploy') {
+            steps {
+                echo '🚀 部署应用...'
+                dir("${PROJECT_DIR}") {
+                    sh '''
+                        # 复制部署配置到项目目录
+                        cp -r deploy/* .
+                        
+                        # 停止旧容器
+                        docker-compose stop app-backend nginx || true
+                        
+                        # 删除旧容器
+                        docker-compose rm -f app-backend nginx || true
+                        
+                        # 启动新容器 (只更新应用和 Nginx，不动数据库)
+                        docker-compose up -d --no-deps app-backend nginx
+                        
+                        # 等待应用启动
+                        sleep 30
+                        
+                        # 健康检查
+                        curl -f http://localhost:8080/health || exit 1
+                        
+                        echo "✅ 部署成功!"
+                    '''
+                }
+            }
+        }
+        
+        // ======================================================================
+        // 阶段 5: 清理旧镜像
+        // ======================================================================
+        stage('Cleanup') {
+            steps {
+                echo '🧹 清理旧镜像...'
+                sh '''
+                    # 删除悬空镜像
+                    docker image prune -f
+                    
+                    # 保留最近 3 个版本的镜像
+                    docker images yijia-backend --format "{{.Tag}}" | \
+                        grep -E "^[0-9]+$" | sort -rn | tail -n +4 | \
+                        xargs -I {} docker rmi yijia-backend:{} || true
+                '''
+            }
+        }
+    }
+    
+    // ======================================================================
+    // 构建后操作
+    // ======================================================================
+    post {
+        success {
+            echo '✅ 构建成功!'
+            // 可以添加通知（钉钉、企业微信等）
+        }
+        
+        failure {
+            echo '❌ 构建失败!'
+            // 可以添加通知
+        }
+        
+        always {
+            // 清理工作空间
+            cleanWs()
+        }
+    }
+}

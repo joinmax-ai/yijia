@@ -1,0 +1,193 @@
+# ==========================================================================
+# Docker Compose 配置文件 - 完整系统部署
+# 适用于: CentOS 7 (8核 16G)
+# 网络入口: Ngrok -> 宿主机 8080 -> Nginx 容器
+# ==========================================================================
+
+services:
+  # ==========================================================================
+  # 数据库层 - 严禁暴露端口到宿主机，仅通过 Docker Network 内部访问
+  # ==========================================================================
+  
+  mysql:
+    image: mysql:8.0
+    container_name: shopping-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopping}
+      MYSQL_USER: ${MYSQL_USER:-shopping}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=caching_sha2_password
+      - --max_connections=500
+      - --innodb_buffer_pool_size=2G
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      - ./config/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # 重要: 不暴露端口到宿主机
+    # ports:
+    #   - "3306:3306"  # 禁止！
+
+  redis:
+    image: redis:alpine
+    container_name: shopping-redis
+    restart: always
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-123456}
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-123456}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # 重要: 不暴露端口到宿主机
+    # ports:
+    #   - "6379:6379"  # 禁止！
+
+  mongo:
+    image: mongo:latest
+    container_name: shopping-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-123456}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-shopping}
+    volumes:
+      - ./data/mongo:/data/db
+      - ./config/mongo/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # 重要: 不暴露端口到宿主机
+    # ports:
+    #   - "27017:27017"  # 禁止！
+
+  # ==========================================================================
+  # CI/CD - Jenkins
+  # ==========================================================================
+  
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: shopping-jenkins
+    restart: always
+    user: root  # 以 root 运行，便于访问 Docker socket
+    environment:
+      TZ: Asia/Shanghai
+      JAVA_OPTS: "-Xmx1024m -Djava.awt.headless=true"
+    volumes:
+      - ./data/jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock  # 挂载 Docker socket
+      - /usr/bin/docker:/usr/bin/docker  # 挂载 Docker CLI
+    ports:
+      - "8081:8080"   # Jenkins Web 管理界面
+      - "50000:50000" # Jenkins Agent 连接端口
+    networks:
+      - app_net
+
+  # ==========================================================================
+  # 应用层 - Java 后端
+  # ==========================================================================
+  
+  app-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: shopping-backend:${TAG:-latest}
+    container_name: shopping-backend
+    restart: always
+    environment:
+      # Spring Boot 配置
+      SPRING_PROFILES_ACTIVE: prod
+      
+      # 数据库连接 - 使用 Docker 服务名，不是 localhost！
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-shopping}?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      
+      # Redis 连接 - 使用 Docker 服务名
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
+      
+      # MongoDB 连接 - 使用 Docker 服务名
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER:-root}:${MONGO_ROOT_PASSWORD:-123456}@mongo:27017/${MONGO_DATABASE:-shopping}?authSource=admin
+      
+      # JVM 参数
+      JAVA_OPTS: "-Xms512m -Xmx2g -XX:+UseG1GC"
+      
+      TZ: Asia/Shanghai
+    volumes:
+      - ./logs/backend:/app/logs
+      - ./upload:/app/upload
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    networks:
+      - app_net
+    # 重要: 后端不暴露端口到宿主机，由 Nginx 反向代理
+    # ports:
+    #   - "8080:8080"  # 禁止！
+
+  # ==========================================================================
+  # 网关层 - 独立 Nginx 服务
+  # ==========================================================================
+  
+  nginx:
+    image: nginx:alpine
+    container_name: shopping-nginx
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      # Nginx 配置文件
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      # 前端静态资源 (需要先构建前端，复制 dist 目录)
+      - ./frontend/h5/dist:/usr/share/nginx/html/h5:ro
+      - ./frontend/admin/dist:/usr/share/nginx/html/admin:ro
+      # 上传文件目录
+      - ./upload:/app/upload:ro
+      # 日志目录
+      - ./logs/nginx:/var/log/nginx
+    ports:
+      - "8080:80"  # 对接 Ngrok 穿透
+    depends_on:
+      - app-backend
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# ==========================================================================
+# 网络配置 - 所有服务通过内部 DNS 互联
+# ==========================================================================
+
+networks:
+  app_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

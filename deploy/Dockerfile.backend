@@ -1,0 +1,65 @@
+# ==========================================================================
+# 后端 Dockerfile - 多阶段构建
+# 无需宿主机安装 Maven 或 Java
+# ==========================================================================
+
+# ==========================================================================
+# 阶段 1: 构建阶段
+# ==========================================================================
+FROM maven:3.9-eclipse-temurin-17 AS builder
+
+WORKDIR /build
+
+# 首先复制 pom.xml，利用 Docker 层缓存加速依赖下载
+COPY pom.xml .
+
+# 下载依赖（这一层会被缓存，只有 pom.xml 变化时才会重新下载）
+RUN mvn dependency:go-offline -B
+
+# 复制源代码
+COPY src ./src
+
+# 构建 JAR 包（跳过测试加速构建）
+RUN mvn clean package -DskipTests -Pprod -B
+
+# ==========================================================================
+# 阶段 2: 运行阶段 - 使用精简的 JRE 镜像
+# ==========================================================================
+FROM eclipse-temurin:17-jre-alpine
+
+LABEL maintainer="YiJia Team"
+LABEL description="YiJia Shopping Backend"
+
+# 设置时区
+ENV TZ=Asia/Shanghai
+RUN apk add --no-cache tzdata && \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
+    echo $TZ > /etc/timezone
+
+# 创建应用用户（安全考虑，不使用 root）
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+WORKDIR /app
+
+# 从构建阶段复制 JAR 包
+COPY --from=builder /build/target/*.jar app.jar
+
+# 创建日志和上传目录
+RUN mkdir -p /app/logs /app/upload && \
+    chown -R appuser:appgroup /app
+
+# 切换到非 root 用户
+USER appuser
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD wget -q --spider http://localhost:8080/actuator/health || exit 1
+
+# 暴露端口（仅用于文档，实际不会映射到宿主机）
+EXPOSE 8080
+
+# JVM 参数通过环境变量注入
+ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError"
+
+# 启动命令
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

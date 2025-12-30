@@ -1,14 +1,14 @@
-# 生产环境配置
+# 生产环境配置 (Docker)
 spring:
   config:
     activate:
       on-profile: prod
 
-  # 数据源配置 - 生产环境
+  # 数据源配置 - 使用 Docker 服务名
   datasource:
-    url: jdbc:mysql://production-db-host:3306/shopping?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true&allowMultiQueries=true
-    username: ${DB_USERNAME:shopping_user}
-    password: ${DB_PASSWORD:your_production_password}
+    url: jdbc:mysql://mysql:3306/shopping?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&allowMultiQueries=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
     druid:
       initial-size: 10
       min-idle: 10
@@ -19,17 +19,15 @@ spring:
       web-stat-filter:
         enabled: false
 
-  # Redis配置 - 生产环境
+  # Redis配置 - 使用 Docker 服务名
   data:
     redis:
-      host: ${REDIS_HOST:redis-host}
+      host: ${REDIS_HOST:redis}
       port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:your_redis_password}
+      password: ${REDIS_PASSWORD:123456}
       database: 0
     mongodb:
-      host: ${MONGO_HOST:mongo-host}
-      port: ${MONGO_PORT:27017}
-      database: shopping
+      uri: mongodb://${MONGO_USER:root}:${MONGO_PASSWORD:123456}@mongo:27017/shopping?authSource=admin
 
 # 日志级别 - 生产环境减少日志
 logging:
@@ -37,7 +35,7 @@ logging:
     root: WARN
     com.yijia.shopping: INFO
   file:
-    name: /var/log/shopping/app.log
+    name: /app/logs/shopping.log
   logback:
     rollingpolicy:
       max-file-size: 100MB
