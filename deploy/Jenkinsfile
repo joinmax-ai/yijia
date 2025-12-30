@@ -61,6 +61,7 @@ pipeline {
                 echo '🔨 构建后端镜像...'
                 sh '''
                     docker build \
+                        --network host \
                         -f deploy/Dockerfile.backend \
                         -t shopping-backend:${TAG} \
                         -t shopping-backend:latest \
