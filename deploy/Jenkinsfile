@@ -13,6 +13,9 @@ pipeline {
         // 部署目录 (宿主机)
         DEPLOY_DIR = "/opt/shopping"
         
+        // Jenkins Home 在宿主机上的路径 (用于 Docker-in-Docker 卷挂载)
+        HOST_JENKINS_HOME = "/opt/shopping/data/jenkins_home"
+        
         // Git 凭据 ID (在 Jenkins 中配置)
         GIT_CREDENTIALS = "github-token"
         
@@ -72,21 +75,23 @@ pipeline {
         
         // ======================================================================
         // 阶段 3: 构建前端 (使用 Node 容器)
+        // Docker-in-Docker 环境需要使用宿主机的实际路径
         // ======================================================================
         stage('Build Frontend') {
             parallel {
                 stage('Build H5') {
                     steps {
                         echo '🔨 构建 H5 前端...'
-                        dir("frontend/h5") {
-                            sh '''
+                        script {
+                            def hostPath = "${HOST_JENKINS_HOME}/workspace/${JOB_NAME}/frontend/h5"
+                            sh """
                                 docker run --rm \
                                     --network host \
-                                    -v $(pwd):/app \
+                                    -v ${hostPath}:/app \
                                     -w /app \
                                     node:20-alpine \
                                     sh -c "npm install && npm run build"
-                            '''
+                            """
                         }
                     }
                 }
@@ -94,15 +99,16 @@ pipeline {
                 stage('Build Admin') {
                     steps {
                         echo '🔨 构建 Admin 前端...'
-                        dir("frontend/admin") {
-                            sh '''
+                        script {
+                            def hostPath = "${HOST_JENKINS_HOME}/workspace/${JOB_NAME}/frontend/admin"
+                            sh """
                                 docker run --rm \
                                     --network host \
-                                    -v $(pwd):/app \
+                                    -v ${hostPath}:/app \
                                     -w /app \
                                     node:20-alpine \
                                     sh -c "npm install && npm run build"
-                            '''
+                            """
                         }
                     }
                 }
