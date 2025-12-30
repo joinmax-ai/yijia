@@ -104,55 +104,46 @@ sudo chown -R 1000:1000 /opt/shopping/data/jenkins_home  # Jenkins 用户
 
 ---
 
-## 3. 配置环境变量
+## 3. 首次启动
+
+### 3.1 分发配置文件
+
+> **说明**: `mkdir -p` 目录已存在不会报错，`\cp -rf` 强制覆盖已存在的文件/文件夹。
 
 ```bash
 cd /opt/shopping
 
-# 复制环境变量模板 (文件已在根目录)
-cp .env.example .env
+# 创建目录结构 (已存在则跳过)
+mkdir -p config/{nginx,mysql,mongo}
+mkdir -p data/{mysql,redis,mongo,jenkins_home}
+mkdir -p logs/{backend,nginx}
+mkdir -p upload
 
-# 修改密码（生产环境必须修改！）
+# 复制配置文件到根目录 (强制覆盖)
+\cp -rf deploy/docker-compose.yml .
+\cp -rf deploy/Dockerfile.backend .
+\cp -rf deploy/Dockerfile.frontend .
+\cp -rf deploy/Jenkinsfile .
+\cp -rf deploy/.env.example .env
+
+# 复制配置到各目录 (强制覆盖)
+\cp -rf deploy/config/nginx/nginx.conf config/nginx/
+\cp -rf deploy/config/mongo/init-mongo.js config/mongo/
+\cp -rf sql/init.sql config/mysql/
+
+# 设置 Jenkins 目录权限
+chown -R 1000:1000 data/jenkins_home
+```
+
+### 3.2 配置环境变量 (可选)
+
+> 默认密码已设置为 `123456`，如需修改请编辑 `.env` 文件：
+
+```bash
 vi .env
 ```
 
-**`.env` 文件内容：**
-```env
-# MySQL 配置
-MYSQL_ROOT_PASSWORD=123456
-MYSQL_DATABASE=shopping
-MYSQL_USER=shopping
-MYSQL_PASSWORD=123456
-
-# Redis 配置
-REDIS_PASSWORD=123456
-
-# MongoDB 配置
-MONGO_ROOT_USER=root
-MONGO_ROOT_PASSWORD=123456
-MONGO_DATABASE=shopping
-
-# 镜像标签
-TAG=latest
-```
-
----
-
-## 4. 首次启动
-
-### 4.1 目录结构说明
-
-> **注意**: 所有配置文件已在 `/opt/shopping/` 根目录下，无需复制。
-> 只需将项目代码上传到 `/opt/shopping/` 目录即可。
-
-```bash
-cd /opt/shopping
-
-# 复制 SQL 初始化脚本到 config 目录
-cp sql/init.sql config/mysql/
-```
-
-### 4.2 启动数据库服务（先启动）
+### 3.3 启动数据库服务
 
 ```bash
 # 先启动数据库，等待健康检查通过
@@ -165,7 +156,7 @@ docker compose ps
 docker compose logs mysql redis mongo
 ```
 
-### 4.3 构建并启动应用
+### 3.4 构建并启动应用
 
 ```bash
 # 构建并启动所有服务
