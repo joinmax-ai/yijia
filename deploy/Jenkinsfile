@@ -138,6 +138,10 @@ npx vite build
                 sh """
                     # 确保部署目录存在
                     mkdir -p ${DEPLOY_DIR}
+                    mkdir -p ${DEPLOY_DIR}/frontend/h5
+                    mkdir -p ${DEPLOY_DIR}/frontend/admin
+                    mkdir -p ${DEPLOY_DIR}/config/nginx
+                    mkdir -p ${DEPLOY_DIR}/config/mongo
                     
                     # 复制文件到部署目录 (排除 .git 和 node_modules)
                     cp -rf pom.xml src deploy ${DEPLOY_DIR}/
