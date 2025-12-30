@@ -136,11 +136,13 @@ npx vite build
             steps {
                 echo '🚀 部署应用...'
                 sh """
-                    # 同步文件到部署目录
-                    rsync -av --delete \
-                        --exclude='.git' \
-                        --exclude='node_modules' \
-                        ./ ${DEPLOY_DIR}/
+                    # 确保部署目录存在
+                    mkdir -p ${DEPLOY_DIR}
+                    
+                    # 复制文件到部署目录 (排除 .git 和 node_modules)
+                    cp -rf pom.xml src deploy ${DEPLOY_DIR}/
+                    cp -rf frontend/h5/dist ${DEPLOY_DIR}/frontend/h5/
+                    cp -rf frontend/admin/dist ${DEPLOY_DIR}/frontend/admin/
                     
                     cd ${DEPLOY_DIR}
                     
