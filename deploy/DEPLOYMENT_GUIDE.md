@@ -38,6 +38,22 @@ docker --version
 docker compose version
 ```
 
+### 1.1 配置 Docker DNS (重要！)
+
+> ⚠️ **必须配置**：否则 Docker 构建时可能无法解析域名（如 Maven 仓库、npm 仓库等）。
+
+```bash
+# 配置 Docker 守护进程的 DNS
+cat > /etc/docker/daemon.json << 'EOF'
+{
+  "dns": ["8.8.8.8", "114.114.114.114"]
+}
+EOF
+
+# 重启 Docker 服务
+systemctl restart docker
+```
+
 ---
 
 ## 2. 首次启动基础服务
