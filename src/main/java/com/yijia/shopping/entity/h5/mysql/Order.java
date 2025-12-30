@@ -63,23 +63,18 @@ public class Order extends BaseEntity {
     /** 省代码 */
     private String provinceCode;
 
-    /** 省名称 */
-    private String provinceName;
-
     /** 市代码 */
     private String cityCode;
-
-    /** 市名称 */
-    private String cityName;
 
     /** 区县代码 */
     private String districtCode;
 
-    /** 区县名称 */
-    private String districtName;
-
     /** 详细地址 */
     private String address;
+
+    /** 完整地址 (transient, computed from codes) */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String fullAddress;
 
     /** 邮编 */
     private String zipCode;

@@ -1,4 +1,4 @@
-import { Form, Input, Button, NavBar, Toast, Checkbox, Modal } from 'antd-mobile';
+import { Form, Input, Button, NavBar, Checkbox, Modal } from 'antd-mobile';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { login, getInfo } from '../api/auth';
 import { getSiteConfig } from '../api/site';
@@ -13,17 +13,24 @@ const LoginMobile = () => {
     const [policyTitle, setPolicyTitle] = useState('');
     const [policyContent, setPolicyContent] = useState('');
     const [agreed, setAgreed] = useState(false);
+    const [agreementError, setAgreementError] = useState('');
+    const [loginError, setLoginError] = useState('');
 
-    const handleLogin = async () => {
+    // 使用 Form 的 onFinish，表单验证通过后调用
+    const onFinish = async (values: { username: string; password: string }) => {
+        // 清除之前的错误
+        setLoginError('');
+        
+        // 检查协议
         if (!agreed) {
-            Toast.show('请先阅读并同意用户协议和隐私政策');
+            setAgreementError('请先阅读并同意《用户协议》和《隐私政策》');
             return;
         }
+        setAgreementError('');
 
         try {
-            const values = await form.validateFields();
             setLoading(true);
-            const res = await login(values) as any;
+            const res = await login(values) as { tokenValue?: string; message?: string };
             
             if (res && res.tokenValue) {
                 localStorage.setItem('token', res.tokenValue);
@@ -37,31 +44,19 @@ const LoginMobile = () => {
                     console.error('Failed to get user info', e);
                 }
                 
-                Toast.show({
-                    icon: 'success',
-                    content: '登录成功',
-                });
-                
-                setTimeout(() => {
-                    const redirect = searchParams.get('redirect');
-                    if (redirect) {
-                        window.location.href = decodeURIComponent(redirect);
-                    } else {
-                        navigate('/');
-                    }
-                }, 100);
+                // 直接跳转，不使用 Toast
+                const redirect = searchParams.get('redirect');
+                if (redirect) {
+                    window.location.href = decodeURIComponent(redirect);
+                } else {
+                    navigate('/');
+                }
             } else {
-                Toast.show({
-                    icon: 'fail',
-                    content: res?.message || '登录失败',
-                });
+                setLoginError(res?.message || '用户名或密码错误');
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Login error:', error);
-            Toast.show({
-                icon: 'fail',
-                content: error?.message || '登录失败',
-            });
+            setLoginError((error as Error)?.message || '登录失败，请稍后重试');
         } finally {
             setLoading(false);
         }
@@ -71,13 +66,20 @@ const LoginMobile = () => {
         try {
             const key = type === 'privacy' ? 'site.privacy_policy' : 'site.user_agreement';
             const title = type === 'privacy' ? '隐私政策' : '用户协议';
-            const res: any = await getSiteConfig(key);
+            const res = await getSiteConfig(key) as string | { result?: string };
             
             setPolicyTitle(title);
             setPolicyContent(typeof res === 'string' ? res : (res?.result || JSON.stringify(res)));
             setPolicyVisible(true);
-        } catch (e) {
-            Toast.show('获取协议内容失败');
+        } catch {
+            setLoginError('获取协议内容失败');
+        }
+    };
+
+    const handleAgreementChange = (checked: boolean) => {
+        setAgreed(checked);
+        if (checked) {
+            setAgreementError('');
         }
     };
 
@@ -88,9 +90,37 @@ const LoginMobile = () => {
                 <div style={{ textAlign: 'center', marginBottom: 40 }}>
                      <h2 style={{ color: '#ff4400' }}>商城</h2>
                 </div>
+                
+                {/* 全局登录错误提示 */}
+                {loginError && (
+                    <div style={{ 
+                        padding: '10px 12px', 
+                        marginBottom: 16, 
+                        background: '#fff1f0', 
+                        border: '1px solid #ffccc7',
+                        borderRadius: 8,
+                        color: '#ff4d4f',
+                        fontSize: 14
+                    }}>
+                        {loginError}
+                    </div>
+                )}
+                
                 <Form
                     form={form}
                     layout='horizontal'
+                    onFinish={onFinish}
+                    footer={
+                        <Button 
+                            block 
+                            type='submit' 
+                            color='primary' 
+                            size='large' 
+                            loading={loading}
+                        >
+                            登录
+                        </Button>
+                    }
                 >
                     <Form.Item
                         name='username'
@@ -108,9 +138,9 @@ const LoginMobile = () => {
                     </Form.Item>
                 </Form>
                 
-                <div style={{ marginTop: 12, marginBottom: 24, display: 'flex', alignItems: 'flex-start' }}>
+                <div style={{ marginTop: 12, marginBottom: agreementError ? 8 : 24, display: 'flex', alignItems: 'flex-start' }}>
                     <div style={{ marginRight: 6, paddingTop: 2 }}>
-                        <Checkbox checked={agreed} onChange={setAgreed} style={{ '--icon-size': '18px' }} />
+                        <Checkbox checked={agreed} onChange={handleAgreementChange} style={{ '--icon-size': '18px' }} />
                     </div>
                     <div style={{ fontSize: 13, color: '#666', flex: 1, lineHeight: '22px' }}>
                         我已阅读并同意
@@ -129,19 +159,16 @@ const LoginMobile = () => {
                         </span>
                     </div>
                 </div>
-
-                <Button 
-                    block 
-                    color='primary' 
-                    size='large' 
-                    loading={loading}
-                    onClick={handleLogin}
-                >
-                    登录
-                </Button>
+                
+                {/* 协议未勾选错误提示 */}
+                {agreementError && (
+                    <div style={{ color: '#ff4d4f', fontSize: 12, marginBottom: 16 }}>
+                        {agreementError}
+                    </div>
+                )}
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20, color: '#666', fontSize: 14 }}>
-                    <span onClick={() => navigate('/forgot-password')}>忘记密码？</span>
+                    <span style={{ color: '#ff4400' }} onClick={() => navigate('/forgot-password')}>忘记密码？</span>
                     <span>还没有账号？<span style={{ color: '#ff4400' }} onClick={() => navigate('/register')}>立即注册</span></span>
                 </div>
             </div>
@@ -171,3 +198,5 @@ const LoginMobile = () => {
 };
 
 export default LoginMobile;
+
+

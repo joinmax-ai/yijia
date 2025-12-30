@@ -28,7 +28,4 @@ public class Region extends BaseEntity {
 
     /** 层级 1省 2市 3区县 */
     private Integer level;
-
-    /** 排序 */
-    private Integer sort;
 }

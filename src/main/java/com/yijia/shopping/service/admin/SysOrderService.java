@@ -5,8 +5,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yijia.shopping.dao.h5.OrderDao;
 import com.yijia.shopping.dao.h5.OrderItemDao;
+import com.yijia.shopping.dao.h5.RegionDao;
 import com.yijia.shopping.entity.h5.mysql.Order;
 import com.yijia.shopping.entity.h5.mysql.OrderItem;
+import com.yijia.shopping.entity.h5.mysql.Region;
 import com.yijia.shopping.entity.admin.dto.AdminOrderDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +32,7 @@ import java.util.Map;
 public class SysOrderService extends ServiceImpl<OrderDao, Order> {
 
     private final OrderItemDao orderItemDao;
+    private final RegionDao regionDao;
 
     /**
      * 分页查询订单
@@ -76,6 +79,28 @@ public class SysOrderService extends ServiceImpl<OrderDao, Order> {
         if (order == null) {
             return new Object[] { "订单不存在", null };
         }
+
+        // 计算完整地址
+        StringBuilder fullAddress = new StringBuilder();
+        if (StringUtils.hasText(order.getProvinceCode())) {
+            Region province = regionDao.selectOne(
+                new LambdaQueryWrapper<Region>().eq(Region::getCode, order.getProvinceCode()));
+            if (province != null) fullAddress.append(province.getName());
+        }
+        if (StringUtils.hasText(order.getCityCode())) {
+            Region city = regionDao.selectOne(
+                new LambdaQueryWrapper<Region>().eq(Region::getCode, order.getCityCode()));
+            if (city != null) fullAddress.append(city.getName());
+        }
+        if (StringUtils.hasText(order.getDistrictCode())) {
+            Region district = regionDao.selectOne(
+                new LambdaQueryWrapper<Region>().eq(Region::getCode, order.getDistrictCode()));
+            if (district != null) fullAddress.append(district.getName());
+        }
+        if (StringUtils.hasText(order.getAddress())) {
+            fullAddress.append(order.getAddress());
+        }
+        order.setFullAddress(fullAddress.toString());
 
         List<OrderItem> items = orderItemDao.selectList(
                 new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, orderId));

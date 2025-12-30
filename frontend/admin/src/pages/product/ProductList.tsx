@@ -408,8 +408,8 @@ const ProductList = () => {
               </Col>
             </Row>
             
-            <div style={{ marginBottom: 24, padding: 16, background: 'rgba(15, 23, 42, 0.6)', borderRadius: 12, border: '1px solid rgba(148, 163, 184, 0.15)' }}>
-              <h4 style={{ marginTop: 0, color: '#f1f5f9' }}>SKU 规格配置</h4>
+            <div style={{ marginBottom: 24, padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0' }}>
+              <h4 style={{ marginTop: 0, color: '#1e293b' }}>SKU 规格配置</h4>
               <Form.List name="skus">
                 {(fields, { add, remove }) => (
                   <>

@@ -51,11 +51,8 @@ public class OrderService extends ServiceImpl<OrderDao, Order> {
             order.setConsigneeName(consignee.getString("name"));
             order.setConsigneePhone(consignee.getString("phone"));
             order.setProvinceCode(consignee.getString("provinceCode"));
-            order.setProvinceName(consignee.getString("provinceName"));
             order.setCityCode(consignee.getString("cityCode"));
-            order.setCityName(consignee.getString("cityName"));
             order.setDistrictCode(consignee.getString("districtCode"));
-            order.setDistrictName(consignee.getString("districtName"));
             order.setAddress(consignee.getString("address"));
         }
 

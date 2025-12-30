@@ -2,11 +2,14 @@ package com.yijia.shopping.service.h5;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yijia.shopping.dao.h5.MemberAddressDao;
+import com.yijia.shopping.dao.h5.RegionDao;
 import com.yijia.shopping.entity.h5.mysql.MemberAddress;
+import com.yijia.shopping.entity.h5.mysql.Region;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,18 +23,48 @@ import java.util.List;
 public class AddressService {
 
     private final MemberAddressDao addressDao;
+    private final RegionDao regionDao;
 
     private static final int MAX_ADDRESS_COUNT = 20;
+
+    /**
+     * 计算完整地址
+     */
+    private void computeFullAddress(MemberAddress address) {
+        if (address == null) return;
+        StringBuilder fullAddress = new StringBuilder();
+        if (StringUtils.hasText(address.getProvinceCode())) {
+            Region province = regionDao.selectOne(
+                new LambdaQueryWrapper<Region>().eq(Region::getCode, address.getProvinceCode()));
+            if (province != null) fullAddress.append(province.getName());
+        }
+        if (StringUtils.hasText(address.getCityCode())) {
+            Region city = regionDao.selectOne(
+                new LambdaQueryWrapper<Region>().eq(Region::getCode, address.getCityCode()));
+            if (city != null) fullAddress.append(city.getName());
+        }
+        if (StringUtils.hasText(address.getDistrictCode())) {
+            Region district = regionDao.selectOne(
+                new LambdaQueryWrapper<Region>().eq(Region::getCode, address.getDistrictCode()));
+            if (district != null) fullAddress.append(district.getName());
+        }
+        if (StringUtils.hasText(address.getAddress())) {
+            fullAddress.append(address.getAddress());
+        }
+        address.setFullAddress(fullAddress.toString());
+    }
 
     /**
      * 获取地址列表
      */
     public List<MemberAddress> getAddressList(Long memberId) {
-        return addressDao.selectList(
+        List<MemberAddress> addresses = addressDao.selectList(
                 new LambdaQueryWrapper<MemberAddress>()
                         .eq(MemberAddress::getMemberId, memberId)
                         .orderByDesc(MemberAddress::getIsDefault)
                         .orderByDesc(MemberAddress::getUpdateTime));
+        addresses.forEach(this::computeFullAddress);
+        return addresses;
     }
 
     /**
@@ -44,6 +77,7 @@ public class AddressService {
         if (address == null || !address.getMemberId().equals(memberId)) {
             return new Object[] { "地址不存在", null };
         }
+        computeFullAddress(address);
         return new Object[] { null, address };
     }
 
@@ -51,10 +85,12 @@ public class AddressService {
      * 获取默认地址
      */
     public MemberAddress getDefaultAddress(Long memberId) {
-        return addressDao.selectOne(
+        MemberAddress address = addressDao.selectOne(
                 new LambdaQueryWrapper<MemberAddress>()
                         .eq(MemberAddress::getMemberId, memberId)
                         .eq(MemberAddress::getIsDefault, 1));
+        computeFullAddress(address);
+        return address;
     }
 
     /**

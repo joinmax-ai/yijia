@@ -30,23 +30,18 @@ public class MemberAddress extends BaseEntity {
     /** 省份代码 */
     private String provinceCode;
 
-    /** 省份名称 */
-    private String provinceName;
-
     /** 城市代码 */
     private String cityCode;
-
-    /** 城市名称 */
-    private String cityName;
 
     /** 区县代码 */
     private String districtCode;
 
-    /** 区县名称 */
-    private String districtName;
-
     /** 详细地址 */
     private String address;
+
+    /** 完整地址 (transient, computed from codes) */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String fullAddress;
 
     /** 是否默认地址款1*/
     private Integer isDefault;

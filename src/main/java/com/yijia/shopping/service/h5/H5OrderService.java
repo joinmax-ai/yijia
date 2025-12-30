@@ -147,11 +147,8 @@ public class H5OrderService {
             order.setConsigneeName(address.getName());
             order.setConsigneePhone(address.getPhone());
             order.setProvinceCode(address.getProvinceCode());
-            order.setProvinceName(address.getProvinceName());
             order.setCityCode(address.getCityCode());
-            order.setCityName(address.getCityName());
             order.setDistrictCode(address.getDistrictCode());
-            order.setDistrictName(address.getDistrictName());
             order.setAddress(address.getAddress());
 
             // 发票信息
@@ -494,11 +491,8 @@ public class H5OrderService {
             order.setConsigneeName(address.getName());
             order.setConsigneePhone(address.getPhone());
             order.setProvinceCode(address.getProvinceCode());
-            order.setProvinceName(address.getProvinceName());
             order.setCityCode(address.getCityCode());
-            order.setCityName(address.getCityName());
             order.setDistrictCode(address.getDistrictCode());
-            order.setDistrictName(address.getDistrictName());
             order.setAddress(address.getAddress());
 
             // 发票信息

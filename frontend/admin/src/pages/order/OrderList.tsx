@@ -13,9 +13,9 @@ interface Order {
   payAmount: number;
   status: number;
   payMethod: string;
-  consignee: string;
-  phone: string;
-  address: string;
+  consigneeName: string;
+  consigneePhone: string;
+  fullAddress: string;
   createTime: string;
   payTime?: string;
   shipTime?: string;
@@ -81,7 +81,8 @@ const OrderList = () => {
   const handleDetail = async (order: Order) => {
     const res: any = await orderApi.get(order.orderId);
     if (res.success) {
-        setCurrentOrder(res.result);
+        // API returns { items: [], order: {...} }
+        setCurrentOrder(res.result.order);
         setDetailVisible(true);
     } else {
         message.error(res.desc || '获取详情失败');
@@ -127,8 +128,8 @@ const OrderList = () => {
 
   const columns: ColumnsType<Order> = [
     { title: '订单号', dataIndex: 'orderId', width: 180 },
-    { title: '收货人', dataIndex: 'consignee', width: 100 },
-    { title: '电话', dataIndex: 'phone', width: 130 },
+    { title: '收货人', dataIndex: 'consigneeName', width: 100 },
+    { title: '电话', dataIndex: 'consigneePhone', width: 130 },
     { title: '订单金额', dataIndex: 'payAmount', width: 100, render: (v) => `¥${v?.toFixed(2)}` },
     {
       title: '状态', dataIndex: 'status', width: 100,
@@ -185,9 +186,9 @@ const OrderList = () => {
         {currentOrder && (
           <Descriptions column={2} bordered>
             <Descriptions.Item label="订单号" span={2}>{currentOrder.orderId}</Descriptions.Item>
-            <Descriptions.Item label="收货人">{currentOrder.consignee}</Descriptions.Item>
-            <Descriptions.Item label="电话">{currentOrder.phone}</Descriptions.Item>
-            <Descriptions.Item label="地址" span={2}>{currentOrder.address}</Descriptions.Item>
+            <Descriptions.Item label="收货人">{currentOrder.consigneeName}</Descriptions.Item>
+            <Descriptions.Item label="电话">{currentOrder.consigneePhone}</Descriptions.Item>
+            <Descriptions.Item label="地址" span={2}>{currentOrder.fullAddress}</Descriptions.Item>
             <Descriptions.Item label="订单金额">¥{currentOrder.totalAmount?.toFixed(2)}</Descriptions.Item>
             <Descriptions.Item label="实付金额">¥{currentOrder.payAmount?.toFixed(2)}</Descriptions.Item>
             <Descriptions.Item label="状态"><Tag color={statusMap[currentOrder.status]?.color}>{statusMap[currentOrder.status]?.text}</Tag></Descriptions.Item>

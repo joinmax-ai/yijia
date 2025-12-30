@@ -226,35 +226,24 @@ const BasicLayout: React.FC = () => {
         <ConfigProvider
             locale={zhCN}
             theme={{
-                algorithm: theme.darkAlgorithm,
+                algorithm: theme.defaultAlgorithm,
                 token: {
-                    colorPrimary: '#7c3aed',
-                    colorBgContainer: 'rgba(30, 41, 59, 0.8)',
-                    colorBgElevated: 'rgba(30, 41, 59, 0.95)',
-                    colorBorder: 'rgba(148, 163, 184, 0.15)',
-                    colorText: '#f1f5f9',
-                    colorTextSecondary: '#94a3b8',
+                    colorPrimary: '#3b82f6', // Matches index.css --primary-color
                     borderRadius: 8,
                     fontFamily: 'Inter, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif',
                 },
                 components: {
                     Layout: {
-                        siderBg: 'transparent',
-                        headerBg: 'transparent',
-                        bodyBg: 'transparent',
+                        siderBg: '#1e293b',
+                        headerBg: '#ffffff',
+                        bodyBg: '#f5f7fa',
                     },
                     Menu: {
                         darkItemBg: 'transparent',
                         darkSubMenuItemBg: 'transparent',
-                        darkItemSelectedBg: 'linear-gradient(135deg, #7c3aed 0%, #2563eb 100%)',
+                        darkItemSelectedBg: '#3b82f6',
                         itemBorderRadius: 8,
                     },
-                    Card: {
-                        colorBgContainer: 'rgba(30, 41, 59, 0.8)',
-                    },
-                    Table: {
-                        colorBgContainer: 'transparent',
-                    }
                 }
             }}
         >
