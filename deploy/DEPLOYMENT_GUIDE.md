@@ -50,63 +50,9 @@ docker compose version
 
 ---
 
-## 2. 创建项目目录结构
+## 2. 首次启动
 
-```bash
-# 创建项目根目录
-sudo mkdir -p /opt/shopping
-cd /opt/shopping
-
-# 创建目录结构
-mkdir -p data/{mysql,redis,mongo,jenkins_home}
-mkdir -p config/{nginx,mysql,mongo}
-mkdir -p logs/{backend,nginx}
-mkdir -p upload
-
-# 设置权限
-sudo chmod -R 755 /opt/shopping
-sudo chown -R 1000:1000 /opt/shopping/data/jenkins_home  # Jenkins 用户
-```
-
-### 目录结构预览
-
-```
-/opt/shopping/
-├── docker-compose.yml      # 服务编排
-├── Dockerfile.backend      # 后端构建
-├── Dockerfile.frontend     # 前端构建
-├── Jenkinsfile            # CI/CD 流水线
-├── .env                   # 环境变量（从 .env.example 复制）
-├── pom.xml                # Maven 配置
-├── src/                   # 后端源码
-├── frontend/              # 前端源码
-│   ├── h5/
-│   └── admin/
-├── sql/
-│   └── init.sql          # 数据库初始化脚本
-├── config/
-│   ├── nginx/
-│   │   └── nginx.conf
-│   ├── mysql/
-│   │   └── init.sql      # 复制自 sql/init.sql
-│   └── mongo/
-│       └── init-mongo.js
-├── data/                  # 持久化数据（自动生成）
-│   ├── mysql/
-│   ├── redis/
-│   ├── mongo/
-│   └── jenkins_home/
-├── logs/                  # 日志文件
-│   ├── backend/
-│   └── nginx/
-└── upload/                # 上传文件
-```
-
----
-
-## 3. 首次启动
-
-### 3.1 分发配置文件
+### 2.1 分发配置文件
 
 > **说明**: `mkdir -p` 目录已存在不会报错，`\cp -rf` 强制覆盖已存在的文件/文件夹。
 
@@ -135,7 +81,7 @@ mkdir -p upload
 chown -R 1000:1000 data/jenkins_home
 ```
 
-### 3.2 配置环境变量 (可选)
+### 2.2 配置环境变量 (可选)
 
 > 默认密码已设置为 `123456`，如需修改请编辑 `.env` 文件：
 
@@ -143,7 +89,7 @@ chown -R 1000:1000 data/jenkins_home
 vi .env
 ```
 
-### 3.3 启动数据库服务
+### 2.3 启动数据库服务
 
 ```bash
 # 先启动数据库，等待健康检查通过
@@ -156,7 +102,7 @@ docker compose ps
 docker compose logs mysql redis mongo
 ```
 
-### 3.4 构建并启动应用
+### 2.4 构建并启动应用
 
 ```bash
 # 构建并启动所有服务
