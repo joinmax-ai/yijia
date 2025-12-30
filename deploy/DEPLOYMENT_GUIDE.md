@@ -112,21 +112,24 @@ docker compose up -d --build
 docker compose ps
 ```
 
-### 4.4 启动 Jenkins
+### 2.5 启动 Jenkins
 
 ```bash
-# 获取 Jenkins 初始密码
-docker compose logs jenkins | grep -A 2 "initialAdminPassword"
+# 启动 Jenkins
+docker compose up -d jenkins
 
-# 或者直接从文件读取
+# 查看 Jenkins 启动日志
+docker compose logs -f jenkins
+
+# 获取 Jenkins 初始密码
 docker exec shopping-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
 ---
 
-## 5. 验证部署
+## 3. 验证部署
 
-### 5.1 检查服务状态
+### 3.1 检查服务状态
 
 ```bash
 # 查看所有容器状态
@@ -135,7 +138,7 @@ docker compose ps
 # 期望输出：所有服务 State 为 "Up" 或 "healthy"
 ```
 
-### 5.2 测试网络连通性
+### 3.2 测试网络连通性
 
 ```bash
 # 测试后端是否能连接数据库
@@ -144,7 +147,7 @@ docker exec shopping-backend sh -c "nc -zv redis 6379 && echo 'Redis OK'"
 docker exec shopping-backend sh -c "nc -zv mongo 27017 && echo 'MongoDB OK'"
 ```
 
-### 5.3 测试访问
+### 3.3 测试访问
 
 ```bash
 # 测试 Nginx 健康检查
@@ -157,7 +160,7 @@ curl http://localhost:8080/api/health
 curl http://localhost:8081
 ```
 
-### 5.4 浏览器访问
+### 3.4 浏览器访问
 
 | 服务 | 地址 |
 |------|------|
