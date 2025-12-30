@@ -96,7 +96,7 @@ npm run build
                                     --network host \
                                     -v ${hostPath}:/app \
                                     -w /app \
-                                    node:20-alpine sh /app/build.sh
+                                    node:20 bash /app/build.sh
                             """
                         }
                     }
@@ -119,7 +119,7 @@ npm run build
                                     --network host \
                                     -v ${hostPath}:/app \
                                     -w /app \
-                                    node:20-alpine sh /app/build.sh
+                                    node:20 bash /app/build.sh
                             """
                         }
                     }
