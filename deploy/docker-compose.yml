@@ -35,9 +35,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # 重要: 不暴露端口到宿主机
-    # ports:
-    #   - "3306:3306"  # 禁止！
+    # 暴露端口用于外部数据管理
+    ports:
+      - "3306:3306"
 
   redis:
     image: redis:alpine
@@ -53,9 +53,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # 重要: 不暴露端口到宿主机
-    # ports:
-    #   - "6379:6379"  # 禁止！
+    # 暴露端口用于外部数据管理
+    ports:
+      - "6379:6379"
 
   mongo:
     image: mongo:latest
@@ -75,9 +75,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # 重要: 不暴露端口到宿主机
-    # ports:
-    #   - "27017:27017"  # 禁止！
+    # 暴露端口用于外部数据管理
+    ports:
+      - "27017:27017"
 
   # ==========================================================================
   # CI/CD - Jenkins
