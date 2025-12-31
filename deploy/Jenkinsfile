@@ -148,19 +148,35 @@ npx vite build
                     # 复制文件到部署目录 (排除 .git 和 node_modules)
                     cp -rf pom.xml src deploy ${DEPLOY_DIR}/
                     
-                    # 复制前端构建产物 (使用通配符确保复制内容而非目录)
-                    if [ -d "frontend/h5/dist" ] && [ "\$(ls -A frontend/h5/dist 2>/dev/null)" ]; then
-                        cp -rf frontend/h5/dist/* ${DEPLOY_DIR}/frontend/h5/ || true
-                        echo "✅ H5 前端文件已复制"
+                    # 复制前端构建产物 (使用宿主机路径，因为前端在宿主机上构建)
+                    # 前端构建产物位于: ${HOST_JENKINS_HOME}/workspace/${JOB_NAME}/frontend/*/dist
+                    H5_DIST="${HOST_JENKINS_HOME}/workspace/shopping/frontend/h5/dist"
+                    ADMIN_DIST="${HOST_JENKINS_HOME}/workspace/shopping/frontend/admin/dist"
+                    
+                    echo "检查 H5 前端: \${H5_DIST}"
+                    if [ -d "\${H5_DIST}" ] && [ "\\$(ls -A \${H5_DIST} 2>/dev/null)" ]; then
+                        cp -rf \${H5_DIST}/* ${DEPLOY_DIR}/frontend/h5/ 2>/dev/null || true
+                        echo "✅ H5 前端文件已复制 (从宿主机路径)"
                     else
-                        echo "⚠️ H5 前端 dist 目录为空或不存在"
+                        echo "⚠️ H5 前端 dist 目录为空或不存在: \${H5_DIST}"
+                        # 尝试从 Jenkins 容器路径复制
+                        if [ -d "frontend/h5/dist" ]; then
+                            cp -rf frontend/h5/dist/* ${DEPLOY_DIR}/frontend/h5/ 2>/dev/null || true
+                            echo "✅ H5 前端文件已复制 (从 Jenkins 路径)"
+                        fi
                     fi
                     
-                    if [ -d "frontend/admin/dist" ] && [ "\$(ls -A frontend/admin/dist 2>/dev/null)" ]; then
-                        cp -rf frontend/admin/dist/* ${DEPLOY_DIR}/frontend/admin/ || true
-                        echo "✅ Admin 前端文件已复制"
+                    echo "检查 Admin 前端: \${ADMIN_DIST}"
+                    if [ -d "\${ADMIN_DIST}" ] && [ "\\$(ls -A \${ADMIN_DIST} 2>/dev/null)" ]; then
+                        cp -rf \${ADMIN_DIST}/* ${DEPLOY_DIR}/frontend/admin/ 2>/dev/null || true
+                        echo "✅ Admin 前端文件已复制 (从宿主机路径)"
                     else
-                        echo "⚠️ Admin 前端 dist 目录为空或不存在"
+                        echo "⚠️ Admin 前端 dist 目录为空或不存在: \${ADMIN_DIST}"
+                        # 尝试从 Jenkins 容器路径复制
+                        if [ -d "frontend/admin/dist" ]; then
+                            cp -rf frontend/admin/dist/* ${DEPLOY_DIR}/frontend/admin/ 2>/dev/null || true
+                            echo "✅ Admin 前端文件已复制 (从 Jenkins 路径)"
+                        fi
                     fi
                     
                     # 显示文件列表以供调试
