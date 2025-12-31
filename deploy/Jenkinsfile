@@ -149,14 +149,14 @@ npx vite build
                     cp -rf pom.xml src deploy ${DEPLOY_DIR}/
                     
                     # 复制前端构建产物 (使用通配符确保复制内容而非目录)
-                    if [ -d "frontend/h5/dist" ] && [ "$(ls -A frontend/h5/dist 2>/dev/null)" ]; then
+                    if [ -d "frontend/h5/dist" ] && [ "\$(ls -A frontend/h5/dist 2>/dev/null)" ]; then
                         cp -rf frontend/h5/dist/* ${DEPLOY_DIR}/frontend/h5/ || true
                         echo "✅ H5 前端文件已复制"
                     else
                         echo "⚠️ H5 前端 dist 目录为空或不存在"
                     fi
                     
-                    if [ -d "frontend/admin/dist" ] && [ "$(ls -A frontend/admin/dist 2>/dev/null)" ]; then
+                    if [ -d "frontend/admin/dist" ] && [ "\$(ls -A frontend/admin/dist 2>/dev/null)" ]; then
                         cp -rf frontend/admin/dist/* ${DEPLOY_DIR}/frontend/admin/ || true
                         echo "✅ Admin 前端文件已复制"
                     else
