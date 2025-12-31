@@ -211,14 +211,14 @@ npx vite build
                         -v ${DEPLOY_DIR}/logs/backend:/app/logs \\
                         shopping-backend:latest
                     
-                    # 启动 Nginx 容器
+                    # 启动 Nginx 容器 (直接挂载 Jenkins workspace 中的构建产物)
                     docker run -d --name shopping-nginx \\
                         --network shopping_app_net \\
                         --restart always \\
                         -p 8080:80 \\
                         -v ${DEPLOY_DIR}/config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro \\
-                        -v ${DEPLOY_DIR}/frontend/h5/dist:/usr/share/nginx/html/h5:ro \\
-                        -v ${DEPLOY_DIR}/frontend/admin/dist:/usr/share/nginx/html/admin:ro \\
+                        -v ${HOST_JENKINS_HOME}/workspace/shopping/frontend/h5/dist:/usr/share/nginx/html/h5:ro \\
+                        -v ${HOST_JENKINS_HOME}/workspace/shopping/frontend/admin/dist:/usr/share/nginx/html/admin:ro \\
                         nginx:alpine
                     
                     # 等待应用启动
@@ -264,8 +264,8 @@ npx vite build
         }
         
         always {
-            // 清理工作空间
-            deleteDir()
+            // 不清理工作空间，因为 Nginx 直接挂载 workspace 中的前端构建产物
+            echo '🏁 构建流程结束'
         }
     }
 }
