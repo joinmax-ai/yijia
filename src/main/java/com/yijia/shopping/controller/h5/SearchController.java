@@ -95,6 +95,7 @@ public class SearchController {
         // 转换为前端格式
         List<Map<String, Object>> records = page.getRecords().stream().map(p -> {
             Map<String, Object> item = new HashMap<>();
+            item.put("id", p.getId());
             item.put("sku", p.getSku());
             item.put("name", p.getName());
             item.put("price", p.getPrice());
@@ -150,6 +151,7 @@ public class SearchController {
 
         List<Map<String, Object>> records = page.getRecords().stream().map(p -> {
             Map<String, Object> item = new HashMap<>();
+            item.put("id", p.getId());
             item.put("sku", p.getSku());
             item.put("name", p.getName());
             item.put("price", p.getPrice());

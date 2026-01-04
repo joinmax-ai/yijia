@@ -12,6 +12,7 @@ export interface SearchParams {
 }
 
 export interface ProductItem {
+  id: number;
   sku: string;
   name: string;
   price: number;

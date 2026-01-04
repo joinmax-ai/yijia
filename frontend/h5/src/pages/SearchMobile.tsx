@@ -236,7 +236,7 @@ const SearchMobile = () => {
                         <List>
                             {products.map(product => (
                                 <List.Item
-                                    key={product.sku}
+                                    key={product.id}
                                     prefix={
                                         <Image
                                             src={product.mainImage || 'https://via.placeholder.com/80'}
@@ -256,7 +256,7 @@ const SearchMobile = () => {
                                             )}
                                         </div>
                                     }
-                                    onClick={() => navigate(`/product/${product.sku}`)}
+                                    onClick={() => navigate(`/product/${product.id}`)}
                                 >
                                     {product.name}
                                 </List.Item>

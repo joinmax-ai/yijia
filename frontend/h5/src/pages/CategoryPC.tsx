@@ -2,18 +2,31 @@ import { useEffect, useState } from 'react';
 import { Card, Row, Col, Image, Input, Menu, Typography, Empty, Spin } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import { getHomeIndex } from '../api/home';
+import { getSubCategories } from '../api/category';
 import { useNavigate } from 'react-router-dom';
+import { fixImageUrl } from '../utils/url';
 
 const { Title } = Typography;
 const { Meta } = Card;
 
+interface Category {
+  code: string;
+  id?: number;
+  name: string;
+  icon?: string;
+  parentCode?: string;
+}
+
 const CategoryPC = () => {
   const navigate = useNavigate();
   const [activeKey, setActiveKey] = useState<string>('');
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [subCategories, setSubCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [subLoading, setSubLoading] = useState(false);
   const [searchValue, setSearchValue] = useState('');
 
+  // 加载主分类
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -34,6 +47,29 @@ const CategoryPC = () => {
     };
     fetchCategories();
   }, []);
+
+  // 当选中的主分类变化时，加载子分类
+  useEffect(() => {
+    if (!activeKey) return;
+    
+    const fetchSubCategories = async () => {
+      setSubLoading(true);
+      try {
+        const res = await getSubCategories(activeKey) as unknown as Category[];
+        if (Array.isArray(res)) {
+          setSubCategories(res);
+        } else {
+          setSubCategories([]);
+        }
+      } catch (e) {
+        console.error(e);
+        setSubCategories([]);
+      } finally {
+        setSubLoading(false);
+      }
+    };
+    fetchSubCategories();
+  }, [activeKey]);
 
   const handleSearch = () => {
     if (searchValue.trim()) {
@@ -114,30 +150,46 @@ const CategoryPC = () => {
                   <Title level={4} style={{ margin: 0 }}>{currentCategory.name}</Title>
                 </div>
 
-                <Row gutter={[24, 24]}>
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => (
-                    <Col xs={8} sm={6} md={4} lg={3} key={i}>
-                      <Card
-                        hoverable
-                        onClick={() => navigate(`/product/list?category=${activeKey}`)}
-                        cover={
-                          <div style={{ padding: 12, background: '#fafafa' }}>
-                            <Image
-                              src={`https://via.placeholder.com/120?text=Sub${i}`}
-                              alt={`子分类${i}`}
-                              preview={false}
-                              style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', borderRadius: 4 }}
-                            />
-                          </div>
-                        }
-                        bodyStyle={{ padding: 8, textAlign: 'center' }}
-                        style={{ borderRadius: 8, overflow: 'hidden' }}
-                      >
-                        <Meta title={<span style={{ fontSize: 13 }}>子分类{i}</span>} />
-                      </Card>
-                    </Col>
-                  ))}
-                </Row>
+                {subLoading ? (
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+                    <Spin size="large" />
+                  </div>
+                ) : subCategories.length > 0 ? (
+                  <Row gutter={[24, 24]}>
+                    {subCategories.map(item => (
+                      <Col xs={8} sm={6} md={4} lg={3} key={item.code}>
+                        <Card
+                          hoverable
+                          onClick={() => navigate(`/product/list?category=${item.code}`)}
+                          cover={
+                            <div style={{ padding: 12, background: '#fafafa' }}>
+                              <Image
+                                src={fixImageUrl(item.icon) || `https://via.placeholder.com/120?text=${item.name}`}
+                                alt={item.name}
+                                preview={false}
+                                style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', borderRadius: 4 }}
+                              />
+                            </div>
+                          }
+                          bodyStyle={{ padding: 8, textAlign: 'center' }}
+                          style={{ borderRadius: 8, overflow: 'hidden' }}
+                        >
+                          <Meta title={<span style={{ fontSize: 13 }}>{item.name}</span>} />
+                        </Card>
+                      </Col>
+                    ))}
+                  </Row>
+                ) : (
+                  <div style={{ textAlign: 'center', padding: 60 }}>
+                    <div style={{ color: '#999', marginBottom: 16 }}>暂无子分类</div>
+                    <a 
+                      style={{ color: '#ff4400', cursor: 'pointer' }}
+                      onClick={() => navigate(`/product/list?category=${activeKey}`)}
+                    >
+                      查看该分类全部商品 →
+                    </a>
+                  </div>
+                )}
               </>
             ) : (
               <Empty description="暂无分类" style={{ paddingTop: 100 }} />

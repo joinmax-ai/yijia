@@ -96,7 +96,7 @@ const SearchPC = () => {
         ) : (
           <Row gutter={[16, 16]}>
             {products.map(product => (
-              <Col key={product.sku} xs={12} sm={8} md={6} lg={4}>
+              <Col key={product.id} xs={12} sm={8} md={6} lg={4}>
                 <Card
                   hoverable
                   cover={
@@ -106,7 +106,7 @@ const SearchPC = () => {
                       style={{ height: 200, objectFit: 'cover' }}
                     />
                   }
-                  onClick={() => navigate(`/product/${product.sku}`)}
+                  onClick={() => navigate(`/product/${product.id}`)}
                   styles={{ body: { padding: 12 } }}
                 >
                   <div style={{ 
