@@ -166,9 +166,6 @@ npx vite build
                     docker stop shopping-backend shopping-nginx 2>/dev/null || true
                     docker rm shopping-backend shopping-nginx 2>/dev/null || true
                     
-                    # 重建基础设施容器（应用端口映射等配置变更）
-                    docker-compose up -d --force-recreate mysql redis mongo
-                    
                     # 构建后端镜像
                     docker build --network host -f Dockerfile.backend -t shopping-backend:latest .
                     
